@@ -1,14 +1,14 @@
 """Dựng đồ thị tri thức tiểu đường (KB) và xuất Cypher cho Neo4j.
 
-Đồ thị do nhóm biên soạn (nhãn tiếng Việt) dựa trên kho tài liệu công khai: 28 trang web (NIDDK, CDC, MedlinePlus) + 1 file PDF của NIDDK;
+Đồ thị do nhóm biên soạn (nhãn tiếng Việt) dựa trên kho tài liệu công khai: 28 trang web (NIDDK, CDC, MedlinePlus) + 3 file PDF của NIDDK;
 các ngưỡng xét nghiệm theo chuẩn ADA (bảng trong trang NIDDK bị mất khi thu thập corpus nên được ghi là tri thức bổ sung).
 Mỗi nút được gắn tối đa 3 đoạn trích gần nhất bằng BM25 (bằng chứng; quan hệ MENTIONS trong Neo4j).
 Chạy: python project01/train/build_kg.py   (nên chạy project01/train/build_pdf_corpus.py trước nếu PDF thay đổi)
-Nguồn: 3 nhóm link + 1 PDF (chi tiết ở docstring mas/kb.py):
+Nguồn: 3 nhóm link + 3 PDF (chi tiết ở docstring mas/kb.py):
     NIDDK       https://www.niddk.nih.gov/health-information/diabetes/overview/
     CDC         https://www.cdc.gov/diabetes/
     MedlinePlus https://medlineplus.gov/hyperglycemia.html
-    PDF NIDDK   "4 Steps to Manage Your Diabetes for Life" (data/project01/niddk_4_steps_manage_diabetes.pdf)
+    PDF NIDDK   3 file trong data/project01/: "4 Steps to Manage Your Diabetes for Life", "What I need to know about Eating and Diabetes", "Guiding Principles for the Care of People with or at Risk for Diabetes"
 Các file Cypher do script này SINH RA, lưu ở thư mục db_diabet_cypher/ (đừng sửa tay; sửa N/E rồi chạy lại):
     01_kb_concepts.cypher       nút KBNode (khái niệm y khoa) + cạnh giữa các nút
     02_sources_passages.cypher  nút KBSource (trang web / PDF) + KBPassage (từng đoạn tài liệu) + quan hệ HAS_PASSAGE
@@ -25,7 +25,7 @@ Chức năng: ĐÂY LÀ NƠI ĐỊNH NGHĨA đồ thị tri thức (KB) của Pr
   - E (dòng "E = [") : 54 CẠNH có hướng (nguồn, đích, quan hệ): is_a, symptom_of, raises_risk, causes, diagnosed_by,
                         prevented_by, treated_by, monitors, helps, complication_of.
   - main()           : dựng file; với mỗi nút tìm tối đa 3 đoạn NIDDK khớp nhất (BM25, điểm > 2,0) để gắn "bằng chứng" cho nút.
-Đọc : kho 514 đoạn qua mas/kb.py (load_rows/load_passages: 492 đoạn web + 22 đoạn PDF).
+Đọc : kho 720 đoạn qua mas/kb.py (load_rows/load_passages: 492 đoạn web + 228 đoạn PDF).
 Ghi : artifacts/kg.json            (bản dự phòng của đồ thị khi không có Neo4j; mas/kb.py đọc khi KB_BACKEND=file hoặc mất mạng)
       ../../db_diabet_cypher/*.cypher  (KB_diabet dưới dạng Cypher: nguồn thật của đồ thị khi chạy với Neo4j)
 Muốn THÊM/SỬA kiến thức: sửa N hoặc E rồi chạy lại file này, sau đó python scripts/push_to_neo4j.py --only kb.

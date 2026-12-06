@@ -1,3 +1,10 @@
+// ================================================================================================
+// FILE CYPHER SỐ 1 - đồ thị HỆ THỐNG dự đoán tiểu đường (Assignment 01 / backend): mô hình, 6 đặc trưng, bước tiền xử lý,
+// chỉ số đánh giá. Nhãn nút: AssignmentEntity + System/Model/Feature/..., thuộc tính domain = 'diabetes_assignment_01'.
+// Đây KHÔNG phải KB của RAG (kiến thức y khoa). KB y khoa của Project 01: project01/artifacts/kg_neo4j.cypher. Đồ thị tài liệu của Chương 7: knowledge_graph/cypher/chapter07_diabetes_documents_graph.cypher.
+// Nạp cục bộ: docker compose run --rm neo4j-seed (backend/app/knowledge_graph/seed.py) | nạp lên Aura: python scripts/push_to_neo4j.py
+// Nguồn dữ liệu huấn luyện của hệ thống: Pima Indians Diabetes https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database
+// ================================================================================================
 CREATE CONSTRAINT assignment_entity_key IF NOT EXISTS
 FOR (n:AssignmentEntity) REQUIRE n.key IS UNIQUE;
 

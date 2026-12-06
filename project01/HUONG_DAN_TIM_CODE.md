@@ -12,7 +12,7 @@ Mỗi file `.py` trong `project01/` đều có khối **"BẢN ĐỒ FILE"** ở
 | Kết quả mô hình (accuracy, F1, AUC)? | `artifacts/dl_metrics.json` | do `train/train_dl.py` ghi |
 | Knowledge Base (đồ thị tri thức) nằm đâu? | `train/build_kg.py` | `N` (41 nút), `E` (54 cạnh), `main` ghi `artifacts/kg.json`; `write_cypher` ghi 3 file Cypher vào thư mục `db_diabet_cypher/` (xem `db_diabet_cypher/README.md`) |
 | KB lưu trên Neo4j thế nào, nạp ra sao? | `db_diabet_cypher/`, `scripts/push_to_neo4j.py` | `python scripts/push_to_neo4j.py --only kb`: nút `KBNode`, `KBSource`, `KBPassage`, quan hệ `MENTIONS` (bằng chứng) |
-| Nguồn dữ liệu: 3 link + PDF lấy ở đâu? | `mas/kb.py` (docstring đầu file), `train/build_pdf_corpus.py` | web: `scripts/chapter04/build_diabetes_corpus.py` (28 URL); PDF: `data/project01/niddk_4_steps_manage_diabetes.pdf` -> `artifacts/diabetes_pdf_passages.jsonl` |
+| Nguồn dữ liệu: 3 link + PDF lấy ở đâu? | `mas/kb.py` (docstring đầu file), `train/build_pdf_corpus.py` | web: `scripts/chapter04/build_diabetes_corpus.py` (28 URL); PDF: 3 file trong `data/project01/` (`niddk_4_steps_manage_diabetes.pdf`, `niddk_eating_and_diabetes.pdf`, `ndep_guiding_principles.pdf`) -> `artifacts/diabetes_pdf_passages.jsonl` |
 | RAG nối với KB qua code ở đâu? (Neo4j) | `mas/neo4j_kb.py`, `mas/kb.py` | `Neo4jKB.neighbors`, `Neo4jKB.evidence` (Cypher); `KnowledgeBase.expand`, `KnowledgeBase.evidence`; chọn backend bằng `KB_BACKEND` |
 | Demo KB + RAG trên Neo4j | `train/demo_kb_neo4j.py` | in số nút/đoạn trên Neo4j, câu Cypher đã chạy và trích dẫn web/PDF |
 | RAG hoạt động thế nào? BM25 là gì? | `mas/kb.py` | `BM25`, `BM25.scores`, `BM25.search` |
@@ -36,7 +36,7 @@ Mỗi file `.py` trong `project01/` đều có khối **"BẢN ĐỒ FILE"** ở
 
 ## 2. Hai điểm dễ bị hỏi
 
-- **Một kho RAG duy nhất.** `kb.py` (Thủ thư), `ask.py` (Hỏi bác sĩ) và nút KBPassage trên Neo4j cùng dùng kho 514 đoạn = 492 đoạn web (`data/chapter04/diabetes_corpus.jsonl`) + 22 đoạn PDF (`artifacts/diabetes_pdf_passages.jsonl`). (`critic.py` vẫn đọc riêng 492 đoạn web.) Trước đây Thủ thư dùng bản 183 đoạn cũ nên số đo bị lệch; nay đã gộp.
+- **Một kho RAG duy nhất.** `kb.py` (Thủ thư), `ask.py` (Hỏi bác sĩ) và nút KBPassage trên Neo4j cùng dùng kho 720 đoạn = 492 đoạn web (`data/chapter04/diabetes_corpus.jsonl`) + 228 đoạn PDF từ 3 file (`artifacts/diabetes_pdf_passages.jsonl`). (`critic.py` vẫn đọc riêng 492 đoạn web.) Trước đây Thủ thư dùng bản 183 đoạn cũ nên số đo bị lệch; nay đã gộp.
 - **Neo4j là nguồn thật của đồ thị khi có kết nối.** `KB_BACKEND=auto` (mặc định) thử Neo4j rồi rơi về `kg.json`; `neo4j` bắt buộc; `file` không cần mạng. Văn bản đoạn để BM25 vẫn đọc từ file jsonl cho nhanh.
 - **Tranh luận của Bác sĩ phản biện** (`critic._debate`) dựng hội thoại từ mẫu câu có sẵn dựa trên bằng chứng đã tính, không phải hai mô hình ngôn ngữ nói chuyện với nhau.
 - Truy hồi của `kb.py` là BM25 theo từ khóa, không có embedding. Riêng `ask.py` có thêm truy hồi vector, hợp nhất bằng RRF.
@@ -49,7 +49,7 @@ Mỗi file `.py` trong `project01/` đều có khối **"BẢN ĐỒ FILE"** ở
 | `dl_model.npz`, `dl_metrics.json` | Trọng số MLP và số đo |
 | `rl_qtable.json`, `rl_metrics.json` | Q-table và số đo của huấn luyện viên RL |
 | `kg.json` | Đồ thị tri thức (41 nút, 54 cạnh), bản dự phòng khi không có Neo4j; bản Cypher nằm ở `db_diabet_cypher/` |
-| `diabetes_pdf_passages.jsonl` | 22 đoạn trích từ file PDF NIDDK (nguồn PDF của KB) |
+| `diabetes_pdf_passages.jsonl` | 228 đoạn trích từ 3 file PDF NIDDK (nguồn PDF của KB) |
 | `demo_kb_neo4j.json` | Kết quả chạy `train/demo_kb_neo4j.py` (số nút/đoạn trên Neo4j, câu Cypher mỗi câu hỏi) |
 | `rag_metrics.json`, `ask_eval.json`, `trust_metrics.json` | Số đo RAG, hỏi bác sĩ, tin cậy và công bằng |
 

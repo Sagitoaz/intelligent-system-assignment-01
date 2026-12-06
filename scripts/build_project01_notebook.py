@@ -264,7 +264,7 @@ md(r"""
 ## 2.1. Đồ thị tri thức (Knowledge Graph)
 
 Mô hình học sâu ở Phần 1 không biết "vì sao" nguy cơ tăng. Agent tri thức cung cấp phần đó bằng một **đồ thị tri thức**: nút là khái niệm y khoa (bệnh, triệu chứng, yếu tố nguy cơ,
-xét nghiệm, điều trị, lối sống, biến chứng), cạnh là quan hệ có hướng (`raises_risk`, `symptom_of`, `diagnosed_by`...). Đồ thị do nhóm biên soạn (41 nút) dựa trên kho tài liệu công khai (28 trang web NIDDK/CDC/MedlinePlus và 1 file PDF của NIDDK),
+xét nghiệm, điều trị, lối sống, biến chứng), cạnh là quan hệ có hướng (`raises_risk`, `symptom_of`, `diagnosed_by`...). Đồ thị do nhóm biên soạn (41 nút) dựa trên kho tài liệu công khai (28 trang web NIDDK/CDC/MedlinePlus và 3 file PDF của NIDDK),
 mỗi nút gắn với các **đoạn trích** liên quan nhất (`passages`, quan hệ `MENTIONS` trong Neo4j) để mọi câu trả lời đều có nguồn. Đồ thị được xuất ra ba file Cypher trong thư mục `db_diabet_cypher/` để nạp vào Neo4j.
 
 Ô dưới đếm nút theo loại, cạnh theo quan hệ và in vài sự kiện dạng "A — quan hệ — B".
@@ -326,7 +326,7 @@ print("Nguồn:", g["passages"][0]["url"])
 print("Sự kiện từ đồ thị:", g["facts"][:3])
 """)
 md(r"""
-**Đọc kết quả cụ thể:** trên kho 514 đoạn, ở cả ba câu mẫu Graph-RAG **giữ nguyên** đoạn xếp 1 của BM25 (điểm cộng của đồ thị chỉ đổi thứ hạng ở các vị trí 2-3 hoặc không đổi gì).
+**Đọc kết quả cụ thể:** trên kho 720 đoạn, ở cả ba câu mẫu Graph-RAG **giữ nguyên** đoạn xếp 1 của BM25 (điểm cộng của đồ thị chỉ đổi thứ hạng ở các vị trí 2-3 hoặc không đổi gì).
 Cũng thấy một **hạn chế**: ở câu thứ hai, các nút khớp gồm "Huyết áp cao" và "Mỡ máu cao" vì từ khóa `high` trùng với tên nút, tức khớp nút bằng từ khóa còn thô.
 Vì vậy đừng suy ra Graph-RAG luôn tốt hơn: lợi ích (nếu có) chỉ xuất hiện ở một phần câu hỏi và phụ thuộc chất lượng khớp nút.
 """)
@@ -341,7 +341,7 @@ ax.set_xticks(x); ax.set_xticklabels(["hit@1", "hit@3", "MRR"]); ax.legend(); ax
 plt.tight_layout(); plt.show()
 """)
 md(r"""
-**Đọc kết quả thận trọng:** trên 40 câu tiếng Anh, Graph-RAG **không hơn** BM25 thuần (hit@1 bằng nhau; hit@3 và MRR thấp hơn một chút). Đây là kết quả đo đúng kho 514 đoạn;
+**Đọc kết quả thận trọng:** trên 40 câu tiếng Anh, Graph-RAG **không hơn** BM25 thuần (hit@3 bằng nhau; hit@1 và MRR thấp hơn một chút). Đây là kết quả đo đúng kho 720 đoạn (đo lại sau khi thêm 2 file PDF; trước đó, trên kho 514 đoạn, hai phương pháp gần như bằng nhau);
 bản đo trước đây trên 16 câu cho thấy Graph-RAG nhỉnh hơn nhưng đo trên kho cũ không chứa đoạn đáp án nên không đáng tin. Với cỡ mẫu nhỏ như vậy, chênh lệch vài câu không có ý nghĩa thống kê.
 """)
 
@@ -566,7 +566,7 @@ Nếu chỉ hỏi lại chính mô hình thì nó sẽ tự đồng ý với mì
 
 1. **Luật an toàn** (`rules.py`) cùng ngưỡng ADA mà luật dựa vào (đường huyết đói ≥ 126 mg/dL).
 2. **Số liệu thật của hồ sơ** (đường huyết, triệu chứng) và **phép thử độ nhạy** chạy lại chính mô hình khi cân nặng lệch ±5 kg.
-3. **Đoạn trích có nguồn** từ kho tri thức 514 đoạn: 492 đoạn từ 28 trang NIDDK/CDC/MedlinePlus (`data/chapter04/diabetes_corpus.jsonl`) và 22 đoạn từ 1 file PDF của NIDDK.
+3. **Đoạn trích có nguồn** từ kho tri thức 720 đoạn: 492 đoạn từ 28 trang NIDDK/CDC/MedlinePlus (`data/chapter04/diabetes_corpus.jsonl`) và 228 đoạn từ 3 file PDF của NIDDK.
 
 Bốn phép thử: C1 đường huyết so với mô hình, C2 triệu chứng so với mô hình, C3 độ chắc chắn (hai nhóm đứng đầu cách nhau bao nhiêu), C4 độ nhạy với sai số đo.
 Khi có **mâu thuẫn thật** các agent tranh luận **tối đa 2 vòng**: vòng 1 bác sĩ phản biện nêu bằng chứng và bác sĩ dữ liệu bảo vệ; vòng 2 hộ lý an toàn nêu luật, thủ thư tri thức đọc nguyên văn tài liệu, bác sĩ phản biện kết luận.
@@ -627,7 +627,7 @@ plt.axvline(whatif.bmi_curve(clinic, minh)["current"]["bmi"], color="#e8503a", l
 md(r"""
 # Phần 5d. Hỏi bác sĩ bằng câu hỏi tự do (RAG có trích dẫn)
 
-Tab "Hỏi bác sĩ" (`mas/ask.py`, `POST /api/ask`) trả lời câu hỏi tiếng Việt hoặc tiếng Anh dựa trên **kho 514 đoạn** (492 đoạn NIDDK/CDC/MedlinePlus từ `data/chapter04/diabetes_corpus.jsonl` và 22 đoạn từ 1 file PDF của NIDDK).
+Tab "Hỏi bác sĩ" (`mas/ask.py`, `POST /api/ask`) trả lời câu hỏi tiếng Việt hoặc tiếng Anh dựa trên **kho 720 đoạn** (492 đoạn NIDDK/CDC/MedlinePlus từ `data/chapter04/diabetes_corpus.jsonl` và 228 đoạn từ 3 file PDF của NIDDK).
 Quy trình: (1) dịch từ khóa y khoa Việt→Anh bằng bảng thuật ngữ; (2) truy hồi lai BM25 + đồ thị tri thức + vector MiniLM; (3) soạn câu trả lời **kèm trích dẫn [1], [2]** ánh xạ tới đoạn và URL.
 Có thể nhờ Qwen2.5-1.5B-Instruct viết lại, nhưng máy thiếu bộ nhớ ảo nên mặc định dùng **câu trả lời trích đoạn**; Qwen chạy chậm (40–140 giây) và bộ kiểm tra bám tài liệu thường loại câu sinh ra, khi đó hệ thống nói rõ đang dùng chế độ trích đoạn.
 Hệ thống **từ chối** khi cần chẩn đoán/liều thuốc cá nhân, khi có dấu hiệu cấp cứu, hoặc khi không có đoạn đủ liên quan.

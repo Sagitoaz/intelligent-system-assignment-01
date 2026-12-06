@@ -1,8 +1,8 @@
 {
  "BM25": {
-  "hit_at_1": 0.35,
-  "hit_at_3": 0.525,
-  "mrr": 0.4571,
+  "hit_at_1": 0.325,
+  "hit_at_3": 0.5,
+  "mrr": 0.4267,
   "questions": 40,
   "detail": [
    {
@@ -28,7 +28,7 @@
    {
     "id": "DM05",
     "question": "Do people with type 2 diabetes always have symptoms?",
-    "rank": 5
+    "rank": null
    },
    {
     "id": "DM06",
@@ -48,7 +48,7 @@
    {
     "id": "DM09",
     "question": "Which medicines can cause diabetes?",
-    "rank": 3
+    "rank": 2
    },
    {
     "id": "DM10",
@@ -103,12 +103,12 @@
    {
     "id": "DM20",
     "question": "What should I do when my blood glucose is below 70 mg/dL?",
-    "rank": 5
+    "rank": null
    },
    {
     "id": "DM21",
     "question": "What are the complications of severe low blood glucose?",
-    "rank": 1
+    "rank": 2
    },
    {
     "id": "DM22",
@@ -123,7 +123,7 @@
    {
     "id": "DM24",
     "question": "How many minutes of physical activity per week are recommended?",
-    "rank": 3
+    "rank": null
    },
    {
     "id": "DM25",
@@ -153,7 +153,7 @@
    {
     "id": "DM30",
     "question": "What is an artificial pancreas?",
-    "rank": 5
+    "rank": 4
    },
    {
     "id": "DM31",
@@ -168,7 +168,7 @@
    {
     "id": "DM33",
     "question": "How does metformin work?",
-    "rank": 5
+    "rank": null
    },
    {
     "id": "DM34",
@@ -208,9 +208,9 @@
   ]
  },
  "Graph-RAG": {
-  "hit_at_1": 0.35,
+  "hit_at_1": 0.3,
   "hit_at_3": 0.5,
-  "mrr": 0.4513,
+  "mrr": 0.4113,
   "questions": 40,
   "detail": [
    {
@@ -256,7 +256,7 @@
    {
     "id": "DM09",
     "question": "Which medicines can cause diabetes?",
-    "rank": 4
+    "rank": 3
    },
    {
     "id": "DM10",
@@ -296,7 +296,7 @@
    {
     "id": "DM17",
     "question": "What does autonomic neuropathy damage?",
-    "rank": 1
+    "rank": 2
    },
    {
     "id": "DM18",
@@ -311,12 +311,12 @@
    {
     "id": "DM20",
     "question": "What should I do when my blood glucose is below 70 mg/dL?",
-    "rank": 5
+    "rank": null
    },
    {
     "id": "DM21",
     "question": "What are the complications of severe low blood glucose?",
-    "rank": 1
+    "rank": 2
    },
    {
     "id": "DM22",
@@ -331,7 +331,7 @@
    {
     "id": "DM24",
     "question": "How many minutes of physical activity per week are recommended?",
-    "rank": 3
+    "rank": null
    },
    {
     "id": "DM25",
@@ -361,7 +361,7 @@
    {
     "id": "DM30",
     "question": "What is an artificial pancreas?",
-    "rank": 5
+    "rank": 4
    },
    {
     "id": "DM31",
@@ -376,7 +376,7 @@
    {
     "id": "DM33",
     "question": "How does metformin work?",
-    "rank": 5
+    "rank": null
    },
    {
     "id": "DM34",

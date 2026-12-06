@@ -1,7 +1,7 @@
 """Agent tri thức trả lời câu hỏi tự do về bệnh tiểu đường, có trích dẫn nguồn (NIDDK / CDC / MedlinePlus).
 
-Kho tri thức: 514 đoạn tiếng Anh = data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl
-(22 đoạn từ 1 file PDF của NIDDK), cùng kho với KB trong mas/kb.py. Truy hồi: BM25 (cùng cài đặt với kb.py) trên truy vấn
+Kho tri thức: 720 đoạn tiếng Anh = data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl
+(228 đoạn từ 3 file PDF của NIDDK), cùng kho với KB trong mas/kb.py. Truy hồi: BM25 (cùng cài đặt với kb.py) trên truy vấn
 đã được mở rộng bằng đồ thị tri thức (alias tiếng Việt -> từ khóa tiếng Anh của nút). Câu hỏi tiếng Việt được chuyển sang từ khóa tiếng Anh
 bằng bảng thuật ngữ (GLOSSARY của src/chapter04/rag.py đảo chiều + bảng bổ sung bên dưới), không cần mô hình.
 
@@ -15,7 +15,7 @@ Chức năng của phòng khám: tab "Hỏi bác sĩ" (RAG hỏi đáp tự do v
 Endpoint (đăng ký qua routes() ở cuối file; server.py nạp mô-đun "ask" trong danh sách EXTENSIONS):
     POST /api/ask         -> post_ask()  -> AskEngine.ask()      (câu hỏi + hồ sơ tùy chọn + mode auto|qwen|retrieval)
     GET  /api/ask/status  -> get_status()                        (Qwen đã sẵn sàng chưa, vector đã nạp chưa, số đoạn tài liệu)
-Dữ liệu đọc: kho 514 đoạn (kb.load_rows); models/chapter04/embedding (MiniLM); results/project01/ask_embeddings.npy
+Dữ liệu đọc: kho 720 đoạn (kb.load_rows); models/chapter04/embedding (MiniLM); results/project01/ask_embeddings.npy
              (cache vector, tự tính lại khi kho đổi); models/chapter05/llm (Qwen2.5-1.5B). Không ghi file nào.
 Luồng một lượt hỏi (AskEngine.ask):
     1) làm sạch câu hỏi -> 2) chặn câu CẤP CỨU / CÁ NHÂN (liều thuốc, chẩn đoán) -> 3) thử Qwen (có ngân sách thời gian)
@@ -35,7 +35,7 @@ Thầy hỏi "KB nối với RAG ở đâu?" -> Retriever.build_query(): kb.matc
   rồi chấm BM25 + vector và hợp nhất bằng RRF. Đồ thị chạy bằng Neo4j khi có kết nối (kb.backend == "neo4j"), nếu không rơi về kg.json (xem mas/neo4j_kb.py).
 Nguồn dữ liệu / link tải của kho: 3 nhóm link NIDDK (https://www.niddk.nih.gov/health-information/diabetes/overview/),
   CDC (https://www.cdc.gov/diabetes/), MedlinePlus (https://medlineplus.gov/hyperglycemia.html) = 28 URL (biến PAGES trong
-  scripts/chapter04/build_diabetes_corpus.py, hoặc data/chapter04/diabetes_corpus_manifest.json) + 1 PDF NIDDK "4 Steps to Manage Your Diabetes for Life"
+  scripts/chapter04/build_diabetes_corpus.py, hoặc data/chapter04/diabetes_corpus_manifest.json) + 3 PDF NIDDK ("4 Steps to Manage Your Diabetes for Life", "What I need to know about Eating and Diabetes", "Guiding Principles for the Care of People with or at Risk for Diabetes")
   (project01/train/build_pdf_corpus.py). Tất cả là tài liệu công khai của chính phủ Hoa Kỳ.
 Thầy hỏi "chống bịa/hallucination ở đâu?" -> answer_problem() + chế độ retrieval + từ chối "nohit" trong AskEngine.ask().
 ================================================================================================
@@ -165,7 +165,7 @@ def vi_to_en_terms(question: str) -> list[str]:
 
 # --- kho tri thức + truy hồi ---------------------------------------------------------------------------------------------------------
 def load_corpus(path: str | None = None) -> list[dict]:
-    """Đọc kho 514 đoạn (492 web + 22 PDF) qua kb.load_rows (hoặc một file jsonl khác nếu truyền path); bỏ đoạn quá ngắn (<60 ký tự).
+    """Đọc kho 720 đoạn (492 web + 228 PDF) qua kb.load_rows (hoặc một file jsonl khác nếu truyền path); bỏ đoạn quá ngắn (<60 ký tự).
     Trả về danh sách dict(id, text, url, title, section, org, type); org là nguồn: NIDDK/CDC/MedlinePlus; type: "web" hoặc "pdf"."""
     if path is None:
         source = load_rows()
@@ -251,7 +251,7 @@ class Retriever:
             return dict(hits=[], seeds=seeds, query=[], hybrid=False, relevant=False)
         # Nhánh từ khóa: điểm BM25 của từ khóa gốc (đã nhân đôi trọng số ở build_query).
         sc = self.bm25.scores(qt)
-        # >>> ĐÂY LÀ CHỖ "RAG NỐI VỚI KB" <<<  (thầy hỏi "RAG liên kết KB_diabet qua code ở đâu?" -> chỉ vào 3 dòng bên dưới)
+        # >>> ĐÂY LÀ CHỖ "RAG NỐI VỚI KB" <<<  (3 dòng bên dưới)
         # self.kb.evidence(...) = hỏi đồ thị "các nút này có bằng chứng ở đoạn nào?"; khi KB chạy bằng Neo4j thì đây là một câu Cypher thật.
         # Bỏ nút "diabetes" vì quá chung chung (nó gắn với mọi thứ nên cộng điểm cho nó chẳng giúp phân biệt đoạn nào).
         if self.kb and seeds:  # KB -> RAG: đoạn là bằng chứng (MENTIONS) của nút khớp câu hỏi được cộng 1,0 điểm; ids lấy từ Neo4j bằng Cypher khi có kết nối

@@ -8,14 +8,15 @@ BẢN ĐỒ FILE
 ======================================================================================================
 Chức năng: đo chất lượng TRUY XUẤT (retrieval) của agent tri thức, trả lời câu hỏi "Graph-RAG có tốt hơn BM25 thuần không?".
 Đọc : data/chapter04/diabetes_qa_demo.json (40 câu hỏi, mỗi câu có `gold_ids` = các đoạn tài liệu chứa đáp án đúng);
-      KnowledgeBase trong mas/kb.py (kho 514 đoạn = 492 web + 22 PDF; đồ thị từ Neo4j hoặc kg.json - kết quả hai cách giống hệt nhau).
+      KnowledgeBase trong mas/kb.py (kho 720 đoạn = 492 web + 228 PDF; đồ thị từ Neo4j hoặc kg.json - kết quả hai cách giống hệt nhau).
 Ghi : artifacts/rag_metrics.json (hit@1, hit@3, MRR và thứ hạng từng câu; giao diện/báo cáo đọc file này).
 Hàm : main() - chạy hai chế độ: "BM25" (graph=False) và "Graph-RAG" (graph=True: mở rộng truy vấn bằng nút láng giềng trong KG).
 Giải thích chỉ số (nên thuộc khi bảo vệ):
   - rank   : vị trí đầu tiên trong 5 đoạn trả về mà đoạn đó thuộc gold_ids (None nếu không có đoạn đúng trong top 5)
   - hit@1  : tỉ lệ câu có đoạn đúng đứng ĐẦU ; hit@3 : tỉ lệ câu có đoạn đúng nằm trong 3 đoạn đầu
   - MRR    : Mean Reciprocal Rank = trung bình của 1/rank (rank None tính 0); càng gần 1 càng tốt
-Kết quả đã lưu (40 câu): BM25 hit@1 0,35 / hit@3 0,525 / MRR 0,457 ; Graph-RAG hit@1 0,35 / hit@3 0,50 / MRR 0,451.
+Kết quả đã lưu (40 câu, kho 720 đoạn): BM25 hit@1 0,325 / hit@3 0,50 / MRR 0,427 ; Graph-RAG hit@1 0,30 / hit@3 0,50 / MRR 0,411.
+(Trước khi thêm 2 PDF, kho 514 đoạn: BM25 0,35 / 0,525 / 0,457 ; Graph-RAG 0,35 / 0,50 / 0,451. Số thấp đi vì đoạn mới cạnh tranh với đoạn đáp án đã gắn tay.)
 => Graph-RAG KHÔNG hơn BM25 thuần trên bộ này. Cỡ mẫu nhỏ nên chênh lệch vài câu không có ý nghĩa thống kê; nên nói thật như vậy với thầy.
 
 NÓI ĐƠN GIẢN: ta cho 40 câu hỏi mà đã biết trước đoạn tài liệu chứa đáp án (gold_ids). Với mỗi câu, cho hệ tìm 5 đoạn rồi xem đoạn đúng

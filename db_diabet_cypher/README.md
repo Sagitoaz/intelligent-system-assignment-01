@@ -6,15 +6,17 @@ Ba file **do `project01/train/build_kg.py` sinh ra** (đừng sửa tay: sửa d
 | File | Nội dung | Số lượng |
 |---|---|---|
 | `01_kb_concepts.cypher` | `(:KBNode)` khái niệm y khoa (bệnh, triệu chứng, xét nghiệm, yếu tố nguy cơ, biến chứng, điều trị, lối sống) và quan hệ giữa chúng (`IS_A`, `RAISES_RISK`, `DIAGNOSED_BY`, ...) | 41 nút, 54 cạnh |
-| `02_sources_passages.cypher` | `(:KBSource)` trang web hoặc PDF; `(:KBPassage)` từng đoạn văn bản nguyên văn; `(KBSource)-[:HAS_PASSAGE]->(KBPassage)` | 29 nguồn (28 trang web + 1 PDF), 514 đoạn (492 web + 22 PDF) |
+| `02_sources_passages.cypher` | `(:KBSource)` trang web hoặc PDF; `(:KBPassage)` từng đoạn văn bản nguyên văn; `(KBSource)-[:HAS_PASSAGE]->(KBPassage)` | 31 nguồn (28 trang web + 3 PDF), 720 đoạn (492 web + 228 PDF) |
 | `03_evidence_links.cypher` | `(KBNode)-[:MENTIONS {rank}]->(KBPassage)`: đoạn tài liệu làm bằng chứng cho khái niệm (rank 1 = khớp nhất theo BM25) | 123 liên kết |
 
-## Nguồn tài liệu (3 nhóm link + 1 PDF, đều là tài liệu công khai của chính phủ Mỹ)
+## Nguồn tài liệu (3 nhóm link + 3 PDF, đều là tài liệu công khai của chính phủ Mỹ)
 
 1. NIDDK: https://www.niddk.nih.gov/health-information/diabetes/overview/ (20 trang)
 2. CDC: https://www.cdc.gov/diabetes/ (7 trang)
 3. MedlinePlus: https://medlineplus.gov/hyperglycemia.html (1 trang)
 4. PDF NIDDK "4 Steps to Manage Your Diabetes for Life" (`data/project01/niddk_4_steps_manage_diabetes.pdf`, 20 trang -> 22 đoạn)
+5. PDF NIDDK "What I need to know about Eating and Diabetes" (`data/project01/niddk_eating_and_diabetes.pdf`, 52 trang -> 43 đoạn)
+6. PDF NIDDK/NDEP "Guiding Principles for the Care of People with or at Risk for Diabetes" (`data/project01/ndep_guiding_principles.pdf`, 83 trang -> 163 đoạn)
 
 ## Nạp vào Neo4j
 

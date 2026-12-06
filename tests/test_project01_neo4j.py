@@ -61,7 +61,8 @@ def test_evidence_links_point_to_existing_passages():
 
 def test_pdf_passages_are_real_pdf_text():
     rows = [json.loads(x) for x in open(kbmod.PDF_CORPUS, encoding="utf-8")]
-    assert 15 <= len(rows) <= 40
+    assert len(rows) == 228  # 3 file PDF: 4 Steps (22) + Eating and Diabetes (43) + Guiding Principles (163)
+    assert len({r["source_url"] for r in rows}) == 3
     assert all(r["source_type"] == "pdf" and r["source_url"].endswith(".pdf") and len(r["text"].split()) >= 40 for r in rows)
     assert any("insulin" in r["text"].lower() for r in rows)
 

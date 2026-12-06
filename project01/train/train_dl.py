@@ -10,6 +10,11 @@ BẢN ĐỒ FILE
 Chức năng: huấn luyện agent "Bác sĩ dữ liệu" = mạng nơ-ron MLP (PyTorch) dự đoán 3 mức nguy cơ tiểu đường từ 21 chỉ số khảo sát
 BRFSS 2015 của CDC. Chỉ lúc HUẤN LUYỆN mới cần torch; khi chạy demo, mas/dl_agent.py suy luận thuần numpy từ dl_model.npz.
 Đọc : data/diabetes/diabetes_012_health_indicators_BRFSS2015.csv (253.680 dòng; nhãn Diabetes_012: 0 không, 1 tiền, 2 tiểu đường).
+Nguồn dữ liệu / link tải: bộ "Diabetes Health Indicators Dataset" (CDC BRFSS 2015, do cộng đồng làm sạch từ khảo sát của CDC):
+    Kaggle: https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset
+    UCI   : https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators
+    Gốc CDC: https://www.cdc.gov/brfss/annual_data/annual_2015.html
+  (Repo không lưu sẵn URL tải của bộ này; ba link trên là nguồn công khai của chính bộ dữ liệu, nên mở ra kiểm tra lại trước khi trích dẫn.)
 Ghi : artifacts/dl_model.npz (mean, std, trọng số w0..w3/b0..b3, n_layers, scale) và artifacts/dl_metrics.json (mọi số liệu báo cáo).
 Hàm : build_model (kiến trúc), numpy_forward (suy luận numpy, phải khớp PyTorch), main (toàn bộ quy trình).
 Quy trình trong main() (theo thứ tự, mỗi bước có comment bên dưới):

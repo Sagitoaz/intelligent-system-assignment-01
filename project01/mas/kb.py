@@ -1,7 +1,7 @@
 """Agent tri thức: đồ thị tri thức (KB) + RAG trích dẫn tài liệu NIDDK.
 
 - KB: đồ thị nút/cạnh về tiểu đường KB_diabet. Nguồn thật nằm trên NEO4J (nạp từ db_diabet_cypher/*.cypher); artifacts/kg.json là bản dự phòng khi không có mạng.
-- RAG: BM25 trên kho 514 đoạn = 492 đoạn từ 28 trang web (NIDDK/CDC/MedlinePlus) + 22 đoạn từ 1 file PDF (NIDDK "4 Steps to Manage Your Diabetes for Life").
+- RAG: BM25 trên kho 720 đoạn = 492 đoạn từ 28 trang web (NIDDK/CDC/MedlinePlus) + 228 đoạn từ 3 file PDF của NIDDK ("4 Steps to Manage Your Diabetes for Life", "What I need to know about Eating and Diabetes", "Guiding Principles for the Care of People with or at Risk for Diabetes").
   Graph-RAG mở rộng truy vấn bằng các nút liên quan trong đồ thị (truy vấn Cypher khi có Neo4j) trước khi truy xuất, rồi trả về đoạn trích có nguồn.
 
 =====================  BẢN ĐỒ FILE (thầy hỏi "KB / RAG nằm ở đâu" thì mở file này)  =====================
@@ -9,7 +9,7 @@ Thuộc agent: "Thủ thư tri thức" (id="knowledge", vai trò KB + RAG) trong
 
 Thành phần chính (tìm theo tên):
   - strip_accents(), tokens()   : chuẩn hóa văn bản (bỏ dấu tiếng Việt, tách từ, bỏ stop-word) để so khớp không phân biệt dấu.
-  - load_rows(), load_passages(): nạp kho 514 đoạn (492 web + 22 PDF), lọc đoạn quá ngắn / đoạn tham khảo / đoạn chân trang.
+  - load_rows(), load_passages(): nạp kho 720 đoạn (492 web + 228 PDF), lọc đoạn quá ngắn / đoạn tham khảo / đoạn chân trang.
   - class BM25                  : bộ truy xuất BM25 tự cài (không dùng thư viện): __init__ tính TF, độ dài, IDF; scores() chấm điểm; search() lấy top-k.
   - class KnowledgeBase         : đồ thị tri thức + RAG.
         .backend       -> "neo4j" (đồ thị đọc từ Neo4j, mỗi câu hỏi chạy Cypher) hoặc "file" (kg.json). Chọn bằng KB_BACKEND (mas/neo4j_kb.py).
@@ -22,7 +22,7 @@ Thành phần chính (tìm theo tên):
   - REL_VI                      : từ điển dịch tên quan hệ trong đồ thị sang tiếng Việt để in thành câu.
 
 Dữ liệu đọc:  Neo4j (hoặc artifacts/kg.json: 41 nút, 54 cạnh), data/chapter04/diabetes_corpus.jsonl (492 đoạn web),
-              artifacts/diabetes_pdf_passages.jsonl (22 đoạn PDF). Không ghi file nào.
+              artifacts/diabetes_pdf_passages.jsonl (228 đoạn từ 3 PDF). Không ghi file nào.
 Được gọi từ:  mas/orchestrator.py (Clinic.__init__ tạo KnowledgeBase; hội chẩn gọi kb.nodes / kb.edges / kb.passages_for),
               server.py (/api/kg, /api/kg/search), mas/critic.py (dùng lại lớp BM25 + ROOT để chạy trên corpus 492 đoạn),
               train/eval_rag.py (đo Hit@1, Hit@3, MRR của BM25 so với Graph-RAG; kết quả ở artifacts/rag_metrics.json).
@@ -38,11 +38,12 @@ Lưu ý: văn bản đoạn tài liệu (BM25) đọc từ file jsonl cho nhanh,
   Bản hỏi đáp tự do (tab "Hỏi bác sĩ") nối KB với RAG ở mas/ask.py -> Retriever.build_query() (dùng kb.match_nodes lấy alias tiếng Anh làm từ khóa mở rộng).
 
 --------------------  NGUỒN DỮ LIỆU / ĐƯỜNG LINK LẤY DB  --------------------
-  3 NHÓM link + 1 PDF, tất cả là tài liệu công khai của chính phủ Mỹ:
+  3 NHÓM link + 3 PDF, tất cả là tài liệu công khai của chính phủ Mỹ:
     (1) NIDDK        https://www.niddk.nih.gov/health-information/diabetes/overview/  (20 trang: what-is-diabetes, symptoms-causes, tests-diagnosis, managing-diabetes, ...)
     (2) CDC          https://www.cdc.gov/diabetes/                                    (7 trang)
     (3) MedlinePlus  https://medlineplus.gov/hyperglycemia.html                       (1 trang)
-    (4) PDF          NIDDK "4 Steps to Manage Your Diabetes for Life" (data/project01/niddk_4_steps_manage_diabetes.pdf, 20 trang -> 22 đoạn;
+    (4) PDF          3 file NIDDK trong data/project01/ (155 trang -> 228 đoạn): "4 Steps to Manage Your Diabetes for Life" (20 trang -> 22 đoạn),
+                     "What I need to know about Eating and Diabetes" (52 trang -> 43 đoạn), "Guiding Principles for the Care of People with or at Risk for Diabetes" (83 trang -> 163 đoạn);
                      dựng bằng project01/train/build_pdf_corpus.py)
   Kho web 492 đoạn dựng bằng scripts/chapter04/build_diabetes_corpus.py; danh sách URL từng trang nằm trong biến PAGES của file đó và trong
     data/chapter04/diabetes_corpus_manifest.json. Mỗi đoạn trong jsonl có trường "source_url" trỏ về trang/PDF gốc.
@@ -63,7 +64,7 @@ from project01.mas.neo4j_kb import connect as neo4j_connect
 # ROOT = thư mục gốc repo (đi lên 2 cấp từ project01/mas). critic.py import ROOT này để tìm data/chapter04/diabetes_corpus.jsonl.
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CORPUS = os.path.join(ROOT, "data", "chapter04", "diabetes_corpus.jsonl")                 # 492 đoạn từ 28 trang web
-PDF_CORPUS = os.path.join(ROOT, "project01", "artifacts", "diabetes_pdf_passages.jsonl")  # 22 đoạn từ file PDF NIDDK
+PDF_CORPUS = os.path.join(ROOT, "project01", "artifacts", "diabetes_pdf_passages.jsonl")  # 228 đoạn từ 3 file PDF NIDDK
 KG_PATH = os.path.join(ROOT, "project01", "artifacts", "kg.json")
 # Stop-word tiếng Anh bị loại khỏi truy vấn/đoạn văn (corpus NIDDK là tiếng Anh) để BM25 không bị nhiễu bởi từ phổ biến.
 STOP = set("the a an of to and or in is are for with you your can may be it as that this on by from at have has if not more most".split())
@@ -82,7 +83,7 @@ def tokens(text: str) -> list[str]:
 
 
 def load_rows() -> list[dict]:
-    """Đọc NGUYÊN các dòng của kho tài liệu dùng chung (492 đoạn web rồi 22 đoạn PDF); mỗi dòng là dict đủ trường (id, text, title, section, source_url, ...)."""
+    """Đọc NGUYÊN các dòng của kho tài liệu dùng chung (492 đoạn web rồi 228 đoạn PDF); mỗi dòng là dict đủ trường (id, text, title, section, source_url, ...)."""
     rows = []
     for path in (CORPUS, PDF_CORPUS):
         with open(path, encoding="utf-8") as f:
@@ -91,7 +92,7 @@ def load_rows() -> list[dict]:
 
 
 def load_passages() -> list[dict]:
-    """Nạp corpus RAG (kho 514 đoạn). Lọc: đoạn < 60 ký tự, đoạn trích dẫn tham khảo dạng "[12]", và đoạn chân trang
+    """Nạp corpus RAG (kho 720 đoạn). Lọc: đoạn < 60 ký tự, đoạn trích dẫn tham khảo dạng "[12]", và đoạn chân trang
     "service of the National Institute". Trả về list dict(id, text, url, title, section, org, type) để BM25 lập chỉ mục."""
     rows = []
     for r in load_rows():

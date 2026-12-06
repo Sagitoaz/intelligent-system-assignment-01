@@ -10,7 +10,7 @@ Bốn phần trình diễn (khớp 4 ý của thầy):
 Ghi kết quả vào project01/artifacts/demo_kb_neo4j.json (để báo cáo trích số liệu thật).
 
 NÓI ĐƠN GIẢN - cách trình bày với thầy (khoảng 3 phút), chạy file này rồi chỉ vào từng khối in ra:
-  "Thầy xem, KB nằm trên Neo4j: 41 khái niệm, 29 nguồn (28 trang web + 1 PDF), 514 đoạn tài liệu, 123 liên kết bằng chứng."   (khối 1, 2)
+  "Thầy xem, KB nằm trên Neo4j: 41 khái niệm, 31 nguồn (28 trang web + 3 PDF), 720 đoạn tài liệu, 123 liên kết bằng chứng."   (khối 1, 2)
   "Em hỏi 1 câu, RAG đi qua KB: tìm khái niệm khớp -> chạy 2 câu Cypher lên Neo4j -> lấy đoạn bằng chứng -> xếp hạng."        (khối 3)
   "Kết quả là đoạn trích có link nguồn, có cả đoạn lấy từ file PDF (nhãn [PDF])."                                           (khối 3, 4)
   Nếu thầy hỏi "không có mạng thì sao?" -> chạy lại với --file: vẫn ra kết quả giống, chỉ không có dòng Cypher.
@@ -27,7 +27,9 @@ sys.path.insert(0, ROOT)
 sys.stdout.reconfigure(encoding="utf-8")
 
 QUESTIONS = ["Which test diagnoses prediabetes?", "Xét nghiệm A1C dùng để làm gì?",   # trúng các trang web NIDDK
-             "What are the four steps to manage diabetes?", "How often should I get routine care for diabetes?"]  # trúng đoạn từ file PDF
+             "What are the four steps to manage diabetes?", "How often should I get routine care for diabetes?",  # trúng đoạn từ PDF "4 Steps"
+             "What should my blood glucose be before meals?",             # trúng đoạn từ PDF "Eating and Diabetes"
+             "What are the screening criteria for prediabetes?"]          # trúng đoạn từ PDF "Guiding Principles"
 
 
 def main() -> int:

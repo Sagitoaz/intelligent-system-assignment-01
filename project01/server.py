@@ -31,7 +31,7 @@ BẢNG ENDPOINT  ->  HÀM XỬ LÝ  ->  NƠI CÀI ĐẶT THẬT SỰ
   POST /api/life/step       life_step (file này)                mas/rl.py            (một giờ mô phỏng theo hành động đã chọn)
   POST /api/life/compare    life_compare (file này)             mas/rl.py            (so sánh RL / luật / không huấn luyện viên)
   POST /api/tts             Handler._tts                        mas/tts.py           (đọc văn bản thành giọng nói, trả MP3)
-  POST /api/ask             ask.routes                          mas/ask.py           ("Hỏi bác sĩ": RAG trên corpus 492 đoạn)
+  POST /api/ask             ask.routes                          mas/ask.py           ("Hỏi bác sĩ": RAG trên kho 720 đoạn)
   POST /api/queue           followup.routes                     mas/followup.py      (hàng đợi bệnh nhân, phân loại ưu tiên)
   POST /api/followup        followup.routes                     mas/followup.py      (theo dõi xu hướng 4 tuần)
   POST /api/report/pdf      pdf_report.routes                   mas/pdf_report.py    (xuất báo cáo khám dạng PDF)

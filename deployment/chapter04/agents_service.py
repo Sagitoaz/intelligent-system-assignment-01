@@ -36,6 +36,9 @@ def make_router(rag, agent):
     @lru_cache(maxsize=1)
     def team():
         from scripts.tieuluan.complete_agents import MultiAgentTeam
+        # CHƯƠNG 7: ĐÂY LÀ CHỖ LẮP KB (graphs = đồ thị tri thức đọc từ file .json.gz) VÀ RAG (rag() = RAGEngine) VÀO ĐỘI ĐA AGENT.
+        # MultiAgentTeam (scripts/tieuluan/complete_agents.py) chia: RetrievalAgent dùng rag(); GraphAgent dùng graphs.
+        # Bản sao các đồ thị này trên Neo4j: scripts/push_to_neo4j.py (nhãn Ch4Node). Dịch vụ KHÔNG đọc từ Neo4j.
         graphs = {'finance': load_graph(ROOT / 'knowledge_graph/chapter04/finance_graph.json.gz'),
                   'diabetes': load_graph(ROOT / 'knowledge_graph/chapter04/diabetes_documents_graph.json.gz')}
         return MultiAgentTeam(rag(), graphs, agent().stats)

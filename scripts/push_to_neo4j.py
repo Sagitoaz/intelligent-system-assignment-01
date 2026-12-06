@@ -2,7 +2,7 @@
 
 Nguồn dữ liệu:
   1. knowledge_graph/cypher/diabetes_knowledge_graph.cypher  -> hệ thống/mô hình tiểu đường (domain=diabetes_assignment_01)
-  2. db_diabet_cypher/01..03_*.cypher                        -> KB_diabet của Project 01: KBNode (khái niệm), KBSource/KBPassage (28 trang web + 1 PDF), MENTIONS (bằng chứng)
+  2. db_diabet_cypher/01..03_*.cypher                        -> KB_diabet của Project 01: KBNode (khái niệm), KBSource/KBPassage (28 trang web + 3 PDF), MENTIONS (bằng chứng)
   3. knowledge_graph/chapter04/*.json.gz                     -> đồ thị chương 4: tài liệu NIDDK (bệnh án 130 BV nạp bởi push_datasets_to_neo4j.py)
 
 Kết nối: đọc biến môi trường NEO4J_URI/NEO4J_USER|NEO4J_USERNAME/NEO4J_PASSWORD/NEO4J_DATABASE,

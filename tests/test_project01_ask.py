@@ -34,11 +34,12 @@ def _hits(engine, q, k=3):
     return [h["id"] for h in engine.retriever.search(q, k)["hits"]]
 
 
-def test_corpus_is_492_web_plus_pdf_passages(engine):
-    """Kho = 492 đoạn từ 28 trang web + các đoạn từ file PDF NIDDK; cùng kho với KB (mas/kb.py)."""
+def test_corpus_is_492_web_plus_228_pdf_passages(engine):
+    """Kho = 492 đoạn từ 28 trang web + 228 đoạn từ 3 file PDF của NIDDK (22 + 43 + 163) = 720 đoạn; cùng kho với KB (mas/kb.py)."""
     passages = engine.retriever.passages
     pdf = [p for p in passages if p["type"] == "pdf"]
-    assert len(passages) - len(pdf) == 492 and 15 <= len(pdf) <= 40
+    assert len(passages) - len(pdf) == 492 and len(pdf) == 228 and len(passages) == 720
+    assert len({p["url"] for p in pdf}) == 3  # đúng 3 file PDF khác nhau
     assert {p["org"] for p in passages} == {"NIDDK", "CDC", "MedlinePlus"}
     assert all(p["url"].lower().endswith(".pdf") for p in pdf)
     assert {p["id"] for p in passages} == {p["id"] for p in engine.retriever.kb.passages}  # RAG và KB dùng đúng cùng kho
@@ -122,7 +123,7 @@ def test_retrieval_eval_writes_artifact(engine):
     both = dict(questions=en["questions"] + vi["questions"], hits_at_1=en["hits_at_1"] + vi["hits_at_1"], hits_at_3=en["hits_at_3"] + vi["hits_at_3"])
     both["hit_at_1"], both["hit_at_3"] = round(both["hits_at_1"] / both["questions"], 3), round(both["hits_at_3"] / both["questions"], 3)
     hybrid = engine.retriever.dense is not None
-    out = dict(corpus="data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl (22 đoạn, 1 PDF) = 514 đoạn", qa="data/chapter04/diabetes_qa_demo.json",
+    out = dict(corpus="data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl (228 đoạn, 3 PDF) = 720 đoạn", qa="data/chapter04/diabetes_qa_demo.json",
                retriever="hybrid: BM25 + mở rộng và cộng điểm bằng đồ thị tri thức + vector MiniLM (RRF)" if hybrid else "BM25 + mở rộng đồ thị tri thức (mô hình vector không nạp được)",
                hybrid=hybrid, english=en, vietnamese=vi, combined=both,
                note="Đoạn kỳ vọng do người viết gắn tay (gold_ids); một câu có thể có nhiều đoạn đúng nhưng chỉ tính các đoạn đã gắn nên số liệu là cận dưới. "

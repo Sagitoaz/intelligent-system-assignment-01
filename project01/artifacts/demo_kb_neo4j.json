@@ -2,17 +2,17 @@
  "backend": "neo4j",
  "note": "",
  "KBNode": 41,
- "KBSource": 29,
- "KBPassage": 514,
+ "KBSource": 31,
+ "KBPassage": 720,
  "MENTIONS": 123,
  "passages_by_source": {
   "NIDDK": 409,
   "CDC": 67,
   "MedlinePlus": 16,
-  "PDF NIDDK": 22
+  "PDF NIDDK": 228
  },
- "passages": 514,
- "sources": 29,
+ "passages": 720,
+ "sources": 31,
  "questions": [
   {
    "question": "Which test diagnoses prediabetes?",
@@ -23,9 +23,9 @@
    ],
    "cypher_queries": 2,
    "hits": [
-    "prediabetes:10",
     "prediabetes:9",
-    "a1c-test:3"
+    "prediabetes:10",
+    "a1c-test:6"
    ],
    "backend": "neo4j",
    "citations": [
@@ -64,13 +64,13 @@
    "cypher_queries": 2,
    "hits": [
     "niddk-4steps-pdf:16",
-    "niddk-4steps-pdf:0",
+    "niddk-eating-pdf:26",
     "what-is-diabetes:8"
    ],
    "backend": "neo4j",
    "citations": [
     "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/4StepsToManageDiabetes-English_508.pdf",
-    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/4StepsToManageDiabetes-English_508.pdf",
+    "https://www.niddk.nih.gov/-/media/Files/Diabetes/Eating_Diabetes_508.pdf",
     "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes"
    ]
   },
@@ -83,15 +83,55 @@
    ],
    "cypher_queries": 2,
    "hits": [
-    "niddk-4steps-pdf:15",
     "cdc-physical-activity:7",
-    "managing-diabetes:2"
+    "niddk-4steps-pdf:15",
+    "symptoms-causes:6"
    ],
    "backend": "neo4j",
    "citations": [
-    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/4StepsToManageDiabetes-English_508.pdf",
     "https://www.cdc.gov/diabetes/living-with/physical-activity.html",
-    "https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes"
+    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/4StepsToManageDiabetes-English_508.pdf",
+    "https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes"
+   ]
+  },
+  {
+   "question": "What should my blood glucose be before meals?",
+   "seeds": [
+    "glucose_monitor",
+    "rpg",
+    "ogtt"
+   ],
+   "cypher_queries": 2,
+   "hits": [
+    "niddk-eating-pdf:2",
+    "niddk-4steps-pdf:19",
+    "gestational-diabetes:15"
+   ],
+   "backend": "neo4j",
+   "citations": [
+    "https://www.niddk.nih.gov/-/media/Files/Diabetes/Eating_Diabetes_508.pdf",
+    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/4StepsToManageDiabetes-English_508.pdf",
+    "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/gestational/all-content"
+   ]
+  },
+  {
+   "question": "What are the screening criteria for prediabetes?",
+   "seeds": [
+    "prediabetes",
+    "diabetes",
+    "screening"
+   ],
+   "cypher_queries": 2,
+   "hits": [
+    "ndep-principles-pdf:19",
+    "ndep-principles-pdf:18",
+    "ndep-principles-pdf:20"
+   ],
+   "backend": "neo4j",
+   "citations": [
+    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+    "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf"
    ]
   }
  ]

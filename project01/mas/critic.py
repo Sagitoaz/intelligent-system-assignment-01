@@ -28,7 +28,7 @@ Thành phần chính (tìm theo tên):
   - _debate()               : dựng kịch bản tranh luận giữa critic / predictor / guardian / knowledge, tối đa MAX_ROUNDS = 2 vòng.
                               Kết quả (outcome): "agree" (không mâu thuẫn), "noted" (chỉ nghi vấn nhẹ, 1 vòng), "escalated" (nâng mức), "kept" (giữ mức).
 
-Dữ liệu đọc: data/chapter04/diabetes_corpus.jsonl (corpus 492 đoạn; khác corpus 183 đoạn của kb.py). Không ghi file.
+Dữ liệu đọc: data/chapter04/diabetes_corpus.jsonl (corpus 492 đoạn web; kb.py và ask.py dùng kho 720 đoạn, có thêm 228 đoạn PDF). Không ghi file.
 Được gọi từ: mas/orchestrator.py (Clinic.consult gọi critic_mod.review(...) sau khi có kết quả MLP và luật; events của _debate được phát lại thành hội thoại trên giao diện).
 =====================================================================================================================================================
 """

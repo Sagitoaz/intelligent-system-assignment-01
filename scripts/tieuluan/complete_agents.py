@@ -3,6 +3,28 @@
 Nguyên tắc thiết kế: đa agent chỉ đáng giá khi câu hỏi cần nhiều loại năng lực (số liệu từ dữ liệu, giải thích từ tài liệu,
 tính toán chính xác) và có kiểm tra độc lập bằng bằng chứng chạy được. Câu hỏi một bước thì một RAG đơn là đủ.
 
+=====================  BẢN ĐỒ: KB VÀ RAG CỦA CHƯƠNG 7 NẰM Ở ĐÂU  (tìm bằng Ctrl+F theo tên lớp)  =====================
+  RAG = class RetrievalAgent (agent "truy hồi"): gọi self.engine.retrieve(...) rồi lọc đoạn có bám từ khóa (lexical_support).
+        self.engine là RAGEngine trong src/chapter04/rag.py (hàm retrieve = BM25 + vector MiniLM, hợp nhất RRF; hàm to_english_query dịch câu hỏi).
+        Các kho tài liệu (corpora) nạp từ data/chapter04/diabetes_corpus.jsonl (492 đoạn) và data/chapter04/finance_corpus.jsonl.
+  KB  = class GraphAgent (agent "đồ thị"): nhận các đoạn RAG vừa tìm được, tra đồ thị tri thức xem đoạn thuộc báo cáo/tài liệu nào
+        (graph.predecessors('passage:<id>')). Đồ thị nạp từ knowledge_graph/chapter04/diabetes_documents_graph.json.gz và finance_graph.json.gz
+        (hàm load_graph trong src/chapter04/knowledge.py; dựng bằng build_document_graph cùng file).
+  NỐI KB VỚI RAG = class MultiAgentTeam.__init__ (khoảng dòng 670): dựng RetrievalAgent(engine) và GraphAgent(graphs); MultiAgentTeam.ask()
+        chạy lần lượt planner -> stats -> calculator -> retrieval (RAG) -> graph (KB) -> writer -> critic. Kết quả RAG đi vào state.evidence,
+        GraphAgent đọc state.evidence rồi ghi state.graph_context. Nơi lắp đồ thị vào đội: make_router() trong deployment/chapter04/agents_service.py.
+  Khác với Project 01: ở đây KB dùng để GẮN NGUỒN cho đoạn đã tìm (không cộng điểm xếp hạng như Graph-RAG của project01/mas/kb.py).
+  Cả hai KB đều đọc từ FILE, không gọi Neo4j. Neo4j chỉ chứa bản sao: FILE CYPHER CỦA CHƯƠNG 7 = knowledge_graph/cypher/chapter07_diabetes_documents_graph.cypher (sinh bởi scripts/chapter04/export_chapter07_cypher.py), đẩy lên Aura bằng scripts/push_to_neo4j.py; bệnh án và BRFSS đẩy bằng scripts/push_datasets_to_neo4j.py.
+
+=====================  NGUỒN DỮ LIỆU / ĐƯỜNG LINK LẤY DB  =====================
+  BRFSS 2023 (số liệu thống kê cho StatsAgent): https://www.cdc.gov/brfss/annual_data/annual_2023.html
+        tệp tải trực tiếp: https://www.cdc.gov/brfss/annual_data/2023/files/LLCP2023XPT.zip  (scripts/chapter05/prepare_brfss.py -> data/chapter05/brfss2023_diabetes_150k.csv)
+  Bệnh án 130 bệnh viện Mỹ 1999-2008 (đồ thị bệnh án): https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008
+  Tài liệu RAG tiểu đường: NIDDK https://www.niddk.nih.gov/health-information/diabetes/overview/ ; CDC https://www.cdc.gov/diabetes/ ;
+        MedlinePlus https://medlineplus.gov/hyperglycemia.html (28 URL đầy đủ ở biến PAGES, scripts/chapter04/build_diabetes_corpus.py)
+  Tài liệu RAG tài chính (FinQA): https://github.com/czyssrs/FinQA
+=============================================================================================================
+
 Các agent giao tiếp bằng Message ghi trong State. Agent phản biện không phải mô hình ngôn ngữ: nó trích mọi con số trong bản nháp
 và đối chiếu với sự kiện của công cụ và với các đoạn tài liệu. Có lỗi thì gửi yêu cầu sửa cho agent viết; tối đa 2 vòng sửa.
 """

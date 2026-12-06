@@ -1,14 +1,14 @@
 {
-  "corpus": "data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl (22 đoạn, 1 PDF) = 514 đoạn",
+  "corpus": "data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl (228 đoạn, 3 PDF) = 720 đoạn",
   "qa": "data/chapter04/diabetes_qa_demo.json",
   "retriever": "hybrid: BM25 + mở rộng và cộng điểm bằng đồ thị tri thức + vector MiniLM (RRF)",
   "hybrid": true,
   "english": {
     "questions": 40,
-    "hit_at_1": 0.425,
-    "hit_at_3": 0.75,
-    "hits_at_1": 17,
-    "hits_at_3": 30
+    "hit_at_1": 0.475,
+    "hit_at_3": 0.725,
+    "hits_at_1": 19,
+    "hits_at_3": 29
   },
   "vietnamese": {
     "questions": 12,
@@ -19,10 +19,10 @@
   },
   "combined": {
     "questions": 52,
-    "hits_at_1": 19,
-    "hits_at_3": 37,
-    "hit_at_1": 0.365,
-    "hit_at_3": 0.712
+    "hits_at_1": 21,
+    "hits_at_3": 36,
+    "hit_at_1": 0.404,
+    "hit_at_3": 0.692
   },
   "note": "Đoạn kỳ vọng do người viết gắn tay (gold_ids); một câu có thể có nhiều đoạn đúng nhưng chỉ tính các đoạn đã gắn nên số liệu là cận dưới. Câu tiếng Việt do người dịch tay từ 12 câu tiếng Anh và đi qua bảng thuật ngữ Việt-Anh, không qua Qwen."
 }
