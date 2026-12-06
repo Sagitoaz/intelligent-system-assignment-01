@@ -1,0 +1,82 @@
+[
+ {
+  "chunk_words": 64,
+  "n_chunks": 2055,
+  "avg_words": 59.9,
+  "BM25": {
+   "hit@1": 0.154,
+   "hit@5": 0.426,
+   "mrr@10": 0.268
+  },
+  "Vector (MiniLM)": {
+   "hit@1": 0.272,
+   "hit@5": 0.58,
+   "mrr@10": 0.395
+  },
+  "Lai BM25 + vector (RRF)": {
+   "hit@1": 0.232,
+   "hit@5": 0.513,
+   "mrr@10": 0.351
+  }
+ },
+ {
+  "chunk_words": 128,
+  "n_chunks": 1081,
+  "avg_words": 111.0,
+  "BM25": {
+   "hit@1": 0.168,
+   "hit@5": 0.443,
+   "mrr@10": 0.281
+  },
+  "Vector (MiniLM)": {
+   "hit@1": 0.275,
+   "hit@5": 0.536,
+   "mrr@10": 0.385
+  },
+  "Lai BM25 + vector (RRF)": {
+   "hit@1": 0.223,
+   "hit@5": 0.499,
+   "mrr@10": 0.347
+  }
+ },
+ {
+  "chunk_words": 256,
+  "n_chunks": 614,
+  "avg_words": 187.0,
+  "BM25": {
+   "hit@1": 0.165,
+   "hit@5": 0.443,
+   "mrr@10": 0.28
+  },
+  "Vector (MiniLM)": {
+   "hit@1": 0.246,
+   "hit@5": 0.522,
+   "mrr@10": 0.365
+  },
+  "Lai BM25 + vector (RRF)": {
+   "hit@1": 0.2,
+   "hit@5": 0.539,
+   "mrr@10": 0.342
+  }
+ },
+ {
+  "chunk_words": "nguyên câu trả lời",
+  "n_chunks": 345,
+  "avg_words": 292.3,
+  "BM25": {
+   "hit@1": 0.171,
+   "hit@5": 0.449,
+   "mrr@10": 0.286
+  },
+  "Vector (MiniLM)": {
+   "hit@1": 0.249,
+   "hit@5": 0.533,
+   "mrr@10": 0.371
+  },
+  "Lai BM25 + vector (RRF)": {
+   "hit@1": 0.194,
+   "hit@5": 0.53,
+   "mrr@10": 0.337
+  }
+ }
+]

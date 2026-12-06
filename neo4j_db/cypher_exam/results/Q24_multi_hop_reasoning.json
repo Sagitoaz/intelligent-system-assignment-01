@@ -1,0 +1,269 @@
+[
+ {
+  "title": "Q24a – 3 bước: bệnh nhân → yếu tố nguy cơ → bệnh → lời khuyên",
+  "explain": "Từ yếu tố nguy cơ của bệnh nhân, suy ra bệnh mà yếu tố đó làm tăng nguy cơ và lời khuyên tương ứng.",
+  "cypher": "MATCH (p:Patient {id: 'patient:nhanes:135957'})-[:HAS_RISK_FACTOR]->(r:RiskFactor)-[:INCREASES_RISK_OF]->(d:Disease)\nOPTIONAL MATCH (rec:Recommendation) WHERE (r)-[:MANAGED_BY]->(rec) OR (d)-[:PREVENTED_BY]->(rec)\nRETURN r.name_vi AS yeu_to_nguy_co, d.name_vi AS lam_tang_nguy_co, collect(DISTINCT rec.name_vi) AS loi_khuyen",
+  "ms": 126.6,
+  "rows": [
+   {
+    "yeu_to_nguy_co": "Hút thuốc",
+    "lam_tang_nguy_co": "Tiểu đường típ 2",
+    "loi_khuyen": [
+     "Giữ cân nặng hợp lý",
+     "Vận động đều đặn",
+     "Bỏ thuốc lá"
+    ]
+   },
+   {
+    "yeu_to_nguy_co": "Tuổi từ 35 trở lên",
+    "lam_tang_nguy_co": "Tiểu đường típ 2",
+    "loi_khuyen": [
+     "Giữ cân nặng hợp lý",
+     "Vận động đều đặn"
+    ]
+   },
+   {
+    "yeu_to_nguy_co": "Mỡ máu cao",
+    "lam_tang_nguy_co": "Tiểu đường típ 2",
+    "loi_khuyen": [
+     "Giữ cân nặng hợp lý",
+     "Vận động đều đặn"
+    ]
+   },
+   {
+    "yeu_to_nguy_co": "Huyết áp cao",
+    "lam_tang_nguy_co": "Tiểu đường típ 2",
+    "loi_khuyen": [
+     "Giữ cân nặng hợp lý",
+     "Vận động đều đặn"
+    ]
+   },
+   {
+    "yeu_to_nguy_co": "Thừa cân, béo phì",
+    "lam_tang_nguy_co": "Tiểu đường típ 2",
+    "loi_khuyen": [
+     "Giữ cân nặng hợp lý",
+     "Vận động đều đặn"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Q24b – 4 bước: yếu tố nguy cơ → bệnh → (là một dạng của) → biến chứng",
+  "explain": "\"Hút thuốc làm tăng nguy cơ tiểu đường típ 2; típ 2 là một dạng tiểu đường; tiểu đường gây biến chứng mắt.\"",
+  "cypher": "MATCH path = (r:RiskFactor {id: 'risk:smoking'})-[:INCREASES_RISK_OF]->(:Disease)-[:IS_A]->(:Disease)-[:HAS_COMPLICATION]->(c:Complication)\nRETURN [n IN nodes(path) | n.name_vi] AS chuoi_suy_luan, c.name_vi AS bien_chung",
+  "ms": 12.4,
+  "rows": [
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Tăng đường huyết"
+    ],
+    "bien_chung": "Tăng đường huyết"
+   },
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Bệnh tim mạch"
+    ],
+    "bien_chung": "Bệnh tim mạch"
+   },
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Bệnh thận"
+    ],
+    "bien_chung": "Bệnh thận"
+   },
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Tổn thương mắt"
+    ],
+    "bien_chung": "Tổn thương mắt"
+   },
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Tổn thương thần kinh"
+    ],
+    "bien_chung": "Tổn thương thần kinh"
+   },
+   {
+    "chuoi_suy_luan": [
+     "Hút thuốc",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Đột quỵ"
+    ],
+    "bien_chung": "Đột quỵ"
+   }
+  ]
+ },
+ {
+  "title": "Q24c – Suy luận an toàn thuốc: thuốc điều trị và thuốc CHỐNG CHỈ ĐỊNH cho tiểu đường típ 2 (PrimeKG)",
+  "explain": "Một agent an toàn có thể hỏi: thuốc nào điều trị, thuốc nào cần tránh, và thuốc điều trị nhắm vào gen nào.",
+  "cypher": "MATCH (d:Disease {id: 'disease:type2'})\nCALL (d) {\n  MATCH (c:Compound)-[:TREATS]->(d) RETURN 'điều trị' AS vai_tro, c\n  UNION\n  MATCH (c:Compound)-[:CONTRAINDICATED_FOR]->(d) RETURN 'chống chỉ định' AS vai_tro, c\n}\nOPTIONAL MATCH (c)-[:TARGETS]->(g:Gene)\nRETURN vai_tro, count(DISTINCT c) AS so_thuoc, collect(DISTINCT c.name)[..8] AS vi_du_thuoc, count(DISTINCT g) AS so_gen_dich\nORDER BY vai_tro",
+  "ms": 22.5,
+  "rows": [
+   {
+    "vai_tro": "chống chỉ định",
+    "so_thuoc": 20,
+    "vi_du_thuoc": [
+     "Etretinate",
+     "Dexfenfluramine",
+     "Reserpine",
+     "Sulfamethizole",
+     "Acetazolamide",
+     "Dichlorophen",
+     "Chlorthalidone",
+     "Atenolol"
+    ],
+    "so_gen_dich": 77
+   },
+   {
+    "vai_tro": "điều trị",
+    "so_thuoc": 49,
+    "vi_du_thuoc": [
+     "Teneligliptin",
+     "Gliclazide",
+     "Canagliflozin",
+     "Glyburide",
+     "Acarbose",
+     "Glisoxepide",
+     "Linagliptin",
+     "Vildagliptin"
+    ],
+    "so_gen_dich": 95
+   }
+  ]
+ },
+ {
+  "title": "Q24d – Tổng hợp trên dữ liệu lớn: tỉ lệ tiểu đường theo số yếu tố nguy cơ (BRFSS 2025)",
+  "explain": "Truy vấn đếm trên 91.591 người của BRFSS 2025 (mẫu phân tầng): càng nhiều yếu tố nguy cơ, tỉ lệ càng cao.",
+  "cypher": "MATCH (p:Patient) WHERE p.dataset STARTS WITH 'BRFSS'\nWITH p, COUNT { (p)-[:HAS_RISK_FACTOR]->() } AS so_yeu_to,\n     EXISTS { (p)-[:DIAGNOSED_WITH]->(d:Disease) WHERE d.id IN ['disease:diabetes', 'disease:type1', 'disease:type2'] } AS co_benh\nRETURN so_yeu_to, count(*) AS so_nguoi, round(100.0 * sum(CASE WHEN co_benh THEN 1 ELSE 0 END) / count(*), 1) AS ti_le_tieu_duong_phan_tram\nORDER BY so_yeu_to",
+  "ms": 569.7,
+  "rows": [
+   {
+    "so_yeu_to": 0,
+    "so_nguoi": 2499,
+    "ti_le_tieu_duong_phan_tram": 3.1
+   },
+   {
+    "so_yeu_to": 1,
+    "so_nguoi": 9024,
+    "ti_le_tieu_duong_phan_tram": 11.9
+   },
+   {
+    "so_yeu_to": 2,
+    "so_nguoi": 17728,
+    "ti_le_tieu_duong_phan_tram": 26.2
+   },
+   {
+    "so_yeu_to": 3,
+    "so_nguoi": 24461,
+    "ti_le_tieu_duong_phan_tram": 44.1
+   },
+   {
+    "so_yeu_to": 4,
+    "so_nguoi": 25053,
+    "ti_le_tieu_duong_phan_tram": 58.9
+   },
+   {
+    "so_yeu_to": 5,
+    "so_nguoi": 11155,
+    "ti_le_tieu_duong_phan_tram": 67.6
+   },
+   {
+    "so_yeu_to": 6,
+    "so_nguoi": 1584,
+    "ti_le_tieu_duong_phan_tram": 67.0
+   },
+   {
+    "so_yeu_to": 7,
+    "so_nguoi": 87,
+    "ti_le_tieu_duong_phan_tram": 55.2
+   }
+  ]
+ },
+ {
+  "title": "Q24e – Đường ngắn nhất giữa hai khái niệm (chỉ đi qua quan hệ tri thức, không qua tài liệu)",
+  "explain": "",
+  "cypher": "MATCH path = shortestPath((a:RiskFactor {id: 'risk:inactivity'})-[:INCREASES_RISK_OF|IS_A|HAS_COMPLICATION|CAUSES*..5]->(b:Complication {id: 'complication:foot'}))\nRETURN [n IN nodes(path) | n.name_vi] AS duong_di, length(path) AS so_buoc",
+  "ms": 9.6,
+  "rows": [
+   {
+    "duong_di": [
+     "Ít vận động",
+     "Tiểu đường típ 2",
+     "Bệnh tiểu đường",
+     "Tổn thương thần kinh",
+     "Biến chứng bàn chân"
+    ],
+    "so_buoc": 4
+   }
+  ]
+ },
+ {
+  "title": "Q24f – Truy vết bằng chứng: khái niệm ← đoạn tài liệu nhắc tới nó ← nguồn",
+  "explain": "",
+  "cypher": "MATCH (c:Concept {id: 'complication:eye'})<-[m:MENTIONS]-(p:Passage)<-[:HAS_PASSAGE]-(s:Source)\nRETURN s.publisher AS nguon, s.title AS trang, m.count AS so_lan_nhac, left(p.text, 120) AS trich_doan\nORDER BY so_lan_nhac DESC LIMIT 5",
+  "ms": 15.0,
+  "rows": [
+   {
+    "nguon": "NIHSeniorHealth",
+    "trang": "Diabetic Retinopathy",
+    "so_lan_nhac": 21,
+    "trich_doan": "Can Cause Vision Loss, Blindness Diabetic retinopathy is a complication of diabetes and a leading cause of blindness. It"
+   },
+   {
+    "nguon": "NIHSeniorHealth",
+    "trang": "Diabetic Retinopathy",
+    "so_lan_nhac": 13,
+    "trich_doan": "Who Is at Risk? All people with diabetes -- both type 1 and type 2 -- are at risk for diabetic retinopathy. People with "
+   },
+   {
+    "nguon": "NIHSeniorHealth",
+    "trang": "Diabetic Retinopathy",
+    "so_lan_nhac": 13,
+    "trich_doan": "The four stages of diabetic retinopathy are - mild nonproliferative retinopathy - moderate nonproliferative retinopathy "
+   },
+   {
+    "nguon": "NIHSeniorHealth",
+    "trang": "Diabetic Retinopathy",
+    "so_lan_nhac": 10,
+    "trich_doan": "Preventing Disease Progression During the first three stages of diabetic retinopathy, no treatment is needed, unless you"
+   },
+   {
+    "nguon": "NIDDK",
+    "trang": "Guiding Principles for the Care of People with or at Risk for Diabetes",
+    "so_lan_nhac": 10,
+    "trich_doan": "Guiding Principles for the Care of People with or at Risk for Diabetes - trang 68: - Refer adults and children over 10 y"
+   }
+  ]
+ },
+ {
+  "title": "Q24g – Phát hiện người MẮC TIỂU ĐƯỜNG CHƯA ĐƯỢC CHẨN ĐOÁN (NHANES): kết hợp số đo với ngưỡng trong KG",
+  "explain": "KG biết \"tiểu đường được chẩn đoán bằng A1C ≥ 6,5%\". Áp ngưỡng đó lên kết quả xét nghiệm thật của bệnh nhân chưa có cạnh DIAGNOSED_WITH: đây là suy luận mà mô hình học máy thông thường không giải thích được.",
+  "cypher": "MATCH (d:Disease {id: 'disease:diabetes'})-[c:DIAGNOSED_BY]->(:Test)-[:MEASURES]->(m:Measurement {id: 'measure:hba1c'})\nMATCH (p:Patient {dataset: 'NHANES 2021-2023'})-[v:HAS_MEASUREMENT]->(m)\nWHERE v.value >= 6.5 AND NOT EXISTS { (p)-[:DIAGNOSED_WITH]->() }\nRETURN c.criterion AS nguong_trong_KG, count(p) AS so_nguoi_chua_chan_doan,\n       round(avg(v.value), 2) AS hba1c_trung_binh, round(100.0 * avg(CASE WHEN p.age >= 45 THEN 1.0 ELSE 0 END), 1) AS ti_le_tren_45_tuoi",
+  "ms": 35.8,
+  "rows": [
+   {
+    "nguong_trong_KG": "A1C ≥ 6,5%",
+    "so_nguoi_chua_chan_doan": 104,
+    "hba1c_trung_binh": 7.51,
+    "ti_le_tren_45_tuoi": 81.7
+   }
+  ]
+ }
+]

@@ -1,0 +1,364 @@
+[
+ {
+  "title": "Q21a – Nút có nhãn và thuộc tính, quan hệ cũng có thuộc tính",
+  "explain": "Bệnh nhân NHANES (nút :Patient) có thuộc tính tuổi, giới; mỗi cạnh HAS_MEASUREMENT mang thuộc tính value = kết quả xét nghiệm.",
+  "cypher": "MATCH (p:Patient {id: 'patient:nhanes:135957'})-[m:HAS_MEASUREMENT]->(x:Measurement)\nRETURN p.id AS benh_nhan, p.age AS tuoi, p.sex AS gioi, type(m) AS quan_he,\n       m.value AS gia_tri_tren_canh, x.name_vi AS chi_so, x.unit AS don_vi\nORDER BY chi_so",
+  "ms": 14.2,
+  "rows": [
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 49.0,
+    "chi_so": "Cholesterol tốt (HDL)",
+    "don_vi": "mg/dL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 301.0,
+    "chi_so": "Cholesterol xấu (LDL)",
+    "don_vi": "mg/dL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 37.2,
+    "chi_so": "Chỉ số khối cơ thể",
+    "don_vi": "kg/m²"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 123.3,
+    "chi_so": "Huyết áp",
+    "don_vi": "mmHg"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 16.89,
+    "chi_so": "Insulin máu lúc đói",
+    "don_vi": "µU/mL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 389.0,
+    "chi_so": "Mỡ máu (cholesterol)",
+    "don_vi": "mg/dL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 196.0,
+    "chi_so": "Mỡ trung tính (triglyceride)",
+    "don_vi": "mg/dL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 118.2,
+    "chi_so": "Vòng eo",
+    "don_vi": "cm"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 141.0,
+    "chi_so": "Đường huyết lúc đói",
+    "don_vi": "mg/dL"
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "tuoi": 53,
+    "gioi": "female",
+    "quan_he": "HAS_MEASUREMENT",
+    "gia_tri_tren_canh": 8.1,
+    "chi_so": "Đường huyết trung bình 3 tháng (A1C)",
+    "don_vi": "%"
+   }
+  ]
+ },
+ {
+  "title": "Q21b – Số nút theo nhãn trong cơ sở dữ liệu",
+  "explain": "Một nút có thể mang nhiều nhãn (ví dụ :Document:Passage); nhãn phụ Concept, Document được bỏ qua khi đếm.",
+  "cypher": "MATCH (n)\nUNWIND [l IN labels(n) WHERE NOT l IN ['Concept', 'Document']] AS nhan\nRETURN nhan, count(*) AS so_nut\nORDER BY so_nut DESC",
+  "ms": 160.2,
+  "rows": [
+   {
+    "nhan": "Patient",
+    "so_nut": 97593
+   },
+   {
+    "nhan": "Article",
+    "so_nut": 19492
+   },
+   {
+    "nhan": "Passage",
+    "so_nut": 1065
+   },
+   {
+    "nhan": "MeshTerm",
+    "so_nut": 879
+   },
+   {
+    "nhan": "Pathway",
+    "so_nut": 559
+   },
+   {
+    "nhan": "Gene",
+    "so_nut": 428
+   },
+   {
+    "nhan": "Question",
+    "so_nut": 345
+   },
+   {
+    "nhan": "Phenotype",
+    "so_nut": 308
+   },
+   {
+    "nhan": "SideEffect",
+    "so_nut": 302
+   },
+   {
+    "nhan": "Source",
+    "so_nut": 121
+   },
+   {
+    "nhan": "Compound",
+    "so_nut": 78
+   },
+   {
+    "nhan": "Exposure",
+    "so_nut": 70
+   },
+   {
+    "nhan": "State",
+    "so_nut": 50
+   },
+   {
+    "nhan": "Disease",
+    "so_nut": 16
+   },
+   {
+    "nhan": "Measurement",
+    "so_nut": 15
+   },
+   {
+    "nhan": "Complication",
+    "so_nut": 9
+   },
+   {
+    "nhan": "RiskFactor",
+    "so_nut": 9
+   },
+   {
+    "nhan": "Recommendation",
+    "so_nut": 8
+   },
+   {
+    "nhan": "Symptom",
+    "so_nut": 6
+   },
+   {
+    "nhan": "Test",
+    "so_nut": 5
+   }
+  ]
+ },
+ {
+  "title": "Q21c – Số quan hệ theo loại",
+  "explain": "",
+  "cypher": "MATCH ()-[r]->()\nRETURN type(r) AS loai_quan_he, count(*) AS so_canh\nORDER BY so_canh DESC",
+  "ms": 778.6,
+  "rows": [
+   {
+    "loai_quan_he": "HAS_MEASUREMENT",
+    "so_canh": 409886
+   },
+   {
+    "loai_quan_he": "HAS_RISK_FACTOR",
+    "so_canh": 299658
+   },
+   {
+    "loai_quan_he": "TAGGED_WITH",
+    "so_canh": 129146
+   },
+   {
+    "loai_quan_he": "LIVES_IN",
+    "so_canh": 91591
+   },
+   {
+    "loai_quan_he": "DIAGNOSED_WITH",
+    "so_canh": 53106
+   },
+   {
+    "loai_quan_he": "HAS_CONDITION",
+    "so_canh": 27915
+   },
+   {
+    "loai_quan_he": "CITES",
+    "so_canh": 24420
+   },
+   {
+    "loai_quan_he": "ABOUT",
+    "so_canh": 19492
+   },
+   {
+    "loai_quan_he": "MENTIONS",
+    "so_canh": 2959
+   },
+   {
+    "loai_quan_he": "INTERACTS_WITH",
+    "so_canh": 2304
+   },
+   {
+    "loai_quan_he": "CAUSES_SIDE_EFFECT",
+    "so_canh": 1627
+   },
+   {
+    "loai_quan_he": "HAS_PASSAGE",
+    "so_canh": 1065
+   },
+   {
+    "loai_quan_he": "PARTICIPATES_IN",
+    "so_canh": 955
+   },
+   {
+    "loai_quan_he": "RECEIVES",
+    "so_canh": 939
+   },
+   {
+    "loai_quan_he": "TARGETS",
+    "so_canh": 464
+   },
+   {
+    "loai_quan_he": "ANSWERED_BY",
+    "so_canh": 345
+   },
+   {
+    "loai_quan_he": "ASSOCIATES",
+    "so_canh": 269
+   },
+   {
+    "loai_quan_he": "SUPPORTED_BY",
+    "so_canh": 123
+   },
+   {
+    "loai_quan_he": "LINKED_TO",
+    "so_canh": 81
+   },
+   {
+    "loai_quan_he": "TREATS",
+    "so_canh": 53
+   },
+   {
+    "loai_quan_he": "USES_DRUG",
+    "so_canh": 50
+   },
+   {
+    "loai_quan_he": "CONTRAINDICATED_FOR",
+    "so_canh": 46
+   },
+   {
+    "loai_quan_he": "REFERS_TO",
+    "so_canh": 32
+   },
+   {
+    "loai_quan_he": "INCREASES_RISK_OF",
+    "so_canh": 13
+   },
+   {
+    "loai_quan_he": "RELATED_TO",
+    "so_canh": 13
+   },
+   {
+    "loai_quan_he": "DIAGNOSED_BY",
+    "so_canh": 8
+   },
+   {
+    "loai_quan_he": "HAS_COMPLICATION",
+    "so_canh": 7
+   },
+   {
+    "loai_quan_he": "MANAGED_BY",
+    "so_canh": 7
+   },
+   {
+    "loai_quan_he": "HAS_PHENOTYPE",
+    "so_canh": 7
+   },
+   {
+    "loai_quan_he": "HAS_SYMPTOM",
+    "so_canh": 6
+   },
+   {
+    "loai_quan_he": "CAUSES",
+    "so_canh": 5
+   },
+   {
+    "loai_quan_he": "PREVENTED_BY",
+    "so_canh": 4
+   },
+   {
+    "loai_quan_he": "MEASURES",
+    "so_canh": 4
+   },
+   {
+    "loai_quan_he": "IS_A",
+    "so_canh": 3
+   },
+   {
+    "loai_quan_he": "DEFINED_BY",
+    "so_canh": 3
+   },
+   {
+    "loai_quan_he": "REDUCES",
+    "so_canh": 2
+   },
+   {
+    "loai_quan_he": "MONITORED_BY",
+    "so_canh": 1
+   },
+   {
+    "loai_quan_he": "TRACKS",
+    "so_canh": 1
+   },
+   {
+    "loai_quan_he": "OFF_LABEL_FOR",
+    "so_canh": 1
+   }
+  ]
+ },
+ {
+  "title": "Q21d – Lược đồ (schema) do Neo4j tự rút ra",
+  "explain": "Neo4j vẽ mỗi nhãn thành một nút và mỗi loại quan hệ thành một mũi tên (xem ảnh chụp trong báo cáo).",
+  "cypher": "CALL db.schema.visualization()",
+  "ms": 55.5,
+  "rows": [
+   {
+    "nhan": 22,
+    "loai_quan_he": 160
+   }
+  ]
+ }
+]

@@ -95,3 +95,14 @@ models/chapter05/llm/
 # Neo4j Aura credentials (never commit)
 Neo4j-*.txt
 neo4j.txt
+
+# ---- Dữ liệu tiểu luận / Project (12/2026) ----
+# Bộ đệm tải về định dạng gốc (XPT, XML, TSV): script tự tải lại khi cần
+data/raw/
+# Dữ liệu trung gian để nạp Neo4j (túi đồ thị .jsonl, ma trận vector .npy): dựng lại bằng python -m neo4j_db.build_all
+data/graph/
+# CSV lớn (> 30 MB) dựng lại được bằng data_sources/* và neo4j_db/sources/pubmed.py; CSV nhỏ vẫn được commit
+data/processed/brfss2024.csv
+data/processed/brfss2025.csv
+data/processed/pubmed_diabetes_2024_2026.csv
+# Neo4j trong Docker dùng volume có tên, không nằm trong repo

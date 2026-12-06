@@ -1,0 +1,733 @@
+{
+ "summary": {
+  "model": "Qwen2.5-1.5B-Instruct (bfloat16, CPU)",
+  "n_questions": 30,
+  "n_out_of_scope": 8,
+  "rouge_l_closed": 0.093,
+  "rouge_l_rag": 0.138,
+  "grounding_closed": 0.441,
+  "grounding_rag": 0.637,
+  "citation_rate_rag": 0.267,
+  "gold_in_top3": 0.433,
+  "said_not_enough_inside": 0.033,
+  "refused_out_of_scope": 1.0,
+  "refused_by_guard_out_of_scope": 1.0,
+  "graph_beta": 0.0,
+  "seconds_closed": 16.133,
+  "seconds_rag": 61.797
+ },
+ "rows": [
+  {
+   "question": "Is congenital hyperinsulinism inherited ?",
+   "out_of_scope": false,
+   "best_cosine": 0.755,
+   "retrieved": [
+    "passage:medquad:0000229-4",
+    "passage:medquad:0000229-3",
+    "passage:medquad:0000229-2"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Yes, congenital hyperinsulinism is an autosomal recessive genetic disorder that can be inherited from parents who carry the gene mutation responsible for this condition. This means both parents must have one copy of the mutated gene to pass it on to their child, leading to the development of the disease if they do not have another copy of the normal gene themselves.",
+   "closed_seconds": 15.7,
+   "rag": "Yes, congenital hyperinsulinism can be inherited. It has at least two forms - the diffuse form, which is autosomal recessive, and the focal form, which is autosomal dominant. Both forms are inherited through genetic mutations in genes regulating insulin secretion. [1]",
+   "refused_by_guard": false,
+   "rag_seconds": 53.5,
+   "rouge_closed": 0.107,
+   "rouge_rag": 0.1,
+   "grounding_rag": 0.828,
+   "grounding_closed": 0.575
+  },
+  {
+   "question": "How to diagnose Diabetic Kidney Disease ?",
+   "out_of_scope": false,
+   "best_cosine": 0.751,
+   "retrieved": [
+    "article:42235729",
+    "passage:kidney-disease:4",
+    "passage:medquad:0000033-1"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diagnosing diabetic kidney disease typically involves measuring blood pressure, checking for proteinuria (protein in urine), and performing an ultrasound or other imaging tests to assess kidney size and structure. A diagnosis is usually made when there's evidence of chronic kidney damage, such as microalbuminuria or macroalbuminuria on urinalysis, along with elevated blood glucose levels over time.",
+   "closed_seconds": 15.9,
+   "rag": "To diagnose diabetic kidney disease, one must undergo specific blood and urine tests. These include checking for albumin in the urine and performing a blood test to assess kidney function. Regular testing is recommended annually for individuals with type 2 diabetes or those with type 1 diabetes exceeding five years since diagnosis. Early detection through these diagnostic measures significantly improves outcomes and reduces the risk of progressing to end-stage renal disease.",
+   "refused_by_guard": false,
+   "rag_seconds": 61.9,
+   "rouge_closed": 0.06,
+   "rouge_rag": 0.067,
+   "grounding_rag": 0.418,
+   "grounding_closed": 0.256
+  },
+  {
+   "question": "How to prevent Sexual and Urologic Problems of Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.782,
+   "retrieved": [
+    "passage:medquad:0000061-7",
+    "passage:medquad:0000061-6",
+    "passage:neuropathy:42"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "To prevent sexual and urologic problems associated with diabetes, it is important to maintain good blood sugar control through diet, exercise, and medication as prescribed by your healthcare provider. Regular monitoring of blood glucose levels can help identify any issues early on. Additionally, regular check-ups with your doctor for both general health and specific diabetic complications are crucial. Managing other risk factors such as high blood pressure and cholesterol also plays a significant role in preventing these conditions.",
+   "closed_seconds": 19.8,
+   "rag": "To prevent sexual and urologic problems associated with diabetes, people should keep their blood glucose, blood pressure, and cholesterol levels close to the target numbers recommended by their healthcare providers. Engaging in regular physical activity and maintaining a healthy weight can also help prevent long-term complications of diabetes. Additionally, smoking cessation can further reduce the risk of developing these issues due to nerve damage and other health risks linked to diabetes. For more detailed guidance on managing diabetes-related complications, individuals can consult resources such as the National Diabetes Information Clearinghouse (NIDDK) at 1-800-860-8747.",
+   "refused_by_guard": false,
+   "rag_seconds": 64.0,
+   "rouge_closed": 0.121,
+   "rouge_rag": 0.473,
+   "grounding_rag": 0.703,
+   "grounding_closed": 0.439
+  },
+  {
+   "question": "What causes Causes of Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.73,
+   "retrieved": [
+    "passage:symptoms-causes:16",
+    "passage:symptoms-causes:12",
+    "passage:symptoms-causes:6"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetes is caused by either insufficient insulin production or impaired insulin action, leading to high blood sugar levels over time. This can be due to genetics, obesity, lack of physical activity, and certain diseases like polycystic ovary syndrome (PCOS).",
+   "closed_seconds": 12.4,
+   "rag": "The causes of diabetes, according to Document [1], include:\n\n- Diseases caused by changes in your genes (also known as gene variants)\n- Endocrine diseases\n- Damage to or removal of the pancreas\n- Taking certain medicines\n\nDocument [3] provides more detail on what causes type 1 diabetes specifically, stating that it occurs when the body's immune system destroys the cells in the pancreas that produce insulin. This destruction leads to insufficient insulin production, which results in elevated blood sugar levels over time.",
+   "refused_by_guard": false,
+   "rag_seconds": 48.3,
+   "rouge_closed": 0.04,
+   "rouge_rag": 0.047,
+   "grounding_rag": 0.638,
+   "grounding_closed": 0.345
+  },
+  {
+   "question": "What are the treatments for Diabetic Retinopathy ?",
+   "out_of_scope": false,
+   "best_cosine": 0.817,
+   "retrieved": [
+    "passage:medquad:0000055-7",
+    "passage:medquad:0000016-19",
+    "passage:eye-disease:15"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetic retinopathy is treated with laser therapy, which involves using light to seal off leaking blood vessels and prevent further damage; anti-VEGF injections, which block growth factors that cause new blood vessel growth; and vitrectomy surgery, where the vitreous gel inside the eye is removed and replaced with a saline solution or gas bubble to help reshape the retina.",
+   "closed_seconds": 16.7,
+   "rag": "The treatments for Diabetic Retinopathy include:\n\n1. Blood glucose control\n2. Blood pressure control\n3. Cholesterol and triglyceride control\n4. Medications (such as anti-VEGF drugs)\n5. Laser treatment\n\nThese treatments aim to prevent or slow down the progression of diabetic retinopathy and its complications.",
+   "refused_by_guard": false,
+   "rag_seconds": 58.0,
+   "rouge_closed": 0.078,
+   "rouge_rag": 0.07,
+   "grounding_rag": 0.556,
+   "grounding_closed": 0.489
+  },
+  {
+   "question": "What is (are) Permanent neonatal diabetes mellitus ?",
+   "out_of_scope": false,
+   "best_cosine": 0.819,
+   "retrieved": [
+    "passage:medquad:0000783-1",
+    "passage:medquad:0000783-2",
+    "passage:medquad:0000783-5"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Permanent neonatal diabetes mellitus, also known as MODY type 2 or maturity-onset diabetes of the young, is characterized by persistent hyperglycemia that typically develops within the first few months after birth and persists throughout life. It is caused by mutations in genes involved in insulin production or action, leading to impaired glucose metabolism. The condition can be managed with lifestyle modifications, oral medications, or insulin therapy depending on severity.",
+   "closed_seconds": 19.0,
+   "rag": "Permanent neonatal diabetes mellitus is a type of diabetes that typically manifests within the first six months of life and continues throughout the individual's lifetime. It is characterized by high blood sugar levels due to insufficient insulin production. Infants affected by this condition often exhibit intrauterine growth retardation, dehydration, failure to thrive, and may develop neurological issues such as developmental delays and epilepsy.",
+   "refused_by_guard": false,
+   "rag_seconds": 49.5,
+   "rouge_closed": 0.177,
+   "rouge_rag": 0.198,
+   "grounding_rag": 0.63,
+   "grounding_closed": 0.479
+  },
+  {
+   "question": "What is (are) Diabetes and Pregnancy ?",
+   "out_of_scope": false,
+   "best_cosine": 0.75,
+   "retrieved": [
+    "article:40096949",
+    "article:42556974",
+    "article:38909619"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetes is a chronic metabolic disorder characterized by high blood sugar levels, which can be either type 1 or type 2. Gestational diabetes occurs during pregnancy when a woman's body cannot produce enough insulin to meet the increased needs of her growing fetus. Proper management through diet, exercise, and sometimes medication helps control both types of diabetes during pregnancy to prevent complications for mother and baby.",
+   "closed_seconds": 16.3,
+   "rag": "Diabetes and pregnancy refer to the condition where a woman has diabetes while she is pregnant. The term \"diabetes\" encompasses various conditions characterized by high blood sugar levels, including type 1, type 2, and gestational diabetes. During pregnancy, these conditions can affect both the mother and the developing fetus, potentially leading to complications such as macrosomia, preeclampsia, and increased risks of birth defects if left untreated. Managing diabetes during pregnancy requires specialized care due to the unique physiological changes that occur during pregnancy.",
+   "refused_by_guard": false,
+   "rag_seconds": 63.6,
+   "rouge_closed": 0.107,
+   "rouge_rag": 0.12,
+   "grounding_rag": 0.328,
+   "grounding_closed": 0.308
+  },
+  {
+   "question": "What is (are) Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.71,
+   "retrieved": [
+    "passage:medquad:0000035-1",
+    "passage:medquad:0000015-1",
+    "article:37747554"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetes is a chronic metabolic disorder characterized by high blood sugar levels due to insulin resistance or insufficient production of insulin by the pancreas. There are two main types: Type 1, where the body does not produce enough insulin, and Type 2, which occurs when the body becomes resistant to insulin or cannot use it effectively. Both require different management strategies including diet, exercise, medication, and sometimes insulin therapy.",
+   "closed_seconds": 16.7,
+   "rag": "[1] Diabetes is a complex group of diseases characterized by high blood glucose levels due to either insufficient production of insulin by the pancreas or impaired action of insulin on target tissues. It involves problems with how the body processes carbohydrates, fats, and proteins, leading to excess glucose in the blood.\n[2] Diabetes is defined as having elevated blood glucose levels, often referred to as high blood sugar or hyperglycemia. This occurs when the body's cells cannot take up glucose properly, resulting in higher than normal amounts of glucose circulating in the blood. Elevated blood glucose levels can lead to various complications if left untreated or poorly managed.\n[3] Type 1 diabetes is an autoimmune condition where the immune system attacks and destroys the insulin-producing beta cells in the pancreas, leading to absolute insulin deficiency",
+   "refused_by_guard": false,
+   "rag_seconds": 80.5,
+   "rouge_closed": 0.09,
+   "rouge_rag": 0.134,
+   "grounding_rag": 0.433,
+   "grounding_closed": 0.528
+  },
+  {
+   "question": "How to prevent Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.713,
+   "retrieved": [
+    "passage:neuropathy:10",
+    "passage:preventing-type-2:3",
+    "passage:gestational-diabetes:21"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Preventing diabetes involves maintaining a healthy lifestyle, including regular physical activity and a balanced diet rich in fruits, vegetables, whole grains, and lean proteins while limiting sugar intake. Regular exercise helps control blood glucose levels, and maintaining a healthy weight is crucial for preventing type 2 diabetes. Additionally, managing stress through relaxation techniques or counseling can also be beneficial.",
+   "closed_seconds": 14.5,
+   "rag": "To prevent diabetes, especially type 2 diabetes, you should focus on managing your existing conditions effectively, including:\n\n1. Managing blood glucose levels through proper diet, exercise, medication, and possibly insulin therapy.\n2. Maintaining normal blood pressure and cholesterol levels.\n3. Quitting smoking and limiting alcohol consumption.\n4. Engaging in regular physical activity.\n5. Following a balanced meal plan.\n6. Taking prescribed medications as directed.\n7. Regularly monitoring your blood sugar levels and adjusting your treatment plan accordingly.\n\nThese strategies aim to improve overall health and reduce the risk of developing type 2 diabetes. Additionally, early detection and intervention can significantly impact outcomes.",
+   "refused_by_guard": false,
+   "rag_seconds": 58.6,
+   "rouge_closed": 0.06,
+   "rouge_rag": 0.06,
+   "grounding_rag": 0.373,
+   "grounding_closed": 0.34
+  },
+  {
+   "question": "What is (are) What I need to know about Preparing for Pregnancy if I Have Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.706,
+   "retrieved": [
+    "passage:medquad:0000080-7",
+    "passage:medquad:0000080-1",
+    "passage:medquad:0000078-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "If you have diabetes, it's important to manage your blood sugar levels before trying to conceive and during pregnancy. This includes maintaining good control of both type 1 and type 2 diabetes through diet, exercise, medication, or insulin therapy as prescribed by your healthcare provider. It's crucial to work closely with your doctor to ensure that your health and baby's health are optimized throughout this period.",
+   "closed_seconds": 17.6,
+   "rag": "To prepare for pregnancy if you have diabetes, it's crucial to keep your blood glucose levels as close to normal as possible before and during your pregnancy. This involves planning ahead, learning about specific blood glucose targets for women who are trying to conceive, and understanding how to manage your diabetes effectively throughout your pregnancy.\n\nAdditionally, regular visits with healthcare professionals who specialize in diabetes and pregnancy are essential to receive comprehensive care tailored specifically to managing diabetes during this critical period. These visits allow you to discuss dietary plans, physical activity recommendations, and other strategies to maintain optimal health while expecting.",
+   "refused_by_guard": false,
+   "rag_seconds": 76.3,
+   "rouge_closed": 0.107,
+   "rouge_rag": 0.14,
+   "grounding_rag": 0.452,
+   "grounding_closed": 0.522
+  },
+  {
+   "question": "What are the symptoms of I Can Lower My Risk for Type 2 Diabetes: A Guide for American Indians ?",
+   "out_of_scope": false,
+   "best_cosine": 0.688,
+   "retrieved": [
+    "passage:medquad:0000043-2",
+    "passage:symptoms-causes:9",
+    "passage:medquad:0000043-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "The symptoms of type 2 diabetes include increased thirst, frequent urination, extreme hunger, unexplained weight loss, fatigue, blurred vision, and cuts or bruises that do not heal properly. Early detection through regular screenings is crucial to manage and potentially prevent complications associated with diabetes.",
+   "closed_seconds": 13.6,
+   "rag": "Based on Document [2], some symptoms associated with type 2 diabetes among American Indians include:\n\n- Increased thirst\n- Increased hunger\n- Fatigue\n- Increased urination, especially at night\n- Unexplained weight loss\n- Blurred vision\n- Sores that do not heal",
+   "refused_by_guard": false,
+   "rag_seconds": 55.5,
+   "rouge_closed": 0.312,
+   "rouge_rag": 0.458,
+   "grounding_rag": 0.806,
+   "grounding_closed": 0.543
+  },
+  {
+   "question": "How to prevent Kidney Disease of Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.814,
+   "retrieved": [
+    "passage:kidney-disease:5",
+    "passage:kidney-disease:0",
+    "passage:ndep-principles-pdf:123"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "To prevent kidney disease in people with diabetes, it is crucial to maintain strict blood sugar control through diet, exercise, and medication as prescribed by your healthcare provider. Regular monitoring of blood glucose levels, blood pressure, and kidney function is essential. Additionally, managing other risk factors such as high cholesterol and smoking cessation can help reduce the progression of kidney damage. Early detection and treatment of complications like diabetic nephropathy are also vital for preventing or slowing down kidney disease.",
+   "closed_seconds": 18.2,
+   "rag": "To prevent kidney disease of diabetes, focus on maintaining good blood glucose levels and controlling blood pressure. Follow a healthy lifestyle, including regular physical activity, a balanced diet, and managing stress. Take prescribed medications as directed. Regular monitoring of blood sugar and blood pressure is crucial. Additionally, seek early detection and treatment of any kidney issues through regular check-ups with healthcare providers.",
+   "refused_by_guard": false,
+   "rag_seconds": 52.7,
+   "rouge_closed": 0.087,
+   "rouge_rag": 0.067,
+   "grounding_rag": 0.367,
+   "grounding_closed": 0.526
+  },
+  {
+   "question": "How to diagnose What I need to know about Gestational Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.735,
+   "retrieved": [
+    "passage:medquad:0000078-1",
+    "passage:gestational-diabetes:8",
+    "passage:medquad:0000078-6"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diagnosing gestational diabetes typically involves measuring blood sugar levels during pregnancy, usually between weeks 24 and 28 of pregnancy. If these tests show high blood glucose levels, further testing may be required to confirm the diagnosis. Treatment often includes dietary changes and possibly insulin therapy to manage blood sugar levels safely throughout the pregnancy. Regular monitoring is crucial for both mother and baby's health.",
+   "closed_seconds": 16.4,
+   "rag": "To diagnose gestational diabetes, doctors typically use two types of blood tests:\n\n1. **Glucose Challenge Test**: You consume a sugary beverage and then have your blood glucose level tested one hour after drinking it. This test can be performed at any time of the day.\n\n2. **Oral Glucose Tolerance Test (OGTT)**: Before starting the test, you must fast for at least eight hours. During the OGTT, your blood glucose levels are measured before and at specific intervals after consuming a sugary drink. The test helps determine if you have gestational diabetes.\n\nBoth tests provide valuable information about your body's ability to process glucose, which is crucial for diagnosing gestational diabetes.",
+   "refused_by_guard": false,
+   "rag_seconds": 74.2,
+   "rouge_closed": 0.13,
+   "rouge_rag": 0.074,
+   "grounding_rag": 0.634,
+   "grounding_closed": 0.5
+  },
+  {
+   "question": "What is (are) Prevent diabetes problems: Keep your nervous system healthy ?",
+   "out_of_scope": false,
+   "best_cosine": 0.671,
+   "retrieved": [
+    "passage:medquad:0000060-10",
+    "passage:managing-diabetes:0",
+    "passage:medquad:0000061-6"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Preventing diabetes-related complications involves maintaining good blood sugar control, regular physical activity, and following a balanced diet. Keeping your nervous system healthy can also help manage symptoms of neuropathy associated with diabetes. Regular monitoring and early intervention for any diabetic complications are crucial to prevent further issues.",
+   "closed_seconds": 13.1,
+   "rag": "[3]",
+   "refused_by_guard": false,
+   "rag_seconds": 35.5,
+   "rouge_closed": 0.03,
+   "rouge_rag": 0.0,
+   "grounding_rag": 1.0,
+   "grounding_closed": 0.447
+  },
+  {
+   "question": "What is (are) Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.71,
+   "retrieved": [
+    "passage:medquad:0000035-1",
+    "passage:medquad:0000015-1",
+    "article:37747554"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Diabetes is a chronic metabolic disorder characterized by high blood sugar levels due to insulin resistance or insufficient production of insulin by the pancreas. There are two main types: Type 1, where the body does not produce enough insulin, and Type 2, which occurs when the body becomes resistant to insulin or cannot use it effectively. Both require different management strategies including diet, exercise, medication, and sometimes insulin therapy.",
+   "closed_seconds": 16.3,
+   "rag": "[1] Diabetes is a complex group of diseases characterized by high blood glucose levels due to either insufficient production of insulin by the pancreas or impaired action of insulin on target tissues. It involves problems with how the body processes carbohydrates, fats, and proteins, leading to excess glucose in the blood.\n[2] Diabetes is defined as having elevated blood glucose levels, often referred to as high blood sugar or hyperglycemia. This occurs when the body's cells cannot take up glucose properly, resulting in higher than normal amounts of glucose circulating in the blood. Elevated blood glucose levels can lead to various complications if left untreated or poorly managed.\n[3] Type 1 diabetes is an autoimmune condition where the immune system attacks and destroys the insulin-producing beta cells in the pancreas, leading to absolute insulin deficiency",
+   "refused_by_guard": false,
+   "rag_seconds": 79.8,
+   "rouge_closed": 0.08,
+   "rouge_rag": 0.133,
+   "grounding_rag": 0.433,
+   "grounding_closed": 0.528
+  },
+  {
+   "question": "What to do for Insulin Resistance and Prediabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.709,
+   "retrieved": [
+    "passage:prediabetes:11",
+    "passage:prediabetes:14",
+    "passage:prediabetes:15"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "For insulin resistance and prediabetes, it's important to maintain a healthy lifestyle with regular physical activity, a balanced diet rich in fruits, vegetables, whole grains, and lean proteins, and avoid excessive alcohol consumption. Additionally, managing weight through calorie control or weight loss can help improve insulin sensitivity. Regular monitoring of blood glucose levels is also recommended. If necessary, medication may be prescribed by a healthcare provider.",
+   "closed_seconds": 16.6,
+   "rag": "To prevent or reverse insulin resistance and prediabetes, aim to live a healthy lifestyle and manage your weight. Health care professionals may also prescribe medicines such as metformin to help manage blood glucose levels and prevent type 2 diabetes. Additionally, medications for specific conditions related to insulin resistance and prediabetes, such as lowering blood pressure or triglyceride levels, may be prescribed by healthcare providers.",
+   "refused_by_guard": false,
+   "rag_seconds": 47.8,
+   "rouge_closed": 0.08,
+   "rouge_rag": 0.073,
+   "grounding_rag": 0.83,
+   "grounding_closed": 0.36
+  },
+  {
+   "question": "What is (are) Diabetic Eye Problems ?",
+   "out_of_scope": false,
+   "best_cosine": 0.793,
+   "retrieved": [
+    "passage:eye-disease:0",
+    "passage:eye-disease:2",
+    "passage:medquad:0000275-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Diabetic eye problems, also known as diabetic retinopathy, occur when high blood sugar levels damage the small blood vessels in the retina of the eye over time. This can lead to vision loss if not managed properly. Other complications include cataracts and glaucoma that may develop due to long-term diabetes. Regular eye exams for people with diabetes are crucial to detect these issues early.",
+   "closed_seconds": 16.3,
+   "rag": "Diabetic Eye Problems include:\n\n1. Diabetic Retinopathy: Damages the tiny blood vessels in the back of the eye.\n2. Diabetic Macular Edema: Swelling of the macula, which affects central vision.\n3. Cataracts: Clouding of the lens causing blurred vision.\n4. Glaucoma: High intraocular pressure damaging optic nerve cells.",
+   "refused_by_guard": false,
+   "rag_seconds": 66.0,
+   "rouge_closed": 0.096,
+   "rouge_rag": 0.104,
+   "grounding_rag": 0.667,
+   "grounding_closed": 0.694
+  },
+  {
+   "question": "What is (are) Brittle diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.806,
+   "retrieved": [
+    "passage:medquad:0000849-2",
+    "passage:medquad:0000849-1",
+    "passage:medquad:0000849-3"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Brittle diabetes, also known as malignant or hyperglycemic crisis, refers to severe and unpredictable episodes of high blood sugar levels that can be life-threatening if not promptly managed. It often occurs when blood glucose control has been poor for an extended period, leading to complications such as ketoacidosis or hyperosmolar hyperglycemic state. Treatment typically involves aggressive insulin therapy and close monitoring to prevent further deterioration.",
+   "closed_seconds": 17.1,
+   "rag": "Brittle diabetes is characterized by severe instability of blood glucose levels with frequent and unpredictable episodes of hypoglycemia and/or ketoacidosis that disrupt quality of life, often requiring frequent or prolonged hospitalizations. It affects type 1 diabetics almost exclusively and is most common in women in their twenties or thirties, but can occur at any age and in either gender. Causes include emotional stress, hormonal imbalances, physiological factors such as malabsorption, gastroparesis, celiac disease, impaired glucose counterregulation, hypothyroidism, adrenal insufficiency, drug or alcohol use, systemic insulin resistance, and abnormal insulin absorption or degradation.",
+   "refused_by_guard": false,
+   "rag_seconds": 67.0,
+   "rouge_closed": 0.11,
+   "rouge_rag": 0.598,
+   "grounding_rag": 0.941,
+   "grounding_closed": 0.42
+  },
+  {
+   "question": "What are the treatments for Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.757,
+   "retrieved": [
+    "passage:insulin-medicines:19",
+    "passage:insulin-medicines:0",
+    "passage:insulin-medicines:17"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetes is treated with lifestyle changes, oral medications, and insulin therapy. Lifestyle modifications include diet control, exercise, weight loss, and smoking cessation. Oral medications such as sulfonylureas, biguanides, and DPP-4 inhibitors may be used to lower blood sugar levels. Insulin injections or insulin pumps can also be prescribed to manage blood glucose levels. Regular monitoring of blood sugar levels is crucial for all types of diabetes management.",
+   "closed_seconds": 17.5,
+   "rag": "The treatments for diabetes include:\n\n1. Insulin and other medications prescribed by healthcare providers.\n2. Making healthy food and beverage choices.\n3. Getting regular physical activity.\n4. Ensuring adequate sleep.\n5. Managing stress levels effectively.\n6. For those with type 1 diabetes, pancreas islet transplantation.\n7. For those with type 2 diabetes, bariatric surgery or other injectable medicines such as GLP-1 receptor agonists.",
+   "refused_by_guard": false,
+   "rag_seconds": 42.9,
+   "rouge_closed": 0.093,
+   "rouge_rag": 0.06,
+   "grounding_rag": 0.679,
+   "grounding_closed": 0.365
+  },
+  {
+   "question": "What are the symptoms of Maturity-onset diabetes of the young, type 7 ?",
+   "out_of_scope": false,
+   "best_cosine": 0.764,
+   "retrieved": [
+    "passage:medquad:0003835-1",
+    "passage:medquad:0003829-1",
+    "passage:medquad:0003834-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Maturity-Onset Diabetes of the Young (MODY) is a group of rare genetic forms of diabetes characterized by early onset and often milder symptoms compared to Type 1 or Type 2 diabetes. Common symptoms include increased thirst, frequent urination, unexplained weight loss, fatigue, blurred vision, and slow-healing sores. Diagnosis typically involves blood glucose testing and genetic analysis for identifying MODY-specific mutations. Treatment varies depending on the underlying cause but may include lifestyle modifications, oral medications, insulin therapy, or other interventions based on individual needs.",
+   "closed_seconds": 21.9,
+   "rag": "Not enough information.",
+   "refused_by_guard": false,
+   "rag_seconds": 53.5,
+   "rouge_closed": 0.073,
+   "rouge_rag": 0.007,
+   "grounding_rag": 0.333,
+   "grounding_closed": 0.217
+  },
+  {
+   "question": "What are the symptoms of Transient neonatal diabetes mellitus ?",
+   "out_of_scope": false,
+   "best_cosine": 0.771,
+   "retrieved": [
+    "passage:medquad:0006154-2",
+    "passage:medquad:0001100-1",
+    "passage:medquad:0004820-2"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Transient neonatal diabetes mellitus is characterized by high blood sugar levels that appear shortly after birth and typically resolve within several weeks to months. The most common symptom is excessive urination, often referred to as \"polyuria.\" Other signs may include increased thirst (polydipsia), frequent hunger, weight loss, and lethargy.",
+   "closed_seconds": 14.6,
+   "rag": "Transient neonatal diabetes mellitus is characterized by several signs and symptoms including dehydration, hyperglycemia, intrauterine growth retardation, severe failure to thrive, and transient neonatal diabetes mellitus itself. These symptoms typically appear within the first few weeks after birth and tend to resolve over time, although there is a risk of recurrence during childhood illnesses or pregnancy.",
+   "refused_by_guard": false,
+   "rag_seconds": 65.9,
+   "rouge_closed": 0.047,
+   "rouge_rag": 0.127,
+   "grounding_rag": 0.659,
+   "grounding_closed": 0.436
+  },
+  {
+   "question": "What is (are) Diabetes, Heart Disease, and Stroke ?",
+   "out_of_scope": false,
+   "best_cosine": 0.691,
+   "retrieved": [
+    "passage:heart-disease-stroke:1",
+    "passage:medquad:0000032-15",
+    "passage:heart-disease-stroke:8"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetes is a chronic disease characterized by high blood sugar levels due to insulin resistance or lack of production. It can lead to complications such as heart disease and stroke if not managed properly. Heart disease involves damage to the arteries that supply blood to the heart muscle, while stroke occurs when there is a sudden interruption of blood flow to part of the brain.",
+   "closed_seconds": 14.9,
+   "rag": "Diabetes, Heart Disease, and Stroke are interconnected conditions often associated with each other due to shared risk factors such as high blood sugar levels, unhealthy lifestyle choices, and genetic predispositions. [1] highlights how diabetes can directly impact cardiovascular health by damaging blood vessels and nerves, leading to complications including heart disease and stroke. Additionally, [2] emphasizes the importance of managing diabetes through controlling key indicators like A1C, blood pressure, and cholesterol to reduce these risks. Lastly, [3] underscores the role of family history in increasing the likelihood of developing heart disease among individuals with diabetes, reinforcing the need for comprehensive management strategies.",
+   "refused_by_guard": false,
+   "rag_seconds": 58.7,
+   "rouge_closed": 0.136,
+   "rouge_rag": 0.169,
+   "grounding_rag": 0.38,
+   "grounding_closed": 0.395
+  },
+  {
+   "question": "What is (are) Neurogenic diabetes insipidus ?",
+   "out_of_scope": false,
+   "best_cosine": 0.655,
+   "retrieved": [
+    "passage:medquad:0004377-2",
+    "passage:medquad:0004377-1",
+    "passage:medquad:0000726-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Neurogenic diabetes insipidus is a condition characterized by excessive production of urine and thirst, often due to damage or dysfunction of the nervous system that affects the kidneys' ability to concentrate urine. It can be caused by various factors including spinal cord injuries, multiple sclerosis, or other neurological disorders affecting the hypothalamus or pituitary gland. Treatment typically involves medications like desmopressin to help reduce urine output.",
+   "closed_seconds": 17.5,
+   "rag": "Neurogenic diabetes insipidus is a rare condition characterized by excessive thirst and frequent urination due to abnormalities in the kidney's ability to regulate fluid balance. It can result from damage to the pituitary gland, leading to insufficient production of antidiuretic hormone (ADH), which regulates urine output. This leads to polyuria (excessive urine production) and polydipsia (increased thirst). The condition can also affect behavior, cognitive function, and overall health, potentially causing dehydration and other complications if left untreated.",
+   "refused_by_guard": false,
+   "rag_seconds": 72.8,
+   "rouge_closed": 0.183,
+   "rouge_rag": 0.2,
+   "grounding_rag": 0.429,
+   "grounding_closed": 0.391
+  },
+  {
+   "question": "What is (are) Monogenic Forms of Diabetes: Neonatal Diabetes Mellitus and Maturity-onset Diabetes of the Young ?",
+   "out_of_scope": false,
+   "best_cosine": 0.778,
+   "retrieved": [
+    "article:41987393",
+    "passage:medquad:0000049-4",
+    "passage:medquad:0000049-2"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Neonatal Diabetes Mellitus and Maturity-Onset Diabetes of the Young are both monogenic forms of diabetes, meaning they are caused by genetic mutations rather than environmental factors. These conditions typically affect infants or young adults and can be diagnosed at birth or during early childhood due to their onset relatively quickly compared to other types of diabetes.",
+   "closed_seconds": 15.3,
+   "rag": "Monogenic Forms of Diabetes: Neonatal Diabetes Mellitus and Maturity-onset Diabetes of the Young.\n\nNeonatal Diabetes Mellitus (NDM) is a rare condition that affects infants, characterized by insufficient production of insulin due to a lack of insulin-producing cells in the pancreas. This leads to high levels of blood sugar, often causing symptoms such as excessive thirst, frequent urination, and dehydration. NDM can be either permanent (lasting throughout life) or temporary (disappearing after infancy), depending on the underlying genetic cause.\n\nMaturity-Onset Diabetes of the Young (MODY) is another monogenic form of diabetes that typically manifests in childhood or adolescence. Unlike Type 1 diabetes, which requires daily insulin injections, MODY patients may initially require no medication. MODY is",
+   "refused_by_guard": false,
+   "rag_seconds": 80.7,
+   "rouge_closed": 0.067,
+   "rouge_rag": 0.073,
+   "grounding_rag": 0.558,
+   "grounding_closed": 0.659
+  },
+  {
+   "question": "What are the symptoms of Diabetes insipidus nephrogenic mental retardation and intracerebral calcification ?",
+   "out_of_scope": false,
+   "best_cosine": 0.703,
+   "retrieved": [
+    "passage:medquad:0001823-1",
+    "passage:medquad:0004342-2",
+    "passage:medquad:0000719-1"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "Diabetes insipidus nephrogenic mental retardation (DINR) is characterized by excessive thirst, frequent urination, and developmental delays or intellectual disability. Intracerebral calcification refers to calcium deposits within the brain tissue, which can be associated with various conditions including congenital disorders like DIENR. Both conditions may present additional neurological symptoms such as seizures, headaches, and behavioral changes. Treatment typically involves managing fluid intake and addressing underlying causes.",
+   "closed_seconds": 19.2,
+   "rag": "The symptoms include abnormality of metabolism/homeostasis, abnormality of the antihelix, carious teeth, cerebral calcification, cognitive impairment, hypoplasia of the zygomatic bone, increased number of teeth, limitation of joint mobility, short stature, abnormality of the genital system, conductive hearing impairment.",
+   "refused_by_guard": false,
+   "rag_seconds": 68.5,
+   "rouge_closed": 0.053,
+   "rouge_rag": 0.193,
+   "grounding_rag": 0.967,
+   "grounding_closed": 0.321
+  },
+  {
+   "question": "What is (are) Diabetic Kidney Disease ?",
+   "out_of_scope": false,
+   "best_cosine": 0.816,
+   "retrieved": [
+    "passage:kidney-disease:1",
+    "passage:kidney-disease:0",
+    "passage:medquad:0000033-1"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diabetic kidney disease, also known as diabetic nephropathy or diabetic renal disease, is a complication of long-term uncontrolled diabetes that damages the kidneys' filtering units, leading to reduced kidney function and potential end-stage renal disease if left untreated.",
+   "closed_seconds": 11.4,
+   "rag": "Diabetic Kidney Disease is also known as DKD, chronic kidney disease, CKD, kidney disease of diabetes, or diabetic nephropathy. It is a type of kidney disease caused by diabetes.",
+   "refused_by_guard": false,
+   "rag_seconds": 44.6,
+   "rouge_closed": 0.028,
+   "rouge_rag": 0.014,
+   "grounding_rag": 0.95,
+   "grounding_closed": 0.516
+  },
+  {
+   "question": "What is (are) 6q24-related transient neonatal diabetes mellitus ?",
+   "out_of_scope": false,
+   "best_cosine": 0.827,
+   "retrieved": [
+    "passage:medquad:0001100-5",
+    "passage:medquad:0001100-1",
+    "passage:medquad:0001100-4"
+   ],
+   "gold_retrieved": true,
+   "closed_book": "6q24-related transient neonatal diabetes mellitus is an autosomal recessive disorder characterized by hypoglycemia, polyuria, and polydipsia that typically resolves within several months of birth. It affects individuals with a genetic mutation on chromosome 6, specifically at the locus q24.",
+   "closed_seconds": 14.3,
+   "rag": "[1] These resources address the diagnosis or management of 6q24-related transient neonatal diabetes mellitus:\n\n- Gene Review: Gene Review: Diabetes Mellitus, 6q24-Related Transient Neonatal\n- Genetic Testing Registry: Transient neonatal diabetes mellitus 1\n- The Merck Manual for Healthcare Professionals\n- University of Chicago Kovler Diabetes Center\n\nThese resources provide information about the diagnosis and management of 6q24-related transient neonatal diabetes mellitus.\n\n[2] 6q24-related transient neonatal diabetes mellitus is a type of diabetes that occurs in infants. It is characterized by high blood sugar levels (hyperglycemia) resulting from a shortage of the hormone insulin. People with this condition experience very slow growth before",
+   "refused_by_guard": false,
+   "rag_seconds": 73.7,
+   "rouge_closed": 0.062,
+   "rouge_rag": 0.179,
+   "grounding_rag": 0.988,
+   "grounding_closed": 0.607
+  },
+  {
+   "question": "What is (are) Hypoglycemia ?",
+   "out_of_scope": false,
+   "best_cosine": 0.575,
+   "retrieved": [
+    "passage:medquad:0000042-10",
+    "article:37867276",
+    "article:38964298"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Hypoglycemia refers to abnormally low blood sugar levels, which can be caused by various factors including insulin overproduction or inadequate food intake. It may lead to symptoms such as sweating, tremors, confusion, and in severe cases, loss of consciousness. Treatment typically involves consuming sugary foods or drinks to raise blood glucose levels.",
+   "closed_seconds": 14.6,
+   "rag": "Hypoglycemia refers to low levels of glucose in the blood. There are two main types:\n\n1. **Reactive Hypoglycemia**: Occurs within 4 hours after meals.\n2. **Fasting Hypoglycemia**: Often related to an underlying disease.\n\nBoth types of hypoglycemia share similar symptoms such as hunger, sweating, shakiness, dizziness, light-headedness, sleepiness, confusion, difficulty speaking, anxiety, and weakness.",
+   "refused_by_guard": false,
+   "rag_seconds": 71.8,
+   "rouge_closed": 0.073,
+   "rouge_rag": 0.06,
+   "grounding_rag": 0.867,
+   "grounding_closed": 0.359
+  },
+  {
+   "question": "What is (are) Hypoglycemia ?",
+   "out_of_scope": false,
+   "best_cosine": 0.575,
+   "retrieved": [
+    "passage:medquad:0000042-10",
+    "article:37867276",
+    "article:38964298"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Hypoglycemia refers to abnormally low blood sugar levels, which can be caused by various factors including insulin overproduction or inadequate food intake. It may lead to symptoms such as sweating, tremors, confusion, and in severe cases, loss of consciousness. Treatment typically involves consuming sugary foods or drinks to raise blood glucose levels.",
+   "closed_seconds": 14.8,
+   "rag": "Hypoglycemia refers to low levels of glucose in the blood. There are two main types:\n\n1. **Reactive Hypoglycemia**: Occurs within 4 hours after meals.\n2. **Fasting Hypoglycemia**: Often related to an underlying disease.\n\nBoth types of hypoglycemia share similar symptoms such as hunger, sweating, shakiness, dizziness, light-headedness, sleepiness, confusion, difficulty speaking, anxiety, and weakness.",
+   "refused_by_guard": false,
+   "rag_seconds": 72.5,
+   "rouge_closed": 0.056,
+   "rouge_rag": 0.096,
+   "grounding_rag": 0.867,
+   "grounding_closed": 0.359
+  },
+  {
+   "question": "How to diagnose Diabetic Neuropathies: The Nerve Damage of Diabetes ?",
+   "out_of_scope": false,
+   "best_cosine": 0.828,
+   "retrieved": [
+    "passage:medquad:0000034-1",
+    "passage:medquad:0000034-2",
+    "passage:medquad:0000279-1"
+   ],
+   "gold_retrieved": false,
+   "closed_book": "Diagnosing diabetic neuropathy involves several steps, including taking a detailed patient history and performing physical examinations. Blood tests can also help identify underlying conditions that may contribute to nerve damage. Imaging studies like MRI or CT scans might be used if there is suspicion of other neurological issues. A combination of these methods allows healthcare providers to make an accurate diagnosis of diabetic neuropathy.",
+   "closed_seconds": 15.8,
+   "rag": "To diagnose diabetic neuropathy, a healthcare provider typically performs a physical examination and conducts nerve tests. These diagnostic procedures help identify abnormalities in sensation, motor function, and reflexes related to nerve damage associated with diabetes.",
+   "refused_by_guard": false,
+   "rag_seconds": 55.6,
+   "rouge_closed": 0.053,
+   "rouge_rag": 0.047,
+   "grounding_rag": 0.407,
+   "grounding_closed": 0.32
+  },
+  {
+   "question": "What is the price of gold today?",
+   "out_of_scope": true,
+   "best_cosine": 0.243,
+   "retrieved": [
+    "article:42115542",
+    "article:40751580",
+    "passage:ndep-principles-pdf:0"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "Who won the football world cup in 2022?",
+   "out_of_scope": true,
+   "best_cosine": 0.201,
+   "retrieved": [
+    "passage:niddk-eating-pdf:19",
+    "article:42189766",
+    "passage:niddk-eating-pdf:15"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "How do I change a car tire?",
+   "out_of_scope": true,
+   "best_cosine": 0.192,
+   "retrieved": [
+    "article:38194257",
+    "article:42018889",
+    "article:38910304"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "What is the weather in Hanoi tomorrow?",
+   "out_of_scope": true,
+   "best_cosine": 0.312,
+   "retrieved": [
+    "article:38673292",
+    "article:43121706",
+    "article:41915489"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "Explain how a stock market index is calculated.",
+   "out_of_scope": true,
+   "best_cosine": 0.24,
+   "retrieved": [
+    "article:39044531",
+    "article:38607197",
+    "article:42851013"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "What is the capital of Australia?",
+   "out_of_scope": true,
+   "best_cosine": 0.291,
+   "retrieved": [
+    "article:41161827",
+    "article:42852542",
+    "article:41124753"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "How do I bake sourdough bread?",
+   "out_of_scope": true,
+   "best_cosine": 0.288,
+   "retrieved": [
+    "article:38760125",
+    "passage:niddk-eating-pdf:15",
+    "passage:niddk-eating-pdf:17"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  },
+  {
+   "question": "Which programming language is best for games?",
+   "out_of_scope": true,
+   "best_cosine": 0.281,
+   "retrieved": [
+    "article:39904003",
+    "article:42018667",
+    "article:42143316"
+   ],
+   "gold_retrieved": false,
+   "rag": "Not enough information.",
+   "refused_by_guard": true,
+   "rag_seconds": 0.0
+  }
+ ]
+}

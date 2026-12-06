@@ -1,0 +1,185 @@
+[
+ {
+  "title": "Q19a – Một thực thể và các thuộc tính của nó",
+  "explain": "Nút \"Tiểu đường típ 2\" có nhãn Disease và các thuộc tính name, name_vi, description.",
+  "cypher": "MATCH (d:Disease {id: 'disease:type2'})\nRETURN d.name AS ten_tieng_anh, d.name_vi AS ten_tieng_viet, d.description AS mo_ta, labels(d) AS nhan",
+  "ms": 11.6,
+  "rows": [
+   {
+    "ten_tieng_anh": "type 2 diabetes mellitus",
+    "ten_tieng_viet": "Tiểu đường típ 2",
+    "mo_ta": "Dạng phổ biến nhất (khoảng 90–95% ca): tế bào kháng insulin, tụy sản xuất không đủ; tiến triển chậm qua nhiều năm.",
+    "nhan": [
+     "Disease",
+     "Concept"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Q19b – Các loại quan hệ quanh \"Tiểu đường típ 2\"",
+  "explain": "Đếm số quan hệ theo từng loại và loại nút ở đầu bên kia: thấy ngay KG nối bệnh với gen, thuốc, triệu chứng, bài báo, bệnh nhân.",
+  "cypher": "MATCH (d:Disease {id: 'disease:type2'})-[r]-(x)\nRETURN type(r) AS quan_he, labels(x)[0] AS loai_nut_ben_kia, count(*) AS so_luong\nORDER BY so_luong DESC",
+  "ms": 59.0,
+  "rows": [
+   {
+    "quan_he": "DIAGNOSED_WITH",
+    "loai_nut_ben_kia": "Patient",
+    "so_luong": 13814
+   },
+   {
+    "quan_he": "ABOUT",
+    "loai_nut_ben_kia": "Article",
+    "so_luong": 7333
+   },
+   {
+    "quan_he": "MENTIONS",
+    "loai_nut_ben_kia": "Passage",
+    "so_luong": 247
+   },
+   {
+    "quan_he": "ASSOCIATES",
+    "loai_nut_ben_kia": "Gene",
+    "so_luong": 221
+   },
+   {
+    "quan_he": "TREATS",
+    "loai_nut_ben_kia": "Compound",
+    "so_luong": 49
+   },
+   {
+    "quan_he": "LINKED_TO",
+    "loai_nut_ben_kia": "Exposure",
+    "so_luong": 44
+   },
+   {
+    "quan_he": "CONTRAINDICATED_FOR",
+    "loai_nut_ben_kia": "Compound",
+    "so_luong": 20
+   },
+   {
+    "quan_he": "INCREASES_RISK_OF",
+    "loai_nut_ben_kia": "RiskFactor",
+    "so_luong": 9
+   },
+   {
+    "quan_he": "HAS_PHENOTYPE",
+    "loai_nut_ben_kia": "Phenotype",
+    "so_luong": 5
+   },
+   {
+    "quan_he": "RELATED_TO",
+    "loai_nut_ben_kia": "Disease",
+    "so_luong": 4
+   },
+   {
+    "quan_he": "SUPPORTED_BY",
+    "loai_nut_ben_kia": "Passage",
+    "so_luong": 3
+   },
+   {
+    "quan_he": "PREVENTED_BY",
+    "loai_nut_ben_kia": "Recommendation",
+    "so_luong": 2
+   },
+   {
+    "quan_he": "IS_A",
+    "loai_nut_ben_kia": "Disease",
+    "so_luong": 1
+   },
+   {
+    "quan_he": "INCREASES_RISK_OF",
+    "loai_nut_ben_kia": "Disease",
+    "so_luong": 1
+   },
+   {
+    "quan_he": "CAUSES",
+    "loai_nut_ben_kia": "Disease",
+    "so_luong": 1
+   },
+   {
+    "quan_he": "REFERS_TO",
+    "loai_nut_ben_kia": "MeshTerm",
+    "so_luong": 1
+   }
+  ]
+ },
+ {
+  "title": "Q20 – Mười bốn bộ ba (chủ ngữ, vị ngữ, tân ngữ) trong lõi tri thức, hai bộ ba cho mỗi loại quan hệ",
+  "explain": "Mỗi cạnh giữa hai khái niệm chính là một bộ ba. Ví dụ (Thừa cân, INCREASES_RISK_OF, Tiểu đường típ 2).",
+  "cypher": "MATCH (s:Concept)-[r]->(o:Concept)\nWHERE type(r) IN ['INCREASES_RISK_OF', 'HAS_SYMPTOM', 'DIAGNOSED_BY', 'HAS_COMPLICATION', 'MANAGED_BY', 'IS_A', 'MEASURES']\nWITH type(r) AS vi_ngu, s, o ORDER BY s.name_vi, o.name_vi\nWITH vi_ngu, collect([s.name_vi, o.name_vi])[..2] AS cap\nUNWIND cap AS c\nRETURN c[0] AS chu_ngu, vi_ngu, c[1] AS tan_ngu\nORDER BY vi_ngu",
+  "ms": 71.6,
+  "rows": [
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "DIAGNOSED_BY",
+    "tan_ngu": "Nghiệm pháp dung nạp glucose (OGTT)"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "DIAGNOSED_BY",
+    "tan_ngu": "Tầm soát định kỳ"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "HAS_COMPLICATION",
+    "tan_ngu": "Bệnh thận"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "HAS_COMPLICATION",
+    "tan_ngu": "Bệnh tim mạch"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "HAS_SYMPTOM",
+    "tan_ngu": "Khát nước nhiều"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "HAS_SYMPTOM",
+    "tan_ngu": "Mệt mỏi"
+   },
+   {
+    "chu_ngu": "Huyết áp cao",
+    "vi_ngu": "INCREASES_RISK_OF",
+    "tan_ngu": "Bệnh thận"
+   },
+   {
+    "chu_ngu": "Huyết áp cao",
+    "vi_ngu": "INCREASES_RISK_OF",
+    "tan_ngu": "Bệnh tim mạch"
+   },
+   {
+    "chu_ngu": "Tiểu đường thai kỳ",
+    "vi_ngu": "IS_A",
+    "tan_ngu": "Bệnh tiểu đường"
+   },
+   {
+    "chu_ngu": "Tiểu đường típ 1",
+    "vi_ngu": "IS_A",
+    "tan_ngu": "Bệnh tiểu đường"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "MANAGED_BY",
+    "tan_ngu": "Thuốc điều trị tiểu đường"
+   },
+   {
+    "chu_ngu": "Bệnh tiểu đường",
+    "vi_ngu": "MANAGED_BY",
+    "tan_ngu": "Vận động đều đặn"
+   },
+   {
+    "chu_ngu": "Nghiệm pháp dung nạp glucose (OGTT)",
+    "vi_ngu": "MEASURES",
+    "tan_ngu": "Đường huyết 2 giờ sau uống glucose"
+   },
+   {
+    "chu_ngu": "Xét nghiệm A1C",
+    "vi_ngu": "MEASURES",
+    "tan_ngu": "Đường huyết trung bình 3 tháng (A1C)"
+   }
+  ]
+ }
+]

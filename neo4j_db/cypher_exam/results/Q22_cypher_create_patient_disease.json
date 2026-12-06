@@ -1,0 +1,69 @@
+[
+ {
+  "title": "Q22a – CREATE: tạo bệnh nhân, bệnh và quan hệ trong một câu lệnh",
+  "explain": "",
+  "cypher": "CREATE (p:Patient:Demo {id: 'demo:patient:an', name: 'Bệnh nhân An', age: 52, sex: 'male'})\nCREATE (d:Disease:Demo {id: 'demo:disease:t2', name: 'Type 2 diabetes (demo)', name_vi: 'Tiểu đường típ 2 (minh họa)'})\nCREATE (p)-[r:DIAGNOSED_WITH {year: 2026, by_test: 'A1C 7,1%'}]->(d)\nRETURN p.name AS benh_nhan, type(r) AS quan_he, r.by_test AS bang_chung, d.name_vi AS benh",
+  "ms": 265.1,
+  "rows": [
+   {
+    "benh_nhan": "Bệnh nhân An",
+    "quan_he": "DIAGNOSED_WITH",
+    "bang_chung": "A1C 7,1%",
+    "benh": "Tiểu đường típ 2 (minh họa)"
+   }
+  ]
+ },
+ {
+  "title": "Q22b – MATCH: truy vấn lại thông tin vừa tạo",
+  "explain": "",
+  "cypher": "MATCH (p:Patient:Demo)-[r:DIAGNOSED_WITH]->(d:Disease:Demo)\nRETURN p.name AS benh_nhan, p.age AS tuoi, r.year AS nam_chan_doan, d.name_vi AS benh",
+  "ms": 121.7,
+  "rows": [
+   {
+    "benh_nhan": "Bệnh nhân An",
+    "tuoi": 52,
+    "nam_chan_doan": 2026,
+    "benh": "Tiểu đường típ 2 (minh họa)"
+   }
+  ]
+ },
+ {
+  "title": "Q22c – MERGE: nối bệnh nhân minh họa vào nút bệnh THẬT trong KG (không tạo bản trùng)",
+  "explain": "",
+  "cypher": "MATCH (p:Patient:Demo {id: 'demo:patient:an'})\nMATCH (real:Disease {id: 'disease:type2'})\nMERGE (p)-[:DIAGNOSED_WITH]->(real)\nRETURN p.name AS benh_nhan, real.name_vi AS benh_trong_KG, COUNT { (real)--() } AS so_quan_he_da_co,\n       COUNT { (real)<-[:TREATS]-() } AS so_thuoc_dieu_tri, COUNT { (real)<-[:ABOUT]-() } AS so_bai_bao",
+  "ms": 349.4,
+  "rows": [
+   {
+    "benh_nhan": "Bệnh nhân An",
+    "benh_trong_KG": "Tiểu đường típ 2",
+    "so_quan_he_da_co": 21756,
+    "so_thuoc_dieu_tri": 49,
+    "so_bai_bao": 7333
+   }
+  ]
+ },
+ {
+  "title": "Q22d – SET và WHERE: cập nhật thuộc tính rồi lọc",
+  "explain": "",
+  "cypher": "MATCH (p:Patient:Demo {id: 'demo:patient:an'})\nSET p.bmi = 29.4\nWITH p WHERE p.bmi >= 25\nRETURN p.name AS benh_nhan, p.bmi AS bmi, 'thừa cân' AS nhan_xet",
+  "ms": 36.2,
+  "rows": [
+   {
+    "benh_nhan": "Bệnh nhân An",
+    "bmi": 29.4,
+    "nhan_xet": "thừa cân"
+   }
+  ]
+ },
+ {
+  "title": "Q22e – DETACH DELETE: dọn các nút minh họa",
+  "explain": "",
+  "cypher": "MATCH (n:Demo) DETACH DELETE n\nRETURN count(n) AS so_nut_minh_hoa_da_xoa",
+  "ms": 86.7,
+  "rows": [
+   {
+    "so_nut_minh_hoa_da_xoa": 2
+   }
+  ]
+ }
+]

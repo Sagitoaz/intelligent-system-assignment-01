@@ -1,0 +1,322 @@
+[
+ {
+  "title": "Q23a – Số lượng của 7 nhóm thực thể chính",
+  "explain": "",
+  "cypher": "MATCH (n)\nWHERE any(l IN labels(n) WHERE l IN ['Patient', 'Symptom', 'RiskFactor', 'Measurement', 'Disease', 'Recommendation', 'Complication', 'Test'])\nRETURN [l IN labels(n) WHERE l IN ['Patient', 'Symptom', 'RiskFactor', 'Measurement', 'Disease', 'Recommendation', 'Complication', 'Test']][0] AS nhom,\n       count(*) AS so_nut\nORDER BY so_nut DESC",
+  "ms": 504.0,
+  "rows": [
+   {
+    "nhom": "Patient",
+    "so_nut": 97593
+   },
+   {
+    "nhom": "Disease",
+    "so_nut": 16
+   },
+   {
+    "nhom": "Measurement",
+    "so_nut": 15
+   },
+   {
+    "nhom": "Complication",
+    "so_nut": 9
+   },
+   {
+    "nhom": "RiskFactor",
+    "so_nut": 9
+   },
+   {
+    "nhom": "Recommendation",
+    "so_nut": 8
+   },
+   {
+    "nhom": "Symptom",
+    "so_nut": 6
+   },
+   {
+    "nhom": "Test",
+    "so_nut": 5
+   }
+  ]
+ },
+ {
+  "title": "Q23b – Các loại quan hệ nối 7 nhóm thực thể với nhau",
+  "explain": "",
+  "cypher": "MATCH (a)-[r]->(b)\nWHERE any(l IN labels(a) WHERE l IN ['Patient', 'RiskFactor', 'Disease', 'Test', 'Recommendation'])\n  AND any(l IN labels(b) WHERE l IN ['Symptom', 'RiskFactor', 'Measurement', 'Disease', 'Recommendation', 'Complication', 'Test'])\nRETURN [l IN labels(a) WHERE l <> 'Concept'][0] AS tu, type(r) AS quan_he,\n       [l IN labels(b) WHERE l <> 'Concept'][0] AS den, count(*) AS so_canh\nORDER BY so_canh DESC",
+  "ms": 2293.1,
+  "rows": [
+   {
+    "tu": "Patient",
+    "quan_he": "HAS_MEASUREMENT",
+    "den": "Measurement",
+    "so_canh": 409886
+   },
+   {
+    "tu": "Patient",
+    "quan_he": "HAS_RISK_FACTOR",
+    "den": "RiskFactor",
+    "so_canh": 299658
+   },
+   {
+    "tu": "Patient",
+    "quan_he": "DIAGNOSED_WITH",
+    "den": "Disease",
+    "so_canh": 53106
+   },
+   {
+    "tu": "Patient",
+    "quan_he": "HAS_CONDITION",
+    "den": "Complication",
+    "so_canh": 27915
+   },
+   {
+    "tu": "Patient",
+    "quan_he": "RECEIVES",
+    "den": "Recommendation",
+    "so_canh": 939
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "RELATED_TO",
+    "den": "Disease",
+    "so_canh": 13
+   },
+   {
+    "tu": "RiskFactor",
+    "quan_he": "INCREASES_RISK_OF",
+    "den": "Disease",
+    "so_canh": 9
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "DIAGNOSED_BY",
+    "den": "Test",
+    "so_canh": 8
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "HAS_COMPLICATION",
+    "den": "Complication",
+    "so_canh": 7
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "HAS_SYMPTOM",
+    "den": "Symptom",
+    "so_canh": 6
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "MANAGED_BY",
+    "den": "Recommendation",
+    "so_canh": 4
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "PREVENTED_BY",
+    "den": "Recommendation",
+    "so_canh": 4
+   },
+   {
+    "tu": "Test",
+    "quan_he": "MEASURES",
+    "den": "Measurement",
+    "so_canh": 4
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "IS_A",
+    "den": "Disease",
+    "so_canh": 3
+   },
+   {
+    "tu": "RiskFactor",
+    "quan_he": "MANAGED_BY",
+    "den": "Recommendation",
+    "so_canh": 3
+   },
+   {
+    "tu": "RiskFactor",
+    "quan_he": "DEFINED_BY",
+    "den": "Measurement",
+    "so_canh": 3
+   },
+   {
+    "tu": "RiskFactor",
+    "quan_he": "INCREASES_RISK_OF",
+    "den": "Complication",
+    "so_canh": 3
+   },
+   {
+    "tu": "Recommendation",
+    "quan_he": "REDUCES",
+    "den": "RiskFactor",
+    "so_canh": 2
+   },
+   {
+    "tu": "Recommendation",
+    "quan_he": "CAUSES",
+    "den": "Complication",
+    "so_canh": 2
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "MONITORED_BY",
+    "den": "Recommendation",
+    "so_canh": 1
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "INCREASES_RISK_OF",
+    "den": "Disease",
+    "so_canh": 1
+   },
+   {
+    "tu": "Disease",
+    "quan_he": "CAUSES",
+    "den": "Disease",
+    "so_canh": 1
+   },
+   {
+    "tu": "RiskFactor",
+    "quan_he": "CAUSES",
+    "den": "Disease",
+    "so_canh": 1
+   },
+   {
+    "tu": "Recommendation",
+    "quan_he": "TRACKS",
+    "den": "Recommendation",
+    "so_canh": 1
+   }
+  ]
+ },
+ {
+  "title": "Q23c – Lát cắt quanh MỘT bệnh nhân thật (dùng để chụp hình đồ thị)",
+  "explain": "Bệnh nhân nữ 53 tuổi trong NHANES 2021–2023: yếu tố nguy cơ, kết quả xét nghiệm và các khái niệm mà KG đi tiếp tới (bệnh bị tăng nguy cơ, lời khuyên, xét nghiệm chẩn đoán).",
+  "cypher": "MATCH (p:Patient {id: 'patient:nhanes:135957'})-[r1]->(x)\nOPTIONAL MATCH (x)-[r2:MANAGED_BY|INCREASES_RISK_OF|DIAGNOSED_BY]->(y:Concept)\nRETURN p.id AS benh_nhan, type(r1) AS quan_he, coalesce(x.name_vi, x.name) AS doi_tuong,\n       r1.value AS gia_tri, collect(DISTINCT type(r2) + ' → ' + y.name_vi) AS di_tiep",
+  "ms": 13.7,
+  "rows": [
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Huyết áp",
+    "gia_tri": 123.3,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Chỉ số khối cơ thể",
+    "gia_tri": 37.2,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Vòng eo",
+    "gia_tri": 118.2,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Cholesterol xấu (LDL)",
+    "gia_tri": 301.0,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Đường huyết lúc đói",
+    "gia_tri": 141.0,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Cholesterol tốt (HDL)",
+    "gia_tri": 49.0,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Mỡ trung tính (triglyceride)",
+    "gia_tri": 196.0,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Insulin máu lúc đói",
+    "gia_tri": 16.89,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Mỡ máu (cholesterol)",
+    "gia_tri": 389.0,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_MEASUREMENT",
+    "doi_tuong": "Đường huyết trung bình 3 tháng (A1C)",
+    "gia_tri": 8.1,
+    "di_tiep": []
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_RISK_FACTOR",
+    "doi_tuong": "Hút thuốc",
+    "gia_tri": null,
+    "di_tiep": [
+     "INCREASES_RISK_OF → Tiểu đường típ 2",
+     "MANAGED_BY → Bỏ thuốc lá"
+    ]
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_RISK_FACTOR",
+    "doi_tuong": "Tuổi từ 35 trở lên",
+    "gia_tri": null,
+    "di_tiep": [
+     "INCREASES_RISK_OF → Tiểu đường típ 2"
+    ]
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_RISK_FACTOR",
+    "doi_tuong": "Mỡ máu cao",
+    "gia_tri": null,
+    "di_tiep": [
+     "INCREASES_RISK_OF → Tiểu đường típ 2"
+    ]
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_RISK_FACTOR",
+    "doi_tuong": "Huyết áp cao",
+    "gia_tri": null,
+    "di_tiep": [
+     "INCREASES_RISK_OF → Tiểu đường típ 2",
+     "INCREASES_RISK_OF → Bệnh tim mạch",
+     "INCREASES_RISK_OF → Bệnh thận",
+     "INCREASES_RISK_OF → Đột quỵ"
+    ]
+   },
+   {
+    "benh_nhan": "patient:nhanes:135957",
+    "quan_he": "HAS_RISK_FACTOR",
+    "doi_tuong": "Thừa cân, béo phì",
+    "gia_tri": null,
+    "di_tiep": [
+     "INCREASES_RISK_OF → Tiểu đường típ 2",
+     "MANAGED_BY → Giữ cân nặng hợp lý"
+    ]
+   }
+  ]
+ }
+]

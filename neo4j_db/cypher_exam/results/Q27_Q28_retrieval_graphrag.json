@@ -1,0 +1,168 @@
+[
+ {
+  "title": "Q27a – Truy hồi theo từ khóa (full-text, Lucene BM25)",
+  "explain": "Khớp đúng từ trong câu hỏi. Nhanh, dễ giải thích; nhưng hỏi \"đường huyết\" mà tài liệu viết \"glucose\" thì trượt.",
+  "cypher": "CALL db.index.fulltext.queryNodes('document_text', $question) YIELD node, score\nRETURN node.corpus AS kho, coalesce(node.title, '') AS tieu_de, round(score, 3) AS diem, left(node.text, 110) AS trich_doan\nLIMIT 5",
+  "ms": 32.2,
+  "rows": [
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "Does the gestational age at which the glucose challenge test (GCT) is conducted influence the diagnosis of gestational diabetes mellitus (GDM)?",
+    "diem": 11.75,
+    "trich_doan": "Does the gestational age at which the glucose challenge test (GCT) is conducted influence the diagnosis of ges"
+   },
+   {
+    "kho": "niddk_cdc_web",
+    "tieu_de": "The A1C Test & Diabetes",
+    "diem": 11.614,
+    "trich_doan": "The A1C Test & Diabetes — Can other blood glucose tests be used to diagnose type 2 diabetes and prediabetes? Y"
+   },
+   {
+    "kho": "niddk_cdc_web",
+    "tieu_de": "The A1C Test & Diabetes",
+    "diem": 11.396,
+    "trich_doan": "The A1C Test & Diabetes — How is the A1C test used to diagnose type 2 diabetes and prediabetes? Health care pr"
+   },
+   {
+    "kho": "niddk_cdc_web",
+    "tieu_de": "The A1C Test & Diabetes",
+    "diem": 11.394,
+    "trich_doan": "The A1C Test & Diabetes — How is the A1C test used to diagnose type 2 diabetes and prediabetes? — A1C results "
+   },
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "Comparison of the ability to diagnose gestational diabetes mellitus between glycated albumin or fructosamine and hemoglobin A1c-a meta-analysis of diagnostic studies.",
+    "diem": 10.975,
+    "trich_doan": "Comparison of the ability to diagnose gestational diabetes mellitus between glycated albumin or fructosamine a"
+   }
+  ]
+ },
+ {
+  "title": "Q27b – Truy hồi theo vector (độ tương đồng nghĩa)",
+  "explain": "Tìm đoạn có vector gần vector câu hỏi nhất. Hiểu được từ đồng nghĩa; nhưng khó giải thích vì sao chọn.",
+  "cypher": "CALL db.index.vector.queryNodes('document_embedding', 5, $question_vector) YIELD node, score\nRETURN node.corpus AS kho, coalesce(node.title, '') AS tieu_de, round(score, 3) AS diem, left(node.text, 110) AS trich_doan",
+  "ms": 22.2,
+  "rows": [
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "Early Gestational Diabetes Mellitus: Screening and Management.",
+    "diem": 0.887,
+    "trich_doan": "Early Gestational Diabetes Mellitus: Screening and Management. With increasing maternal age and obesity rates "
+   },
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "A proposed classification of diabetes mellitus in pregnancy.",
+    "diem": 0.874,
+    "trich_doan": "A proposed classification of diabetes mellitus in pregnancy. Pregnancies complicated by diabetes mellitus are "
+   },
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "Diagnosis of gestational diabetes: Evidence and pitfalls.",
+    "diem": 0.872,
+    "trich_doan": "Diagnosis of gestational diabetes: Evidence and pitfalls. Gestational diabetes mellitus (GDM), defined as hype"
+   },
+   {
+    "kho": "niddk_pdf",
+    "tieu_de": "Guiding Principles for the Care of People with or at Risk for Diabetes",
+    "diem": 0.869,
+    "trich_doan": "Guiding Principles for the Care of People with or at Risk for Diabetes - trang 8: Some women diagnosed with ge"
+   },
+   {
+    "kho": "pubmed_2024_2026",
+    "tieu_de": "The 2024 Flemish consensus on screening for gestational diabetes mellitus early and later in pregnancy.",
+    "diem": 0.865,
+    "trich_doan": "The 2024 Flemish consensus on screening for gestational diabetes mellitus early and later in pregnancy. BACKGR"
+   }
+  ]
+ },
+ {
+  "title": "Q27c – Truy hồi theo KG: tìm khái niệm trong câu hỏi rồi đi theo cạnh tới tài liệu",
+  "explain": "Bước 1 tìm khái niệm (full-text trên tên khái niệm); bước 2 đi theo MENTIONS/SUPPORTED_BY tới đoạn tài liệu.",
+  "cypher": "CALL db.index.fulltext.queryNodes('concept_names', $question) YIELD node AS c, score\nWITH c, score ORDER BY score DESC LIMIT 3\nMATCH (c)<-[m:MENTIONS]-(p:Passage)\nRETURN c.name AS khai_niem, p.title AS tieu_de, m.count AS so_lan_nhac, left(p.text, 110) AS trich_doan\nORDER BY so_lan_nhac DESC LIMIT 5",
+  "ms": 14.7,
+  "rows": [
+   {
+    "khai_niem": "A1C test",
+    "tieu_de": "Diagnosis of Diabetes and Prediabetes",
+    "so_lan_nhac": 23,
+    "trich_doan": "Blood tests are used to diagnosis diabetes and prediabetes because early in the disease type 2 diabetes may ha"
+   },
+   {
+    "khai_niem": "A1C test",
+    "tieu_de": "Prevent diabetes problems: Keep your diabetes under control",
+    "so_lan_nhac": 15,
+    "trich_doan": "The A1C test, also called the hemoglobin A1C test, HbA1C, or glycohemoglobin test, is a blood test that reflec"
+   },
+   {
+    "khai_niem": "gestational diabetes",
+    "tieu_de": "Causes of Diabetes",
+    "so_lan_nhac": 11,
+    "trich_doan": "Insulin Resistance and Beta Cell Dysfunction Hormones produced by the placenta and other pregnancy-related fac"
+   },
+   {
+    "khai_niem": "A1C test",
+    "tieu_de": "Insulin Resistance and Prediabetes",
+    "so_lan_nhac": 11,
+    "trich_doan": "Health care providers use blood tests to determine whether a person has prediabetes, but they do not usually t"
+   },
+   {
+    "khai_niem": "gestational diabetes",
+    "tieu_de": "Causes of Diabetes",
+    "so_lan_nhac": 11,
+    "trich_doan": "Insulin Resistance and Beta Cell Dysfunction Hormones produced by the placenta and other pregnancy-related fac"
+   }
+  ]
+ },
+ {
+  "title": "Q28 – Graph-RAG trong MỘT câu Cypher: vector tìm đoạn, đồ thị bổ sung khái niệm và nguồn",
+  "explain": "Đây là ngữ cảnh đưa cho mô hình ngôn ngữ: đoạn văn + nguồn (để trích dẫn) + khái niệm liên quan (để mở rộng).",
+  "cypher": "CALL db.index.vector.queryNodes('document_embedding', 5, $question_vector) YIELD node AS doc, score\nOPTIONAL MATCH (doc)-[:MENTIONS]->(c:Concept)\nOPTIONAL MATCH (c)-[rel:DIAGNOSED_BY|HAS_SYMPTOM|HAS_COMPLICATION|MANAGED_BY]->(related:Concept)\nOPTIONAL MATCH (src:Source)-[:HAS_PASSAGE]->(doc)\nRETURN coalesce(doc.title, '') AS doan, round(score, 3) AS diem, coalesce(src.url, doc.url) AS nguon,\n       collect(DISTINCT c.name_vi)[..4] AS khai_niem_nhac_toi,\n       collect(DISTINCT type(rel) + ' → ' + related.name_vi)[..4] AS tri_thuc_mo_rong",
+  "ms": 21.0,
+  "rows": [
+   {
+    "doan": "Early Gestational Diabetes Mellitus: Screening and Management.",
+    "diem": 0.887,
+    "nguon": "https://pubmed.ncbi.nlm.nih.gov/41928644/",
+    "khai_niem_nhac_toi": [],
+    "tri_thuc_mo_rong": []
+   },
+   {
+    "doan": "A proposed classification of diabetes mellitus in pregnancy.",
+    "diem": 0.874,
+    "nguon": "https://pubmed.ncbi.nlm.nih.gov/41638614/",
+    "khai_niem_nhac_toi": [],
+    "tri_thuc_mo_rong": []
+   },
+   {
+    "doan": "Diagnosis of gestational diabetes: Evidence and pitfalls.",
+    "diem": 0.872,
+    "nguon": "https://pubmed.ncbi.nlm.nih.gov/41330811/",
+    "khai_niem_nhac_toi": [],
+    "tri_thuc_mo_rong": []
+   },
+   {
+    "doan": "Guiding Principles for the Care of People with or at Risk for Diabetes",
+    "diem": 0.869,
+    "nguon": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+    "khai_niem_nhac_toi": [
+     "Xét nghiệm A1C",
+     "Nghiệm pháp dung nạp glucose (OGTT)",
+     "Tiểu đường thai kỳ",
+     "Tiểu đường típ 2"
+    ],
+    "tri_thuc_mo_rong": [
+     "DIAGNOSED_BY → Nghiệm pháp dung nạp glucose (OGTT)",
+     "DIAGNOSED_BY → Xét nghiệm A1C",
+     "DIAGNOSED_BY → Đường huyết lúc đói (FPG)"
+    ]
+   },
+   {
+    "doan": "The 2024 Flemish consensus on screening for gestational diabetes mellitus early and later in pregnancy.",
+    "diem": 0.865,
+    "nguon": "https://pubmed.ncbi.nlm.nih.gov/39068500/",
+    "khai_niem_nhac_toi": [],
+    "tri_thuc_mo_rong": []
+   }
+  ]
+ }
+]
