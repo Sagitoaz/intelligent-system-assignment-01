@@ -10,29 +10,10 @@ from __future__ import annotations
 import json
 
 from common.paths import PROCESSED, RESULTS, ROOT
+from tieuluan.report.fmt import md_table, vn, vn_int, vn_pct  # noqa: F401  (các chương khác import từ fmt)
 
 EXAM = ROOT / "neo4j_db" / "cypher_exam" / "results"
 CH5 = RESULTS / "tieuluan" / "ch5_kg_rag"
-
-
-def vn(x: float, nd: int = 3) -> str:
-    """Số thập phân kiểu Việt Nam: 0,325 (dấu phẩy thập phân)."""
-    return f"{x:.{nd}f}".replace(".", ",")
-
-
-def vn_int(n: int) -> str:
-    """Số nguyên kiểu Việt Nam: 121.056 (dấu chấm ngăn cách hàng nghìn)."""
-    return f"{int(n):,}".replace(",", ".")
-
-
-def vn_pct(x: float, nd: int = 1) -> str:
-    return f"{100 * x:.{nd}f}%".replace(".", ",")
-
-
-def md_table(header: list[str], rows: list[list]) -> str:
-    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
-    return "\n".join(lines)
 
 
 def exam_block(file: str, prefix: str) -> dict:
@@ -180,10 +161,46 @@ def chapter5() -> tuple[dict, dict]:
     return v, t
 
 
+def appendix() -> dict:
+    """Nội dung Phụ lục B và C: lệnh tái lập và danh sách notebook (đọc thực tế từ thư mục notebooks)."""
+    commands = "\n".join([
+        "```",
+        "docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d   # bật Neo4j (Chương 5, 6)",
+        "python -m neo4j_db.build_all                                            # dựng và nạp Knowledge Graph",
+        "python -m tieuluan.ch2_ml.exp_house ; python -m tieuluan.ch2_ml.exp_diabetes   # Chương 2",
+        "python -m tieuluan.ch3_cnn.experiments                                  # Chương 3",
+        "python -m tieuluan.ch4_rnn.experiments ; python -m tieuluan.ch4_rnn.memory     # Chương 4",
+        "python -m tieuluan.ch5_kg_rag.evaluate                                  # Chương 5",
+        "python -m tieuluan.ch6_gnn.experiments                                  # Chương 6",
+        "python -m tieuluan.ch7_agents.experiments                               # Chương 7",
+        "python -m tieuluan.report.build                                         # điền số liệu, dựng tệp Word",
+        "```"])
+    notebooks = sorted((ROOT / "notebooks" / "tieuluan").glob("ch*.ipynb"))
+    listing = "\n".join(f"- `notebooks/tieuluan/{p.name}`" for p in notebooks)
+    return {"appendix.commands": commands, "appendix.notebooks": listing}
+
+
 def all_values() -> tuple[dict, dict]:
-    v, t = {}, {}
-    for fn in (chapter5,):
-        cv, ct = fn()
+    """Gom số liệu của mọi chương.
+
+    Chương 5 nằm ngay trong file này; mỗi chương khác có module riêng tieuluan/chN_*/values.py với hàm
+    values() -> (số liệu, bảng). Tên khóa của mỗi chương bắt đầu bằng tiền tố riêng (ví dụ "ch2.") nên không trùng.
+    """
+    import importlib
+    import pkgutil
+
+    import tieuluan
+
+    v, t = chapter5()
+    v.update(appendix())
+    for info in sorted(pkgutil.iter_modules(tieuluan.__path__), key=lambda m: m.name):
+        if not info.name.startswith("ch") or info.name == "ch5_kg_rag":
+            continue
+        try:
+            module = importlib.import_module(f"tieuluan.{info.name}.values")
+        except ModuleNotFoundError:
+            continue
+        cv, ct = module.values()
         v.update(cv)
         t.update(ct)
     return v, t

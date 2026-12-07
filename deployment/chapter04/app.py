@@ -101,8 +101,3 @@ def ask(request:AskRequest):
     result['api_seconds']=time.perf_counter()-started
     result.setdefault('task',result.get('route'))
     return result
-
-
-# ---- Chương 7: nhóm agent (điều phối, thống kê, truy hồi, tính toán, đồ thị, viết, phản biện); mã ở agents_service.py
-from deployment.chapter04.agents_service import make_router
-app.include_router(make_router(rag,agent))

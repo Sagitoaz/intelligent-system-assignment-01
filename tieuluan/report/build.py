@@ -22,6 +22,8 @@ from tieuluan.report.values import all_values
 
 DOCS = ROOT / "docs" / "tieuluan"
 CHAPTERS = DOCS / "md"
+REFERENCES = DOCS / "references.json"                # danh mục chung
+EXTRA_REFERENCES = DOCS / "refs"                     # mỗi chương có thể thêm tệp refs/chN.json riêng
 OUTPUT = DOCS / "tieuluanThi_CT_07_TrungNT.docx"     # tên theo yêu cầu: tieuluanThi_lớp_nhóm_tên
 
 COVER = {
@@ -32,10 +34,10 @@ COVER = {
     "title_size": 15,
     "rows": [("Giảng viên hướng dẫn:", "PGS.TS. Trần Đình Quế"), ("Sinh viên thực hiện:", "Nguyễn Thành Trung"),
              ("Mã sinh viên:", "B23DCCN861"), ("Lớp:", "D23CTPM01-B"), ("Nhóm lớp – nhóm:", "CT – Nhóm 07")],
-    "bottom": ["Bản nộp thi vấn đáp", "Câu hỏi thi: tô nền xanh – Trả lời: chữ đỏ", "", "Hà Nội, tháng 12 năm 2026"],
+    "bottom": ["", "", "", "Hà Nội, tháng 12 năm 2026"],
 }
 META = {"title": "Phát triển hệ thống thông minh: từ học máy đến hệ đa agent", "author": "Nguyễn Thành Trung",
-        "subject": "Tiểu luận môn Phát triển Hệ thống Thông minh – bản nộp thi",
+        "subject": "Tiểu luận môn Phát triển Hệ thống Thông minh",
         "keywords": "AI, học máy, CNN, RNN, LSTM, Knowledge Graph, Neo4j, RAG, agent, tiểu đường"}
 ABBREVIATIONS = [
     ["AI", "Artificial Intelligence", "Trí tuệ nhân tạo"], ["ML", "Machine Learning", "Học máy"],
@@ -69,9 +71,18 @@ def substitute(text: str, values: dict, tables: dict) -> str:
     return re.sub(r"\{\{v:([\w.\-]+)\}\}", value, text)
 
 
+def load_references() -> dict:
+    """Ghép danh mục chung với các tệp refs/*.json của từng chương (khóa trùng thì giữ bản trong danh mục chung)."""
+    references = json.loads(REFERENCES.read_text(encoding="utf-8"))
+    for path in sorted(EXTRA_REFERENCES.glob("*.json")):
+        for key, text in json.loads(path.read_text(encoding="utf-8")).items():
+            references.setdefault(key, text)
+    return references
+
+
 def build() -> None:
     values, tables = all_values()
-    references = json.loads((DOCS / "references.json").read_text(encoding="utf-8"))
+    references = load_references()
     files = sorted(CHAPTERS.glob("*.md"))
     w = Writer(references, base_dir=CHAPTERS, meta=META, template=TEMPLATE)
     w.cover(COVER)

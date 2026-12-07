@@ -25,6 +25,10 @@ CATALOG = {
                                 "CC BY 4.0", "neo4j_db/sources/medquad.py"),
     "primekg_diabetes_subgraph.csv": ("Đồ thị con quanh 4 bệnh tiểu đường: thuốc, gen, chống chỉ định, pathway...",
                                       "PrimeKG, Harvard (2023)", "CC BY 4.0", "neo4j_db/sources/primekg.py"),
+    "stocks_daily_2015_2026.csv": ("Giá ngày (mở, cao, thấp, đóng, đóng điều chỉnh, khối lượng) và lợi suất log của 14 cổ phiếu "
+                                   "lớn Mỹ, chỉ số S&P 500 và 4 cổ phiếu HOSE; cờ bước nhảy vượt biên độ ±7%",
+                                   "Yahoo Finance qua yfinance, 01/2015 – 12/2026", "Dữ liệu công khai, chỉ dùng cho học tập",
+                                   "tieuluan/ch4_rnn/data.py"),
 }
 
 

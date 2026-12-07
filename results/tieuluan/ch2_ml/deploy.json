@@ -1,0 +1,63 @@
+{
+ "in_process": {
+  "diabetes": {
+   "p50": 61.23755000589881,
+   "p95": 75.28461499969126,
+   "p99": 83.11538699796073,
+   "mean": 61.85837789533635,
+   "n": 190
+  },
+  "house": {
+   "p50": 64.23785000515636,
+   "p95": 80.32865499408216,
+   "p99": 88.18869300564974,
+   "mean": 65.44755894750492,
+   "n": 190
+  }
+ },
+ "http": {
+  "health": {
+   "status": "ok",
+   "diabetes_model": "diabetes-1",
+   "house_model": "house-hgb-1"
+  },
+  "diabetes": {
+   "p50": 87.19219999329653,
+   "p95": 111.65349501025045,
+   "p99": 125.48380100852226,
+   "mean": 89.31610060037929,
+   "n": 500,
+   "ok": 500,
+   "requests_per_second": 11.195587867186207,
+   "example_response": {
+    "probability": 0.0083,
+    "high_risk": false,
+    "threshold": 0.2326,
+    "model_version": "diabetes-1",
+    "note": "Ước lượng sàng lọc từ khảo sát, không thay thế xét nghiệm A1C/đường huyết."
+   }
+  },
+  "house": {
+   "p50": 80.58075000008103,
+   "p95": 103.23488000140057,
+   "p99": 121.61726300357257,
+   "mean": 82.72684080014005,
+   "n": 500,
+   "ok": 500,
+   "requests_per_second": 12.087133262112138,
+   "example_response": {
+    "price_usd": 385800.0,
+    "model_version": "house-hgb-1"
+   }
+  },
+  "invalid_request": {
+   "status_code": 422,
+   "detail": "Input should be greater than or equal to 12"
+  }
+ },
+ "model_files_kb": {
+  "house_hgb.joblib": 5165,
+  "diabetes_model.joblib": 283
+ },
+ "machine": "CPU 12 luồng, không GPU; máy chủ và máy khách cùng máy (localhost)"
+}

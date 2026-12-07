@@ -13,10 +13,8 @@ Kho mã của môn Phát triển Hệ thống Thông minh (PTIT). Mọi ứng d�
 | Assignment 05 | Bốn kiến trúc CNN trên MNIST, Fashion-MNIST, Diabetes | `docs/report_assignment_05/` | notebook |
 | Assignment 06 | RNN dự báo giá AAPL và vàng | `docs/report_assignment_06/` | RUN.md mục 4 |
 | Chương 4 | Knowledge Graph, RAG và agent dùng công cụ | `docs/report_chapter_04/` | RUN.md mục 5 |
-| Tiểu luận | AI trong đầu tư tài chính (6 chương) | `docs/tieuluan/`, `deliverables/tieuluan_hoan_chinh_6_chuong/` | RUN.md mục 6 |
-| Project 01 | Hệ đa agent tiểu đường: Deep Learning, KB + RAG, RL, luật, phòng khám 3D | `project01/`, `docs/project01/` | RUN.md mục 0 |
-| Tiểu luận (Chương 2–7) | Demo gộp: sidebar bên trái thu gọn được, mỗi chương một demo và một notebook (`notebooks/tieuluan/complete/02_ml` đến `07_multi_agent`), cột đối chiếu mục/hình/bảng | `tieuluan_demo/` | RUN.md mục 0a |
-| Tiểu luận Ch. 6 | Deep Graph: GCN trên đồ thị 27 cổ phiếu VN30, demo localhost | `deepgraph_demo/`, `scripts/tieuluan/complete_gnn.py` | RUN.md mục 0b |
+| Tiểu luận (bản thi vấn đáp) | Phát triển hệ thống thông minh: từ học máy đến hệ đa agent, ứng dụng trong y tế (tiểu đường) và tài chính; 7 chương, 38 câu hỏi thi | `docs/tieuluan/`, `tieuluan/`, `neo4j_db/` | RUN.md mục 6 |
+| Project 01 (bản thi vấn đáp) | Hệ đa agent tiểu đường: Deep Learning, KB + RAG, RL, luật, phòng khám 3D; 13 câu hỏi thi | `project01/`, `docs/project01/` | RUN.md mục 0 |
 | Agent 01, Agent 02 | AI agent, RL so với rule-based (mèo đuổi chuột, hai người bán) | `agents/agent01/`, `agents/agent02/` | RUN.md mục 1 |
 
 Báo cáo là file Word (`.docx`) là bản chính; file PDF nộp bài do tác giả tự xuất.
@@ -27,16 +25,20 @@ Báo cáo là file Word (`.docx`) là bản chính; file PDF nộp bài do tác 
 agents/        Agent 01 và Agent 02: báo cáo, notebook, và demo localhost (agents/demo_app)
 backend/       API FastAPI của Assignment 02
 web/  mobile/  Ứng dụng React/Vite và Expo của Assignment 02
-deployment/    Ứng dụng Streamlit/FastAPI của Assignment 06, Chương 4 và tiểu luận
-notebooks/     Notebook theo từng bài (assignment03..06, chapter04, tieuluan, ...)
-src/           Mã dùng chung của các bài (assignment03..06, chapter04, tieuluan)
+deployment/    Ứng dụng Streamlit/FastAPI của Assignment 06 và Chương 4
+notebooks/     Notebook theo từng bài (assignment03..06, chapter04, tieuluan, project01)
+src/           Mã dùng chung của các bài (assignment03..06, chapter04)
+common/        Đường dẫn dùng chung
+data_sources/  Tải và làm sạch dữ liệu bảng (BRFSS, NHANES) -> data/processed
+neo4j_db/      Knowledge Graph tiểu đường trên Neo4j (Docker), truy vấn Cypher mẫu
+tieuluan/      Mã từng chương của tiểu luận (ch1..ch7) và bộ dựng báo cáo
+reporting/     Bộ dựng Word dùng chung (bìa, mục lục, câu hỏi – trả lời)
 scripts/       Chuẩn bị dữ liệu, huấn luyện, chạy thí nghiệm
 data/          Dữ liệu (CSV, npz, corpus)
 models/        Mô hình đã huấn luyện (joblib, npz, trọng số)
 results/       Kết quả thí nghiệm đã lưu (JSON, CSV)
 figures/       Hình đánh giá và hình minh họa
 docs/          Báo cáo Word và tài liệu API/kiến trúc
-deliverables/  Bản tiểu luận 6 chương và notebook kèm theo
 tests/         Kiểm thử tự động
 .streamlit/    Giao diện sáng và cấu hình localhost cho Streamlit
 RUN.md         Lệnh chạy tất cả các phần

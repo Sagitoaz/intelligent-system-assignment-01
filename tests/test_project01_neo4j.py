@@ -84,12 +84,22 @@ def live():
 
 
 def test_live_graph_matches_file_graph(live):
-    """Đồ thị đọc từ Neo4j trùng khớp kg.json: cùng nút, cùng cạnh, cùng danh sách đoạn bằng chứng."""
+    """Đồ thị đọc từ Neo4j khớp kg.json.
+    Lược đồ "kb" (KB_diabet riêng): trùng hoàn toàn nút, cạnh, thứ tự đoạn bằng chứng.
+    Lược đồ "core" (KG chung trên Docker, dựng từ kg.json): đủ mọi nút của kg.json (KG chung thêm 2 khái niệm), mọi cặp nút nối
+    nhau trong kg.json vẫn nối nhau (KG chung sửa chiều vài quan hệ), cùng tập đoạn bằng chứng của từng nút."""
     kg = json.load(open(kbmod.KG_PATH, encoding="utf-8"))
     assert live.backend == "neo4j"
-    assert set(live.nodes) == {n["id"] for n in kg["nodes"]}
-    assert {(e["source"], e["target"], e["rel"]) for e in live.edges} == {(e["source"], e["target"], e["rel"]) for e in kg["edges"]}
-    assert all(live.nodes[n["id"]]["passages"] == n["passages"] for n in kg["nodes"])
+    if live.neo.schema == "kb":
+        assert set(live.nodes) == {n["id"] for n in kg["nodes"]}
+        assert {(e["source"], e["target"], e["rel"]) for e in live.edges} == {(e["source"], e["target"], e["rel"]) for e in kg["edges"]}
+        assert all(live.nodes[n["id"]]["passages"] == n["passages"] for n in kg["nodes"])
+    else:
+        assert {n["id"] for n in kg["nodes"]} <= set(live.nodes)
+        pairs = {frozenset((e["source"], e["target"])) for e in live.edges}
+        assert all(frozenset((e["source"], e["target"])) in pairs for e in kg["edges"])
+        assert all(set(live.nodes[n["id"]]["passages"]) == set(n["passages"]) for n in kg["nodes"])
+        assert all(e["rel"] in kbmod.REL_VI for e in live.edges)   # tên quan hệ đã được dịch về dạng kg.json
 
 
 def test_live_search_runs_cypher_and_matches_file_ranking(live):

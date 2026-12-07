@@ -1,0 +1,26 @@
+== node
+  random4 seed 0: Lan truyền nhãn 0.737, MLP 0.934, GCN 0.919, GraphSAGE 0.952, GAT 0.914, GCN, cạnh xáo trộn 0.694
+  random4 seed 1: Lan truyền nhãn 0.724, MLP 0.939, GCN 0.926, GraphSAGE 0.941, GAT 0.913, GCN, cạnh xáo trộn 0.699
+  random4 seed 2: Lan truyền nhãn 0.743, MLP 0.941, GCN 0.919, GraphSAGE 0.951, GAT 0.909, GCN, cạnh xáo trộn 0.700
+  temporal3 seed 0: Lan truyền nhãn 0.754, MLP 0.979, GCN 0.973, GraphSAGE 0.980, GAT 0.973, GCN, cạnh xáo trộn 0.794
+  temporal3 seed 1: Lan truyền nhãn 0.754, MLP 0.975, GCN 0.973, GraphSAGE 0.979, GAT 0.972, GCN, cạnh xáo trộn 0.802
+  temporal3 seed 2: Lan truyền nhãn 0.754, MLP 0.978, GCN 0.976, GraphSAGE 0.981, GAT 0.973, GCN, cạnh xáo trộn 0.797
+== smoothing
+  SGC K=0: F1 0.976, cos 0.363
+  SGC K=1: F1 0.973, cos 0.494
+  SGC K=2: F1 0.972, cos 0.563
+  SGC K=3: F1 0.971, cos 0.605
+  SGC K=4: F1 0.971, cos 0.634
+  SGC K=6: F1 0.967, cos 0.678
+  SGC K=8: F1 0.967, cos 0.711
+  SGC K=16: F1 0.957, cos 0.783
+  SGC K=32: F1 0.951, cos 0.847
+  SGC K=64: F1 0.940, cos 0.888
+  GCN 1 lớp: F1 0.955
+  GCN 2 lớp: F1 0.973
+  GCN 4 lớp: F1 0.971
+  GCN 8 lớp: F1 0.965
+  GCN 16 lớp: F1 0.597
+== tsne
+== link
+Xong sau 35.0 phút

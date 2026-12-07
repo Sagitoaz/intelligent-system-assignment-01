@@ -1,0 +1,776 @@
+{
+ "architectures": [
+  "Tập trung",
+  "Phi tập trung (Contract Net)",
+  "Phân cấp"
+ ],
+ "config": {
+  "n_per_type": 4,
+  "n_patients": 120,
+  "msg_cost": 0.02,
+  "grace": 1.0,
+  "bid_window": 0.1,
+  "leader_timeout": 2.0,
+  "team_size": 2,
+  "crash_fraction": 0.0,
+  "coordinator_crash": false,
+  "seed": 0
+ },
+ "scale": [
+  {
+   "n_per_type": 4,
+   "n_agents": 12,
+   "n_patients": 120,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 51.18894524268648,
+      "std": 2.6415480461782264
+     },
+     "mean_latency": {
+      "mean": 29.000890095722625,
+      "std": 1.3373340566827823
+     },
+     "messages": {
+      "mean": 960.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 960.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 960.0,
+      "std": 0.0
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 47.57138011320717,
+      "std": 2.6481824828598675
+     },
+     "mean_latency": {
+      "mean": 25.374733579086936,
+      "std": 1.339724820875717
+     },
+     "messages": {
+      "mean": 4680.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 39.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 401.34,
+      "std": 4.082205286361773
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 49.32024434258222,
+      "std": 3.3756425220106188
+     },
+     "mean_latency": {
+      "mean": 25.387530123935406,
+      "std": 1.3645893387281693
+     },
+     "messages": {
+      "mean": 1200.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 540.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 540.0,
+      "std": 0.0
+     }
+    }
+   }
+  },
+  {
+   "n_per_type": 8,
+   "n_agents": 24,
+   "n_patients": 240,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 56.13366394854019,
+      "std": 1.9013607909281038
+     },
+     "mean_latency": {
+      "mean": 34.05859999785148,
+      "std": 0.9460801385304347
+     },
+     "messages": {
+      "mean": 1920.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 1920.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 1920.0,
+      "std": 0.0
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 47.64153130478517,
+      "std": 1.8924079639206306
+     },
+     "mean_latency": {
+      "mean": 25.385688173088287,
+      "std": 0.9676457567746551
+     },
+     "messages": {
+      "mean": 18000.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 75.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 769.18,
+      "std": 2.5744125543509924
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 51.460359468799005,
+      "std": 2.8356348269717895
+     },
+     "mean_latency": {
+      "mean": 25.525881383603686,
+      "std": 0.9766325488635788
+     },
+     "messages": {
+      "mean": 2400.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 720.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 720.0,
+      "std": 0.0
+     }
+    }
+   }
+  },
+  {
+   "n_per_type": 16,
+   "n_agents": 48,
+   "n_patients": 480,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 67.07933235163762,
+      "std": 0.6837078445704114
+     },
+     "mean_latency": {
+      "mean": 51.37460927295281,
+      "std": 0.38420207064582246
+     },
+     "messages": {
+      "mean": 3840.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 3840.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 3840.0,
+      "std": 0.0
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 48.01938350733956,
+      "std": 1.115764902486879
+     },
+     "mean_latency": {
+      "mean": 25.54880552085837,
+      "std": 0.5572809019128822
+     },
+     "messages": {
+      "mean": 70560.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 147.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 1492.1,
+      "std": 1.6522711641858308
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 53.794003542950826,
+      "std": 2.3860308333986975
+     },
+     "mean_latency": {
+      "mean": 25.886944651734037,
+      "std": 0.5890158830012617
+     },
+     "messages": {
+      "mean": 4800.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 1440.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 1440.0,
+      "std": 0.0
+     }
+    }
+   }
+  },
+  {
+   "n_per_type": 32,
+   "n_agents": 96,
+   "n_patients": 960,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 116.2096911474113,
+      "std": 0.056194582104613484
+     },
+     "mean_latency": {
+      "mean": 97.0346272075531,
+      "std": 0.03182033990178922
+     },
+     "messages": {
+      "mean": 7680.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 7680.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 7680.0,
+      "std": 0.0
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 48.063106429473684,
+      "std": 0.9350196945787433
+     },
+     "mean_latency": {
+      "mean": 25.55465502495091,
+      "std": 0.47487412252576555
+     },
+     "messages": {
+      "mean": 279360.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 291.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 2933.56,
+      "std": 1.283121194587635
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 55.51709065605385,
+      "std": 1.6237558485183017
+     },
+     "mean_latency": {
+      "mean": 26.221764969274865,
+      "std": 0.48239930983330037
+     },
+     "messages": {
+      "mean": 9600.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 2880.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 2880.0,
+      "std": 0.0
+     }
+    }
+   }
+  }
+ ],
+ "failures": [
+  {
+   "crash_fraction": 0.0,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 51.56827123644761,
+      "std": 2.8516214403938034
+     },
+     "mean_latency": {
+      "mean": 29.211166097603694,
+      "std": 1.443156101076478
+     },
+     "messages": {
+      "mean": 960.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 960.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 960.0,
+      "std": 0.0
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 47.93851294375567,
+      "std": 2.8486971647997734
+     },
+     "mean_latency": {
+      "mean": 25.576776170750662,
+      "std": 1.4422065493303562
+     },
+     "messages": {
+      "mean": 4680.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 39.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 402.0,
+      "std": 4.266145801540309
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 49.88460056770237,
+      "std": 3.5031472568400353
+     },
+     "mean_latency": {
+      "mean": 25.59453646525252,
+      "std": 1.466067694485711
+     },
+     "messages": {
+      "mean": 1200.0,
+      "std": 0.0
+     },
+     "coordinator_load": {
+      "mean": 540.0,
+      "std": 0.0
+     },
+     "peak_node_load": {
+      "mean": 540.0,
+      "std": 0.0
+     }
+    }
+   }
+  },
+  {
+   "crash_fraction": 0.25,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 62.67989258318839,
+      "std": 11.216713767932049
+     },
+     "mean_latency": {
+      "mean": 33.20702336511357,
+      "std": 4.572097449124166
+     },
+     "messages": {
+      "mean": 983.44,
+      "std": 11.543240446252517
+     },
+     "coordinator_load": {
+      "mean": 983.44,
+      "std": 11.543240446252517
+     },
+     "peak_node_load": {
+      "mean": 983.44,
+      "std": 11.543240446252517
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 1.0,
+      "std": 0.0
+     },
+     "makespan": {
+      "mean": 57.808850485731774,
+      "std": 10.280776211280438
+     },
+     "mean_latency": {
+      "mean": 28.850960239882532,
+      "std": 4.1003213756143255
+     },
+     "messages": {
+      "mean": 4640.42,
+      "std": 207.25043691148156
+     },
+     "coordinator_load": {
+      "mean": 51.22,
+      "std": 4.444277219076235
+     },
+     "peak_node_load": {
+      "mean": 452.12,
+      "std": 36.83647105790673
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 0.9530833333333333,
+      "std": 0.10426099062768715
+     },
+     "makespan": {
+      "mean": 68.27388905339448,
+      "std": 15.00589056573112
+     },
+     "mean_latency": {
+      "mean": 29.94853921549517,
+      "std": 4.562995210681962
+     },
+     "messages": {
+      "mean": 1186.71,
+      "std": 71.60674479404855
+     },
+     "coordinator_load": {
+      "mean": 551.4,
+      "std": 8.347454701883683
+     },
+     "peak_node_load": {
+      "mean": 551.4,
+      "std": 8.347454701883683
+     }
+    }
+   }
+  },
+  {
+   "crash_fraction": 0.5,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 0.9598333333333333,
+      "std": 0.14216764360742878
+     },
+     "makespan": {
+      "mean": 93.81484243743556,
+      "std": 30.618350984844778
+     },
+     "mean_latency": {
+      "mean": 44.198178963915296,
+      "std": 13.02202673580422
+     },
+     "messages": {
+      "mean": 993.57,
+      "std": 68.58181318687922
+     },
+     "coordinator_load": {
+      "mean": 993.57,
+      "std": 68.58181318687922
+     },
+     "peak_node_load": {
+      "mean": 993.57,
+      "std": 68.58181318687922
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 0.9656666666666667,
+      "std": 0.12127379491602187
+     },
+     "makespan": {
+      "mean": 86.03523491697322,
+      "std": 27.58569313874292
+     },
+     "mean_latency": {
+      "mean": 37.998464233315566,
+      "std": 11.07122315998211
+     },
+     "messages": {
+      "mean": 4453.06,
+      "std": 249.57398983067125
+     },
+     "coordinator_load": {
+      "mean": 51.13,
+      "std": 3.9335861500671365
+     },
+     "peak_node_load": {
+      "mean": 513.0,
+      "std": 62.47463485287449
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 0.7172499999999999,
+      "std": 0.1752270550837779
+     },
+     "makespan": {
+      "mean": 66.94995095217729,
+      "std": 19.864429459406153
+     },
+     "mean_latency": {
+      "mean": 28.706694131803616,
+      "std": 8.031700950416571
+     },
+     "messages": {
+      "mean": 1052.36,
+      "std": 118.49097180798206
+     },
+     "coordinator_load": {
+      "mean": 533.25,
+      "std": 45.659254264606645
+     },
+     "peak_node_load": {
+      "mean": 533.25,
+      "std": 45.659254264606645
+     }
+    }
+   }
+  },
+  {
+   "crash_fraction": 0.75,
+   "results": {
+    "Tập trung": {
+     "completion": {
+      "mean": 0.612,
+      "std": 0.29715157000351783
+     },
+     "makespan": {
+      "mean": 70.75813485869736,
+      "std": 47.9063103181309
+     },
+     "mean_latency": {
+      "mean": 33.584127728537005,
+      "std": 20.544596966225
+     },
+     "messages": {
+      "mean": 843.38,
+      "std": 154.2829724888654
+     },
+     "coordinator_load": {
+      "mean": 843.38,
+      "std": 154.2829724888654
+     },
+     "peak_node_load": {
+      "mean": 843.38,
+      "std": 154.2829724888654
+     }
+    },
+    "Phi tập trung (Contract Net)": {
+     "completion": {
+      "mean": 0.6495000000000001,
+      "std": 0.2690823397318292
+     },
+     "makespan": {
+      "mean": 66.19156110297794,
+      "std": 43.04174269809353
+     },
+     "mean_latency": {
+      "mean": 28.786126902972565,
+      "std": 17.8302988676194
+     },
+     "messages": {
+      "mean": 4048.34,
+      "std": 367.8012566590821
+     },
+     "coordinator_load": {
+      "mean": 48.55,
+      "std": 2.947456530637899
+     },
+     "peak_node_load": {
+      "mean": 559.24,
+      "std": 71.57515211300637
+     }
+    },
+    "Phân cấp": {
+     "completion": {
+      "mean": 0.4390833333333334,
+      "std": 0.1524598990991839
+     },
+     "makespan": {
+      "mean": 39.05129501051292,
+      "std": 13.442227896171339
+     },
+     "mean_latency": {
+      "mean": 17.843397300364533,
+      "std": 5.239192726582541
+     },
+     "messages": {
+      "mean": 861.46,
+      "std": 118.6461478515
+     },
+     "coordinator_load": {
+      "mean": 428.15,
+      "std": 70.96708744199667
+     },
+     "peak_node_load": {
+      "mean": 428.15,
+      "std": 70.96708744199667
+     }
+    }
+   }
+  }
+ ],
+ "coordinator_crash": {
+  "Tập trung": {
+   "completion": {
+    "mean": 0.35633333333333334,
+    "std": 0.290112813306211
+   },
+   "makespan": {
+    "mean": 26.614969043819062,
+    "std": 11.184407995766353
+   },
+   "mean_latency": {
+    "mean": 16.771292406812123,
+    "std": 5.565566913286155
+   },
+   "messages": {
+    "mean": 631.24,
+    "std": 210.4727592825257
+   },
+   "coordinator_load": {
+    "mean": 631.24,
+    "std": 210.4727592825257
+   },
+   "peak_node_load": {
+    "mean": 631.24,
+    "std": 210.4727592825257
+   }
+  },
+  "Phi tập trung (Contract Net)": {
+   "completion": {
+    "mean": 0.9948333333333332,
+    "std": 0.004044887033170518
+   },
+   "makespan": {
+    "mean": 47.778402852971446,
+    "std": 2.805451433270393
+   },
+   "mean_latency": {
+    "mean": 25.488881626304128,
+    "std": 1.4245332848245955
+   },
+   "messages": {
+    "mean": 4666.74,
+    "std": 11.624646231176243
+   },
+   "coordinator_load": {
+    "mean": 39.0,
+    "std": 0.0
+   },
+   "peak_node_load": {
+    "mean": 400.15,
+    "std": 4.00093739016246
+   }
+  },
+  "Phân cấp": {
+   "completion": {
+    "mean": 1.0,
+    "std": 0.0
+   },
+   "makespan": {
+    "mean": 73.69727788217709,
+    "std": 15.21334581612968
+   },
+   "mean_latency": {
+    "mean": 35.03665643126031,
+    "std": 8.317785411961971
+   },
+   "messages": {
+    "mean": 1324.81,
+    "std": 50.79127779451901
+   },
+   "coordinator_load": {
+    "mean": 849.69,
+    "std": 162.96758542728674
+   },
+   "peak_node_load": {
+    "mean": 849.69,
+    "std": 162.96758542728674
+   }
+  }
+ },
+ "seeds": 100
+}

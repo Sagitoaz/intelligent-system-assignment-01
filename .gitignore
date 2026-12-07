@@ -106,3 +106,12 @@ data/processed/brfss2024.csv
 data/processed/brfss2025.csv
 data/processed/pubmed_diabetes_2024_2026.csv
 # Neo4j trong Docker dùng volume có tên, không nằm trong repo
+
+# Chương 3 tiểu luận: trọng số ResNet-18 và tệp ONNX (~45 MB mỗi tệp), tạo lại bằng python -m tieuluan.ch3_cnn.experiments
+models/tieuluan/ch3_cnn/large/
+
+# Tiểu luận / Project thi vấn đáp: có thể dựng lại bằng mã nguồn, không đưa vào Git
+figures/equations/
+models/tieuluan/
+data/processed/stocks_daily_2015_2026.csv
+results/project01/ask_embeddings.npy

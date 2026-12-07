@@ -1,0 +1,25 @@
+  [triển khai] epoch 1/20: loss=1.733 train_acc=0.293 val_acc=0.425 val_auc=0.704 (35s)
+  [triển khai] epoch 2/20: loss=1.264 train_acc=0.504 val_acc=0.525 val_auc=0.739 (48s)
+  [triển khai] epoch 3/20: loss=1.112 train_acc=0.550 val_acc=0.450 val_auc=0.736 (36s)
+  [triển khai] epoch 4/20: loss=1.109 train_acc=0.561 val_acc=0.483 val_auc=0.766 (35s)
+  [triển khai] epoch 5/20: loss=1.059 train_acc=0.573 val_acc=0.475 val_auc=0.738 (30s)
+  [triển khai] epoch 6/20: loss=1.033 train_acc=0.580 val_acc=0.600 val_auc=0.806 (29s)
+  [triển khai] epoch 7/20: loss=0.910 train_acc=0.636 val_acc=0.567 val_auc=0.766 (27s)
+  [triển khai] epoch 8/20: loss=0.851 train_acc=0.645 val_acc=0.600 val_auc=0.822 (33s)
+  [triển khai] epoch 9/20: loss=0.778 train_acc=0.676 val_acc=0.542 val_auc=0.822 (36s)
+  [triển khai] epoch 10/20: loss=0.708 train_acc=0.727 val_acc=0.558 val_auc=0.801 (31s)
+  [triển khai] epoch 11/20: loss=0.666 train_acc=0.750 val_acc=0.583 val_auc=0.818 (30s)
+  [triển khai] epoch 12/20: loss=0.568 train_acc=0.775 val_acc=0.592 val_auc=0.812 (32s)
+  [triển khai] epoch 13/20: loss=0.529 train_acc=0.781 val_acc=0.558 val_auc=0.795 (34s)
+  [triển khai] epoch 14/20: loss=0.426 train_acc=0.861 val_acc=0.575 val_auc=0.787 (27s)
+[torch.onnx] Obtain model graph for `ResNet([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `ResNet([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decompositions...
+C:\Users\Trung\AppData\Local\Programs\Python\Python312\Lib\copyreg.py:99: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[torch.onnx] Run decompositions... ✅
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... ✅
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... ✅
+Xong phần pipeline trong 8.2 phút

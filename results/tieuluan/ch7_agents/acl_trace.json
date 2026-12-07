@@ -1,0 +1,1026 @@
+{
+ "summary": {
+  "completion": 1.0,
+  "makespan": 5.793001936619676,
+  "mean_latency": 4.79783585456803,
+  "messages": 67,
+  "coordinator_load": 37,
+  "peak_node_load": 37
+ },
+ "n_messages": 67,
+ "by_performative": {
+  "cfp": 21,
+  "propose": 20,
+  "accept-proposal": 7,
+  "reject-proposal": 13,
+  "inform-done": 6
+ },
+ "messages": [
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-1",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-2",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-3",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-1",
+   "receiver": "case-0",
+   "content": {
+    "eta": 0.991
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-2",
+   "receiver": "case-0",
+   "content": {
+    "eta": 0.99
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-3",
+   "receiver": "case-0",
+   "content": {
+    "eta": 1.094
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-0",
+   "receiver": "predictor-2",
+   "content": {
+    "task": "predict-risk"
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "predictor-1",
+   "content": {},
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "predictor-3",
+   "content": {},
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "predictor-1",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "predictor-2",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "predictor-3",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 0.1
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.0
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-1",
+   "receiver": "case-1",
+   "content": {
+    "eta": 0.991
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-2",
+   "receiver": "case-1",
+   "content": {
+    "eta": 1.881
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-3",
+   "receiver": "case-1",
+   "content": {
+    "eta": 1.094
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.05
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-1",
+   "receiver": "predictor-1",
+   "content": {
+    "task": "predict-risk"
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "predictor-2",
+   "content": {},
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "predictor-3",
+   "content": {},
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.1
+  },
+  {
+   "performative": "inform-done",
+   "sender": "predictor-1",
+   "receiver": "case-1",
+   "content": {
+    "task": "predict-risk",
+    "finished": 0.991
+   },
+   "conversation_id": "case-1-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.9912646681529569
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "knowledge-1",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 1.091
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.9912646681529569
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "knowledge-2",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 1.091
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.9912646681529569
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "knowledge-3",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 1.091
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 0.9912646681529569
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-1",
+   "receiver": "case-1",
+   "content": {
+    "eta": 2.732
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.041264668152957
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-2",
+   "receiver": "case-1",
+   "content": {
+    "eta": 2.917
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.041264668152957
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-3",
+   "receiver": "case-1",
+   "content": {
+    "eta": 2.665
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.041264668152957
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-1",
+   "receiver": "knowledge-3",
+   "content": {
+    "task": "retrieve-guideline"
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.091264668152957
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "knowledge-1",
+   "content": {},
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.091264668152957
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "knowledge-2",
+   "content": {},
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.091264668152957
+  },
+  {
+   "performative": "inform-done",
+   "sender": "knowledge-3",
+   "receiver": "case-1",
+   "content": {
+    "task": "retrieve-guideline",
+    "finished": 2.665
+   },
+   "conversation_id": "case-1-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.664667774248755
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-1",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 2.09
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.9903321641032923
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-2",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 2.09
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.9903321641032923
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "predictor-3",
+   "content": {
+    "task": "predict-risk",
+    "deadline": 2.09
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 1.9903321641032923
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-1",
+   "receiver": "case-0",
+   "content": {
+    "eta": 2.982
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.040332164103292
+  },
+  {
+   "performative": "propose",
+   "sender": "predictor-3",
+   "receiver": "case-0",
+   "content": {
+    "eta": 3.084
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.040332164103292
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-0",
+   "receiver": "predictor-1",
+   "content": {
+    "task": "predict-risk"
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.0903321641032924
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "predictor-3",
+   "content": {},
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.0903321641032924
+  },
+  {
+   "performative": "inform-done",
+   "sender": "predictor-1",
+   "receiver": "case-0",
+   "content": {
+    "task": "predict-risk",
+    "finished": 2.982
+   },
+   "conversation_id": "case-0-step-1",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.9815968322562494
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "responder-1",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 2.765
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.664667774248755
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "responder-2",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 2.765
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.664667774248755
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-1",
+   "receiver": "responder-3",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 2.765
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.664667774248755
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-1",
+   "receiver": "case-1",
+   "content": {
+    "eta": 3.803
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.714667774248755
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-2",
+   "receiver": "case-1",
+   "content": {
+    "eta": 3.987
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.714667774248755
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-3",
+   "receiver": "case-1",
+   "content": {
+    "eta": 3.985
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.714667774248755
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-1",
+   "receiver": "responder-1",
+   "content": {
+    "task": "compose-advice"
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.764667774248755
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "responder-2",
+   "content": {},
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.764667774248755
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-1",
+   "receiver": "responder-3",
+   "content": {},
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.764667774248755
+  },
+  {
+   "performative": "inform-done",
+   "sender": "responder-1",
+   "receiver": "case-1",
+   "content": {
+    "task": "compose-advice",
+    "finished": 3.803
+   },
+   "conversation_id": "case-1-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.802669772516384
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "knowledge-1",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 3.082
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.9815968322562494
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "knowledge-2",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 3.082
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.9815968322562494
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "knowledge-3",
+   "content": {
+    "task": "retrieve-guideline",
+    "deadline": 3.082
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 2.9815968322562494
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-1",
+   "receiver": "case-0",
+   "content": {
+    "eta": 4.722
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.031596832256249
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-2",
+   "receiver": "case-0",
+   "content": {
+    "eta": 4.907
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.031596832256249
+  },
+  {
+   "performative": "propose",
+   "sender": "knowledge-3",
+   "receiver": "case-0",
+   "content": {
+    "eta": 4.655
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.031596832256249
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-0",
+   "receiver": "knowledge-3",
+   "content": {
+    "task": "retrieve-guideline"
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.0815968322562495
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "knowledge-1",
+   "content": {},
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.0815968322562495
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "knowledge-2",
+   "content": {},
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 3.0815968322562495
+  },
+  {
+   "performative": "inform-done",
+   "sender": "knowledge-3",
+   "receiver": "case-0",
+   "content": {
+    "task": "retrieve-guideline",
+    "finished": 4.655
+   },
+   "conversation_id": "case-0-step-2",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.654999938352048
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "responder-1",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 4.755
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.654999938352048
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "responder-2",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 4.755
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.654999938352048
+  },
+  {
+   "performative": "cfp",
+   "sender": "case-0",
+   "receiver": "responder-3",
+   "content": {
+    "task": "compose-advice",
+    "deadline": 4.755
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.654999938352048
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-1",
+   "receiver": "case-0",
+   "content": {
+    "eta": 5.793
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.7049999383520476
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-2",
+   "receiver": "case-0",
+   "content": {
+    "eta": 5.977
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.7049999383520476
+  },
+  {
+   "performative": "propose",
+   "sender": "responder-3",
+   "receiver": "case-0",
+   "content": {
+    "eta": 5.975
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.7049999383520476
+  },
+  {
+   "performative": "accept-proposal",
+   "sender": "case-0",
+   "receiver": "responder-1",
+   "content": {
+    "task": "compose-advice"
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.754999938352047
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "responder-2",
+   "content": {},
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.754999938352047
+  },
+  {
+   "performative": "reject-proposal",
+   "sender": "case-0",
+   "receiver": "responder-3",
+   "content": {},
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 4.754999938352047
+  },
+  {
+   "performative": "inform-done",
+   "sender": "responder-1",
+   "receiver": "case-0",
+   "content": {
+    "task": "compose-advice",
+    "finished": 5.793
+   },
+   "conversation_id": "case-0-step-3",
+   "protocol": "fipa-contract-net",
+   "language": "json",
+   "ontology": "diabetes-screening",
+   "reply_with": null,
+   "in_reply_to": null,
+   "time": 5.793001936619676
+  }
+ ]
+}
