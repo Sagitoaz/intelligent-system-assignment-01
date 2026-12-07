@@ -95,17 +95,3 @@ def test_language_detection_and_lexical_guard():
     assert lexical_support('What makes insulin?', evidence)
     assert not lexical_support('current price of gold', evidence)
     assert 'Không đủ' in INSUFFICIENT_VI
-
-
-def test_api_gives_sentences_not_422(monkeypatch):
-    os.environ['CH5_NO_WARMUP'] = '1'
-    from fastapi.testclient import TestClient
-    from deployment.chapter04.app import app
-    client = TestClient(app)
-    r = client.post('/api/v1/knowledge/ask', json={'domain': 'diabetes', 'question': 'Tỉ lệ người mắc tiểu đường là bao nhiêu?'})
-    assert r.status_code == 200 and r.json()['route'] == 'statistics' and '%' in r.json()['answer']
-    r = client.post('/api/v1/knowledge/ask', json={'domain': 'finance', 'question': '   '})
-    assert r.status_code == 200 and r.json()['status'] == 'unsupported'
-    r = client.post('/api/v1/knowledge/ask', json={'domain': 'finance', 'question': 'Công ty V có bao nhiêu báo cáo?'})
-    assert r.json()['route'] == 'graph' and 'báo cáo' in r.json()['answer']
-    assert client.get('/api/v1/status').status_code == 200

@@ -1,201 +1,129 @@
-# Cách chạy các phần của dự án (localhost)
+# Cách chạy demo và dựng báo cáo (localhost)
 
-Tất cả ứng dụng chỉ chạy **trên máy cá nhân** (`localhost`), giao diện nền sáng. Không cần tài khoản đám mây hay API key.
-Mở **PowerShell tại thư mục gốc dự án** rồi chạy lệnh của phần cần xem. Dừng ứng dụng bằng `Ctrl + C`.
+Mọi thứ chạy **trên máy cá nhân**, giao diện nền sáng, không cần tài khoản đám mây. Mở **PowerShell tại thư mục gốc dự án**; dừng ứng dụng bằng `Ctrl + C`.
+Nếu chưa kích hoạt môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`.
 
-| Phần | Địa chỉ mở trên trình duyệt | Cổng |
-|---|---|---|
-| Agent 01 & Agent 02 (demo mèo đuổi chuột, hai người bán) | http://localhost:8100 | 8100 |
-| Project 01: Phòng khám AI 3D (hệ đa agent tiểu đường) | http://localhost:8200 | 8200 |
-| Assignment 01–02: API (FastAPI) | http://localhost:8000/docs | 8000 |
-| Assignment 01–02: Web (React) | http://localhost:5173 | 5173 |
-| Assignment 06: Dự báo RNN (Streamlit) | http://localhost:8501 | 8501 |
-| Chương 4 (bài tập): KG và RAG | http://localhost:8044 | 8044 |
-
-Các cổng khác nhau nên có thể chạy nhiều phần cùng lúc, mỗi phần trong một cửa sổ PowerShell riêng.
+| Demo | Mở trên trình duyệt | Cổng | Mục |
+|---|---|---|---|
+| Project 01: Phòng khám AI 3D (hệ đa agent tiểu đường) | http://localhost:8200 | 8200 | 2 |
+| Neo4j Browser (đồ thị tri thức, Cypher) | http://localhost:7474 | 7474 / 7687 | 1 |
+| API dự báo tiểu đường và giá nhà (Chương 2) | http://localhost:8765/docs | 8765 | 3 |
+| Assignment 06: dự báo RNN (Streamlit) | http://localhost:8501 | 8501 | 6 |
 
 ## 0. Chuẩn bị một lần
 
 ```powershell
-# Python: dùng môi trường ảo có sẵn .venv (Python 3.12)
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt        # chỉ khi thiếu thư viện
-
-# Node.js 20+ (cho web và mobile của Assignment 02)
-cd web; npm install; cd ..
+python -m pip install -r requirements.txt -r requirements-tieuluan.txt     # chỉ khi thiếu thư viện
 ```
 
-Nếu không kích hoạt venv, thay `python` bằng `.\.venv\Scripts\python.exe` trong mọi lệnh bên dưới.
+Docker Desktop phải đang chạy nếu cần Neo4j (mục 1).
 
-## 0. Project 01: Phòng khám AI 3D (hệ đa agent cho bệnh tiểu đường)
+## 1. Neo4j: đồ thị tri thức tiểu đường (Câu 19–28, 46)
 
 ```powershell
-python project01/server.py --open                # mở http://localhost:8200
-python project01/server.py --open --port 8210    # đổi cổng nếu bị trùng
-python -m pytest tests/test_project01*.py -q     # kiểm thử tự động (74 kiểm thử)
-python -m jupyter lab notebooks/project01        # notebook thực hành (đã chạy sẵn, có giải thích từng ô)
-# Huấn luyện/đánh giá lại (tùy chọn, kết quả lưu ở project01/artifacts/)
-python project01/train/train_dl.py ; python project01/train/build_pdf_corpus.py ; python project01/train/build_kg.py ; python project01/train/train_rl.py ; python project01/train/eval_rag.py ; python project01/train/eval_trust.py
-# KB_diabet trên Neo4j (đồ thị tri thức + nguồn web/PDF): file Cypher ở db_diabet_cypher/
-# Cần file Neo4j-*.txt (Aura) ở thư mục gốc hoặc biến NEO4J_URI / NEO4J_USERNAME / NEO4J_PASSWORD / NEO4J_DATABASE
-python scripts/push_to_neo4j.py --only kb         # nạp KB_diabet lên Neo4j
-python project01/train/demo_kb_neo4j.py           # demo: RAG truy vấn Neo4j bằng Cypher, trích dẫn web + PDF
-# KB_BACKEND=auto (mặc định: thử Neo4j, lỗi thì dùng kg.json) | neo4j (bắt buộc) | file (không cần mạng)
-$env:KB_BACKEND = "file"                          # PowerShell: chạy phòng khám không cần Neo4j
+docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d      # bật Neo4j, chờ khoảng 1 phút
 ```
 
-Thêm `?mock=1` vào địa chỉ để xem dữ liệu mẫu khi chưa chạy máy chủ API.
+Mở http://localhost:7474, đăng nhập `neo4j` / `tieuluan-local-2026`. Gõ thử:
 
-Sáu tab (phím 1–6): **Khám bệnh** (có bác sĩ phản biện tranh luận tối đa 2 vòng, biểu đồ yếu tố tác động, what-if kéo thả, tải PDF; nút 🎤 nhập hồ sơ bằng giọng nói), **Sống 24 giờ**, **Bản đồ tri thức**, **Hỏi bác sĩ** (RAG có trích dẫn trên kho 720 đoạn), **Độ tin cậy** (độ chính xác, hiệu chuẩn, công bằng theo tuổi/giới/thu nhập), **Hàng đợi** (phân loại và xu hướng 4 tuần, dữ liệu mẫu).
-Ghi chú: giọng nói (TTS) và nhập liệu giọng nói (STT) dùng khóa Azure trong `.env` (`API_MODEL_TTS`, `TTS_ENDPOINT`), không có khóa thì vẫn chạy bằng chữ. Câu trả lời của Hỏi bác sĩ mặc định là trích đoạn; Qwen2.5-1.5B (ô "Cho Qwen viết lại") chậm 40–140 giây và chỉ chạy một tiến trình, đừng bật cùng lúc với demo khác dùng Qwen. Gói PDF cần `reportlab` (có trong `requirements.txt`).
-
-Giọng nói (tùy chọn): đặt `API_MODEL_TTS` (khóa Azure Speech) và `TTS_ENDPOINT` (địa chỉ khu vực, ví dụ `https://southeastasia.api.cognitive.microsoft.com/`) trong tệp `.env` ở thư mục gốc (tệp này đã được git bỏ qua). Có khóa thì phòng khám vừa chạy phụ đề vừa đọc; không có khóa thì chỉ có chữ. Phím tắt: Dấu cách tạm dừng, V bật/tắt tiếng.
-
-## 1. Agent 01 và Agent 02 (demo mèo đuổi chuột, hai người bán)
-
-```powershell
-python agents/demo_app/server.py --open          # mở http://localhost:8100
-python agents/demo_app/server.py --port 8110     # đổi cổng nếu bị trùng
+```cypher
+CALL db.schema.visualization()                                         // sơ đồ lược đồ
+MATCH p = (:RiskFactor {id:'risk:smoking'})-[*1..3]->() RETURN p LIMIT 25   // đi nhiều bước từ một yếu tố nguy cơ
 ```
 
-Chỉ dùng thư viện chuẩn của Python. Q-table của mèo đã lưu sẵn trong `agents/demo_app/cache/`, nên mở lên là chạy, không huấn luyện lại.
-Muốn thêm demo mới: tạo `agents/demo_app/demos/<tên>.py` và `agents/demo_app/static/demos/<tên>.js` (xem `agents/README.md`).
+Các truy vấn mẫu của báo cáo nằm ở `neo4j_db/cypher_exam/*.cypher` (Q19–Q28, mỗi khối có tiêu đề và giải thích); kết quả đã lưu ở `neo4j_db/cypher_exam/results/`. Chạy lại tất cả: `python -m neo4j_db.exam_queries`.
 
-Tạo lại các tệp CSV hoặc tải thêm dữ liệu thật (không huấn luyện lại mô hình):
+**Nếu Docker đã được dọn sạch** (container, dữ liệu và image đã xóa), dựng lại từ dữ liệu có sẵn trong `data/graph/` (khoảng 5–10 phút, cần mạng để tải image Neo4j một lần):
 
 ```powershell
-python agents/demo_app/build_datasets.py          # tạo lại CSV mô phỏng trong data/agent01 và data/agent02
-python agents/demo_app/fetch_external_data.py     # tải UCI Online Retail (cần internet)
+docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d
+python -m neo4j_db.build_all --only-load                                    # nạp 121.056 nút, 1.066.611 cạnh, chỉ mục và vector
 ```
 
-## 2. Assignment 01–02: ba hệ thống Diabetes, House Price, E-commerce
+Nếu cả `data/graph/` cũng mất: `python -m neo4j_db.build_all` (không có `--only-load`) tải và dựng lại từ đầu, mất 15–40 phút.
 
-Cần chạy **API trước, web sau** (hai cửa sổ PowerShell).
+## 2. Project 01: Phòng khám AI 3D (Câu 39–51)
 
 ```powershell
-# Cửa sổ 1: API
-python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d      # tùy chọn: để agent tri thức dùng Neo4j
+python project01/server.py --open                                          # mở http://localhost:8200
+python project01/server.py --open --port 8210                              # đổi cổng nếu bị trùng
 ```
 
+Biến môi trường `KB_BACKEND` chọn nguồn tri thức: `auto` (mặc định: thử Neo4j trong Docker, lỗi thì dùng `project01/artifacts/kg.json`), `neo4j` (bắt buộc), `file` (không cần Neo4j):
+
 ```powershell
-# Cửa sổ 2: Web
-cd web
-npm run dev                                       # mở http://localhost:5173
+$env:KB_BACKEND = "file"                       # chạy phòng khám khi không có Neo4j
 ```
 
-Web gọi API tại `http://localhost:8000` theo mặc định. Muốn đổi, tạo `web/.env` với dòng
-`VITE_API_BASE_URL=http://localhost:<cổng>`.
+Sáu tab (phím 1–6): **Khám bệnh** (bác sĩ phản biện tranh luận tối đa 2 vòng, biểu đồ yếu tố tác động, what-if, tải PDF; nút 🎤 nhập bằng giọng nói), **Sống 24 giờ**, **Bản đồ tri thức**, **Hỏi bác sĩ** (RAG có trích dẫn trên kho 720 đoạn), **Độ tin cậy** (độ chính xác, hiệu chuẩn, công bằng theo tuổi, giới, thu nhập), **Hàng đợi**. Thêm `?mock=1` vào địa chỉ để xem dữ liệu mẫu khi chưa chạy máy chủ.
 
-Ứng dụng di động (Expo), tùy chọn:
+Ghi chú:
+- Giọng nói (TTS) và nhận dạng giọng (STT) dùng khóa Azure trong `.env` (`API_MODEL_TTS`, `TTS_ENDPOINT`); không có khóa thì vẫn chạy bằng chữ. Phím tắt: Dấu cách tạm dừng, `V` bật/tắt tiếng.
+- Tab *Hỏi bác sĩ* mặc định trả trích đoạn có nguồn; ô "Cho Qwen viết lại" dùng Qwen2.5-1.5B trên CPU, mất khoảng 30–60 giây mỗi câu và chỉ nên chạy một lần một lúc.
+- Demo truy vấn Cypher của project (Câu 46): `python project01/train/demo_kb_neo4j.py`.
+- Kiểm thử: `python -m pytest tests -q`. Notebook: `python -m jupyter lab notebooks/project01`.
+- Huấn luyện và đánh giá lại (tùy chọn): `python project01/train/train_dl.py`, `eval_trust.py`, `build_kg.py`, `build_pdf_corpus.py`, `train_rl.py`, `eval_rag.py`; kết quả lưu ở `project01/artifacts/`.
+
+## 3. API dự báo của Chương 2 (Câu 10, 40, 42)
 
 ```powershell
-cd mobile
-npm install
-npx expo start                                    # quét mã QR bằng Expo Go hoặc nhấn a để mở giả lập Android
+python -m uvicorn tieuluan.ch2_ml.api:app --port 8765                      # mở http://localhost:8765/docs
 ```
 
-Mặc định gọi `http://localhost:8000`. Giả lập Android cần địa chỉ `http://10.0.2.2:8000`, điện thoại thật cần IP của máy tính:
-đặt biến `EXPO_PUBLIC_API_BASE_URL` trong `mobile/.env`.
+Ba điểm cuối: `GET /health`, `POST /predict/diabetes` (xác suất mắc tiểu đường từ hồ sơ khảo sát), `POST /predict/house` (giá nhà). Dùng trang `/docs` để gửi thử một mẫu và xem kết quả. Cần các mô hình đã lưu ở `models/tieuluan/ch2_ml/`; nếu thiếu, chạy `python -m tieuluan.ch2_ml.exp_house` và `python -m tieuluan.ch2_ml.exp_diabetes`.
 
-Knowledge graph trong web cần Neo4j (tùy chọn). Khi không bật, các trang dự đoán vẫn chạy bình thường:
+## 4. Notebook của tiểu luận
 
 ```powershell
-Copy-Item .env.example .env                       # lần đầu, rồi đổi mật khẩu trong .env
-docker compose up -d neo4j
-$env:NEO4J_ENABLED = "true"                       # đặt trước khi chạy API ở mục trên
+python -m jupyter lab notebooks/tieuluan
 ```
 
-Kiểm thử API:
+| Notebook | Chương | Cần Neo4j |
+|---|---|---|
+| `ch2_hoc_may.ipynb` | Học máy: giá nhà, tiểu đường, MLP ba cách | không |
+| `ch3_cnn.ipynb` | CNN: Fashion-MNIST, CIFAR-10, MedMNIST, Grad-CAM | không |
+| `ch4_rnn_lstm.ipynb` | RNN, LSTM, dự báo cổ phiếu, gradient biến mất | không |
+| `ch5_kg_neo4j_rag.ipynb` | Knowledge Graph, Cypher, RAG | có |
+| `ch6_gnn.ipynb` | Mạng nơ-ron đồ thị trên đồ thị trích dẫn PubMed | có |
+| `ch7_agent_mas.ipynb` | MDP, học tăng cường, ba kiến trúc MAS, mô hình tin cậy | không |
+
+Mỗi ô mã có ô giải thích đứng trước; chọn **Kernel → Restart Kernel and Run All**.
+
+## 5. Dựng lại hai báo cáo nộp thi
 
 ```powershell
-python -m pytest backend/tests -q
-```
-
-## 3. Assignment 03, 04, 05 (chỉ có notebook)
-
-Ba bài này không có ứng dụng web; xem kết quả bằng notebook.
-
-```powershell
-python -m jupyter lab notebooks/assignment03      # mạng nơ-ron (Diabetes, House Price, Comments)
-python -m jupyter lab notebooks/assignment04      # CNN NumPy, PyTorch, TensorFlow
-python -m jupyter lab notebooks/assignment05      # MNIST, Fashion-MNIST, Diabetes với 4 kiến trúc CNN
-```
-
-Mở notebook rồi chọn **Kernel → Restart Kernel and Run All**. Thư viện riêng của từng bài nằm trong
-`requirements-assignment03.txt`, `requirements-assignment04.txt` (cài bằng `python -m pip install -r <tệp>` khi cần).
-
-## 4. Assignment 06: dự báo giá bằng RNN (Streamlit)
-
-```powershell
-python -m streamlit run deployment/assignment06/app.py --server.port 8501
-```
-
-Ứng dụng đọc trọng số đã lưu trong `models/assignment06/`, không huấn luyện lại khi mở. Lần mở đầu mất 20–40 giây để nạp PyTorch và TensorFlow.
-Notebook của bài: `python -m jupyter lab notebooks/assignment06`.
-
-## 5. Chương 4 (bài tập): Knowledge Graph và RAG (FastAPI)
-
-Lần đầu, tải mô hình sinh câu trả lời và dữ liệu thống kê (một lần, cần internet; mô hình nặng khoảng 3 GB nên không đưa lên Git):
-
-```powershell
-python scripts/chapter05/download_llm.py      # Qwen/Qwen2.5-1.5B-Instruct -> models/chapter05/llm
-python scripts/chapter05/prepare_brfss.py     # CDC BRFSS 2023 -> data/chapter05/brfss2023_diabetes_150k.csv (đã có sẵn trong repo)
-```
-
-Chạy ứng dụng:
-
-```powershell
-python -m uvicorn deployment.chapter04.app:app --host 127.0.0.1 --port 8044
-```
-
-- http://localhost:8044 là giao diện **Chương 5** (khung hội thoại, câu mẫu tiếng Việt; trả lời bằng văn xuôi kèm "cách agent xử lý", thẻ nguồn và nhãn tin cậy; JSON chỉ nằm trong mục "Chi tiết kỹ thuật").
-- Tài liệu API (Swagger): http://localhost:8044/docs. Trạng thái nạp mô hình: `/api/v1/status`.
-- Khi máy chủ khởi động, mô hình ngôn ngữ và dữ liệu được nạp ở luồng nền (khoảng 1–2 phút); giao diện hiện thanh trạng thái "đang nạp mô hình". Một câu hỏi RAG sau đó mất khoảng 15–60 giây trên CPU; câu thống kê, tính toán, đồ thị trả lời dưới 1 giây.
-- Câu hỏi tiếng Việt được dịch sang truy vấn tiếng Anh (kho tài liệu bằng tiếng Anh); giao diện hiển thị truy vấn đã dùng. Thống kê dùng CDC BRFSS 2023 (150.000 người), tính bằng pandas.
-- Muốn tắt nạp nền (ví dụ khi chạy kiểm thử): đặt biến môi trường `CH5_NO_WARMUP=1`.
-
-Nếu máy thiếu bộ nhớ ảo khiến mô hình float32 không nạp được (tiến trình sập, `access violation`), mở máy chủ bằng `python scripts/chapter05/lowmem_llm.py --serve 8044` (nạp lượng tử hóa int8, đỉnh khoảng 2,5 GB). Notebook bài tập cũ của Chương 4: `python -m jupyter lab notebooks/chapter04`.
-
-## 6. Tiểu luận và báo cáo Project thi vấn đáp
-
-Hai file nộp: `docs/tieuluan/tieuluanThi_CT_07_TrungNT.docx` và `docs/project01/projectThi_CT_07_TrungNT.docx`.
-Mỗi chương tiểu luận có mã ở `tieuluan/chN_*/`, kết quả ở `results/tieuluan/`, notebook ở `notebooks/tieuluan/`. Phụ lục B của tiểu luận liệt kê lệnh chạy lại từng chương.
-
-```powershell
-docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d      # Neo4j (Chương 5, 6, Project 01)
-python -m neo4j_db.build_all                                               # dựng Knowledge Graph (lần đầu 15–40 phút)
-python -m tieuluan.report.build                                            # dựng tiểu luận từ Markdown + kết quả
-python -m reporting.finalize docs/tieuluan/tieuluanThi_CT_07_TrungNT.docx   # cập nhật mục lục (cần Word)
-python -m project01.report.build                                           # dựng báo cáo Project
+python -m tieuluan.report.build                                             # điền số liệu vào chương, dựng tiểu luận
+python -m reporting.finalize docs/tieuluan/tieuluanThi_CT_07_TrungNT.docx    # cập nhật mục lục (cần Microsoft Word)
+python -m project01.report.build                                            # dựng báo cáo Project
 python -m reporting.finalize docs/project01/projectThi_CT_07_TrungNT.docx
-docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j down -v --rmi all   # dọn sạch Docker khi xong
 ```
 
-## 7. Chạy nhiều phần cùng lúc (tùy chọn)
+Chạy lại thực nghiệm của từng chương: xem Phụ lục B của tiểu luận (`python -m tieuluan.chN_*.experiments`). Số liệu trong báo cáo luôn đọc từ `results/`, không nhập tay.
+
+## 6. Các bài tập cũ
 
 ```powershell
-$py = ".\.venv\Scripts\python.exe"
-Start-Process $py "agents/demo_app/server.py","--port","8100"
-Start-Process $py "-m","uvicorn","app.main:app","--app-dir","backend","--port","8000"
-Start-Process $py "-m","uvicorn","deployment.chapter04.app:app","--port","8044"
-Start-Process $py "-m","streamlit","run","deployment/assignment06/app.py","--server.port","8501"
-Start-Process -WorkingDirectory web powershell "-NoExit","-Command","npm run dev"
+python -m streamlit run deployment/assignment06/app.py --server.port 8501   # Assignment 06: dự báo RNN giá AAPL và vàng
+python -m jupyter lab notebooks/assignment03                                # mạng nơ-ron (MLP)
+python -m jupyter lab notebooks/assignment04                                # CNN NumPy, PyTorch, TensorFlow
+python -m jupyter lab notebooks/assignment05                                # bốn kiến trúc CNN
 ```
 
-Tắt tất cả ứng dụng đang giữ các cổng trên:
+## 7. Dọn dẹp
+
+Dừng Neo4j nhưng giữ dữ liệu: `docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j stop`.
+Dọn sạch hoàn toàn (container, dữ liệu, image):
 
 ```powershell
-8000,8044,8100,8200,8300,8500,8501,8502,5173 | ForEach-Object { Get-NetTCPConnection -LocalPort $_ -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force } }
+docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j down -v --rmi all
 ```
 
-## 8. Gặp lỗi thường gặp
+Tắt các ứng dụng đang giữ cổng:
 
-| Hiện tượng | Cách xử lý |
-|---|---|
-| `Address already in use` / cổng bị chiếm | Đổi cổng (`--port` hoặc `--server.port`) hoặc dùng lệnh tắt ở mục 7 |
-| `ModuleNotFoundError` | Chưa kích hoạt `.venv`: dùng `.\.venv\Scripts\python.exe` thay cho `python` |
-| Web báo lỗi gọi API | API ở mục 2 chưa chạy hoặc đang ở cổng khác (đặt `VITE_API_BASE_URL`) |
-| Streamlit mở trang trắng một lúc | Đang nạp mô hình; chờ 20–40 giây rồi tải lại |
-| Streamlit hỏi email lần đầu | Nhấn Enter để bỏ qua (đã tắt thu thập số liệu trong `.streamlit/config.toml`) |
+```powershell
+8200,8765,8501,7474 | ForEach-Object { Get-NetTCPConnection -LocalPort $_ -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force } }
+```
 
-Giao diện sáng của Streamlit đặt trong `.streamlit/config.toml`; giao diện web nằm ở `web/src/styles.css`, di động ở `mobile/src/theme.ts`.
+Lưu ý khi chạy: Windows có thể in lỗi mã hóa tiếng Việt; đặt `$env:PYTHONUTF8 = "1"` trước khi chạy script.
