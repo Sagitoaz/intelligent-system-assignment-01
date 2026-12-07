@@ -1,0 +1,281 @@
+{
+ "persona": {
+  "id": "hoa",
+  "name": "Cô Hoa, 41 tuổi",
+  "story": "Trông khỏe, cân nặng bình thường, ăn uống ổn, nhưng lần xét nghiệm gần đây đường huyết đói lên 190 mg/dL. Mô hình dữ liệu thấy hồ sơ lành mạnh nên hai bên bất đồng.",
+  "profile": {
+   "name": "Cô Hoa",
+   "age_years": 41,
+   "sex": "female",
+   "height_cm": 160,
+   "weight_kg": 54,
+   "high_bp": false,
+   "high_chol": false,
+   "chol_check": true,
+   "smoker": false,
+   "stroke": false,
+   "heart_disease": false,
+   "kidney_disease": false,
+   "phys_activity": true,
+   "heavy_alcohol": false,
+   "diff_walking": false,
+   "gen_health": 2,
+   "mental_bad_days": 2,
+   "physical_bad_days": 2,
+   "education": 4,
+   "income": 5,
+   "fasting_glucose": 190,
+   "symptoms": []
+  }
+ },
+ "events": [
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "speak",
+   "round": null,
+   "text": "Chào Cô Hoa! Hồ sơ của bạn: 41 tuổi, nữ, BMI 21.1, đường huyết đói 190 mg/dL. Mình sẽ mời từng chuyên gia xem hồ sơ nhé."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Mời Bác sĩ dữ liệu ước lượng nguy cơ trước."
+  },
+  {
+   "agent": "Bác sĩ dữ liệu",
+   "type": "tool",
+   "round": null,
+   "text": "Mô hình học từ 175.807 hồ sơ BRFSS 2025 ước lượng: không tiểu đường 93%, tiền tiểu đường 4.6%, tiểu đường 2.0%."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Cảm ơn! Thủ thư tri thức hãy tra cứu giúp tài liệu liên quan."
+  },
+  {
+   "agent": "Thủ thư tri thức",
+   "type": "cite",
+   "round": null,
+   "text": "Mình đối chiếu 6 khái niệm trong đồ thị tri thức. Tài liệu NIDDK nói: “Insulin Resistance & Prediabetes — How do health care professionals diagnose insulin resistance and prediabetes? — Blood tests. Health care professionals can diagnose pre…”"
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Hộ lý an toàn hãy kiểm tra các dấu hiệu nguy hiểm."
+  },
+  {
+   "agent": "Hộ lý an toàn",
+   "type": "alert",
+   "round": null,
+   "text": "[R3] Đường huyết đói 190 mg/dL đạt ngưỡng của tiểu đường (≥ 126 mg/dL). Cần lặp lại xét nghiệm (đường huyết đói, A1C) để xác nhận."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Bác sĩ phản biện, nhờ bạn kiểm tra chéo kết luận của Bác sĩ dữ liệu."
+  },
+  {
+   "agent": "Bác sĩ phản biện",
+   "type": "debate",
+   "round": 1,
+   "text": "Mình phản biện Bác sĩ dữ liệu. Đường huyết đói 190 mg/dL ≥ 126 (ngưỡng tiểu đường của ADA) nhưng mô hình ước lượng nguy cơ thấp (4,3%). Hai kết luận không khớp nhau."
+  },
+  {
+   "agent": "Bác sĩ dữ liệu",
+   "type": "debate",
+   "round": 1,
+   "text": "Mình ước lượng từ 17 chỉ số khảo sát và không có đường huyết trong đầu vào, nên mình không thấy con số này. Với đúng những gì mình thấy, xác suất tiểu đường chỉ 2,0%. Mình không phủ nhận bằng chứng xét nghiệm, nhưng mình không thể tự sửa kết quả."
+  },
+  {
+   "agent": "Hộ lý an toàn",
+   "type": "debate",
+   "round": 2,
+   "text": "Luật R3 đã kích hoạt: Đường huyết đói 190 mg/dL đạt ngưỡng của tiểu đường (≥ 126 mg/dL). Cần lặp lại xét nghiệm (đường huyết đói, A1C) để xác nhận. Căn cứ: Chuẩn ADA: đường huyết đói ≥ 126 mg/dL."
+  },
+  {
+   "agent": "Thủ thư tri thức",
+   "type": "cite",
+   "round": 2,
+   "text": "Tài liệu tests-diagnosis:8 nói: “Fasting plasma glucose test. The fasting plasma glucose (FPG) test measures your blood glucose level at a single point in time. For the most reliable…”"
+  },
+  {
+   "agent": "Bác sĩ phản biện",
+   "type": "verdict",
+   "round": 2,
+   "text": "Kết luận phản biện: khi mô hình và số đo trực tiếp mâu thuẫn, mình ưu tiên số đo. Nâng mức nguy cơ từ trung bình lên cao và đề nghị xét nghiệm xác nhận (A1C hoặc đường huyết đói lặp lại)."
+  },
+  {
+   "agent": "Bác sĩ dữ liệu",
+   "type": "debate",
+   "round": 2,
+   "text": "Mình chấp nhận. Mô hình chỉ cho biết khả năng theo dân số, còn xét nghiệm của bạn mới nói về chính bạn."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Huấn luyện viên hãy gợi ý một ngày sinh hoạt hợp lý."
+  },
+  {
+   "agent": "Huấn luyện viên",
+   "type": "speak",
+   "round": null,
+   "text": "Mình đã luyện bằng thử và sai trên hàng chục nghìn ngày mô phỏng. Với bạn, mình gợi ý: 6h bữa nhẹ, 7h tập thể dục, 8h đi bộ nhanh, 9h tập thể dục, 10h bữa chính, 11h tập thể dục. Trong mô phỏng, đường huyết nằm trong ngưỡng 70–180 mg/dL khoảng 100% thời gian, so với 26% nếu không có huấn luyện viên."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "handoff",
+   "round": null,
+   "text": "Thư ký báo cáo, nhờ bạn tổng hợp hình và bảng."
+  },
+  {
+   "agent": "Thư ký báo cáo",
+   "type": "tool",
+   "round": null,
+   "text": "Mình vẽ biểu đồ nguy cơ, các yếu tố tác động, một ngày mô phỏng và lập các bảng tóm tắt."
+  },
+  {
+   "agent": "Bác sĩ trưởng",
+   "type": "final",
+   "round": null,
+   "text": "Tóm tắt cho Cô Hoa: Nguy cơ cao: nên đi xét nghiệm xác nhận sớm. Mình đã ghi lại lời khuyên và báo cáo bên dưới. Đây chỉ là công cụ học tập, không thay bác sĩ."
+  }
+ ],
+ "risk": {
+  "none": 0.9345545172691345,
+  "pre": 0.04556698724627495,
+  "diabetes": 0.019878476858139038
+ },
+ "risk_index": 0.0427,
+ "level": "cao",
+ "critique": {
+  "checks": [
+   {
+    "id": "C1",
+    "title": "Đường huyết so với mô hình",
+    "status": "conflict",
+    "evidence": "Đường huyết đói 190 mg/dL ≥ 126 (ngưỡng tiểu đường của ADA) nhưng mô hình ước lượng nguy cơ thấp (4,3%).",
+    "source": "Luật R3 + ADA",
+    "floor": "cao",
+    "kind": "glucose_high"
+   },
+   {
+    "id": "C2",
+    "title": "Triệu chứng so với mô hình",
+    "status": "ok",
+    "evidence": "Không có triệu chứng điển hình.",
+    "source": "Hồ sơ"
+   },
+   {
+    "id": "C3",
+    "title": "Độ chắc chắn của mô hình",
+    "status": "ok",
+    "evidence": "Nhóm đứng đầu hơn nhóm thứ hai 89 điểm phần trăm.",
+    "source": "Xác suất của mô hình"
+   },
+   {
+    "id": "C4",
+    "title": "Độ nhạy với sai số đo",
+    "status": "ok",
+    "evidence": "Đổi cân nặng ±5 kg vẫn giữ mức nguy cơ thấp.",
+    "source": "Chạy lại mô hình"
+   }
+  ],
+  "outcome": "escalated",
+  "rounds": 2,
+  "mlp_level": "thấp",
+  "base_level": "trung bình",
+  "final_level": "cao",
+  "escalated": true,
+  "quote": {
+   "id": "tests-diagnosis:8",
+   "quote": "Fasting plasma glucose test. The fasting plasma glucose (FPG) test measures your blood glucose level at a single point in time. For the most reliable results, your doctor will give you the test in the morning after you have fasted for at least 8 hours. Fasting means having nothing to eat or drink except sips of water.",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis"
+  }
+ },
+ "red_flags": [
+  {
+   "id": "R3",
+   "level": "warn",
+   "text": "Đường huyết đói 190 mg/dL đạt ngưỡng của tiểu đường (≥ 126 mg/dL). Cần lặp lại xét nghiệm (đường huyết đói, A1C) để xác nhận.",
+   "basis": "Chuẩn ADA: đường huyết đói ≥ 126 mg/dL"
+  }
+ ],
+ "advice": [
+  "Đường huyết đói 190 mg/dL đạt ngưỡng của tiểu đường (≥ 126 mg/dL). Cần lặp lại xét nghiệm (đường huyết đói, A1C) để xác nhận.",
+  "Theo huấn luyện viên RL: 6h 🥗 bữa nhẹ, 7h 🏃 tập thể dục, 8h 🚶 đi bộ nhanh, 9h 🏃 tập thể dục, 10h 🍚 bữa chính.",
+  "Nên làm xét nghiệm A1C hoặc đường huyết đói tại cơ sở y tế để có kết luận chính xác."
+ ],
+ "citations": [
+  {
+   "id": "prediabetes:9",
+   "quote": "Insulin Resistance & Prediabetes — How do health care professionals diagnose insulin resistance and prediabetes? — Blood tests. Health care professionals can diagnose prediabetes using blood tests that measure your blood glucose level to see if it is higher than normal. Health care professionals may use 2: the A1C test. You have prediabetes if your A1C results are between 5.7% to 6.4%; the fasting plasma glucose (FPG) test. You have prediabetes if your FPG results are between 100 to 125 mg/dL (milligrams per deciliter). The FPG test shows your blood glucose level at the time of the test. The A1C test shows your average blood glucose level over the past 3 months. In people with certain health conditions, the A1C test may miss prediabetes.",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance"
+  },
+  {
+   "id": "a1c-test:6",
+   "quote": "The A1C Test & Diabetes — Can other blood glucose tests be used to diagnose type 2 diabetes and prediabetes? Yes. Health care professionals also use the fasting plasma glucose (FPG) test and the OGTT to diagnose type 2 diabetes and prediabetes. For these blood glucose tests used to diagnose diabetes, you must fast at least 8 hours before you have your blood drawn. If you have symptoms of diabetes, your doctor may use the random plasma glucose test, which doesn’t require fasting. In some cases, health care professionals use the A1C test to help confirm the results of another blood glucose test.",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis/a1c-test"
+  },
+  {
+   "id": "tests-diagnosis:8",
+   "quote": "Diabetes Tests & Diagnosis — What tests are used to diagnose diabetes? — Fasting plasma glucose test. The fasting plasma glucose (FPG) test measures your blood glucose level at a single point in time. For the most reliable results, your doctor will give you the test in the morning after you have fasted for at least 8 hours. Fasting means having nothing to eat or drink except sips of water.",
+   "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis"
+  }
+ ],
+ "kg_nodes": [
+  "age",
+  "fpg",
+  "diabetes",
+  "prediabetes",
+  "a1c",
+  "screening"
+ ],
+ "timings_ms": {
+  "predictor": 3.11,
+  "guardian": 0.08,
+  "critic": 165.72,
+  "knowledge": 10.44,
+  "coach": 46.32,
+  "doctor": 0.2,
+  "reporter": 1363.41,
+  "total": 1589.28,
+  "kb_backend": "neo4j"
+ },
+ "kb_backend": "neo4j",
+ "ask": {
+  "question": "Đường huyết lúc đói 190 mg/dL có nghĩa là gì?",
+  "answer": "Với hồ sơ của bạn (41 tuổi, BMI khoảng 21.1), đây là thông tin chung từ tài liệu, không phải lời khuyên riêng cho bạn. Đây là các đoạn liên quan nhất trong tài liệu (nguyên văn tiếng Anh): Screening Test Criteria for Prediabetes and Type 2 Diabetes A1C 5.7 percent to 6.4 percent or Fasting plasma glucose (FPG) 100 to 125 mg/dL [impaired fasting glucose (IFG)] or Two hours after 75 g oral glucose challenge, plasma glucose 140 to 199 mg/dL [impaired glucose tolerance (IGT)] For the three tests, the risk of diabetes is continuous, extending below the lower limit of the range and becoming… [1] These are typical targets: Before a meal: 80 to 130 mg/dL; Two hours after the start of a meal: Less than 180 mg/dL. [2] Many people with diabetes aim to keep their blood glucose at these levels 1: Before a meal: 80 to 130 mg/dL; About 2 hours after a meal starts: less than 180 mg/dL. [3] Thông tin chỉ để học tập, không thay thế bác sĩ.",
+  "citations": [
+   {
+    "id": "ndep-principles-pdf:18",
+    "url": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+    "title": "Guiding Principles for the Care of People with or at Risk for Diabetes"
+   },
+   {
+    "id": "cdc-treatment:3",
+    "url": "https://www.cdc.gov/diabetes/treatment/index.html",
+    "title": "Manage Blood Sugar"
+   },
+   {
+    "id": "managing-diabetes:18",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes",
+    "title": "Managing Diabetes"
+   }
+  ],
+  "mode": "retrieval",
+  "seconds": 1.79,
+  "graph_nodes": [
+   "fpg",
+   "glucose_monitor",
+   "rpg"
+  ],
+  "notes": [
+   "Đang dùng chế độ trích đoạn: các câu liên quan nhất được trích nguyên văn (tiếng Anh) từ tài liệu, không qua mô hình sinh.",
+   "Đồ thị tri thức được truy vấn từ Neo4j bằng Cypher để mở rộng truy vấn và cộng điểm cho đoạn bằng chứng."
+  ]
+ }
+}

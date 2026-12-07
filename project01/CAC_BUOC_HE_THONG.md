@@ -121,7 +121,7 @@ Kết quả đúng: 41 nút, 54 cạnh, liền một khối (đã xác nhận kh
 
 | Bước | Làm gì | Nói đơn giản | Nằm ở đâu | Kết quả |
 |---|---|---|---|---|
-| 4.1 | Huấn luyện **Deep Learning** | Mạng MLP 21→128→64→32→3 học từ 253.680 hồ sơ khảo sát BRFSS 2015 để ước lượng nguy cơ 3 mức (không bệnh, tiền tiểu đường, tiểu đường). Chia 80/20, chuẩn hóa, so với Logistic Regression, chọn epoch tốt nhất theo AUC validation | [`train_dl.py`](train/train_dl.py#L82) (kiến trúc ở [`build_model`](train/train_dl.py#L55); cần PyTorch) | [`dl_model.npz`](artifacts/dl_model.npz), [`dl_metrics.json`](artifacts/dl_metrics.json) |
+| 4.1 | Huấn luyện **Deep Learning** | Mạng MLP 17→128→64→32→3 học từ 219.759 hồ sơ đầy đủ của khảo sát CDC BRFSS 2025 (kiểm định thêm trên BRFSS 2024) để ước lượng nguy cơ 3 mức (không bệnh, tiền tiểu đường, tiểu đường). Chia 80/20, chuẩn hóa, so với Logistic Regression, chọn epoch tốt nhất theo AUC validation | [`train_dl.py`](train/train_dl.py#L82) (kiến trúc ở [`build_model`](train/train_dl.py#L55); cần PyTorch) | [`dl_model.npz`](artifacts/dl_model.npz), [`dl_metrics.json`](artifacts/dl_metrics.json) |
 | 4.2 | Huấn luyện **Reinforcement Learning** | Huấn luyện viên Q-learning dạng bảng học chọn hành động (ăn, đi bộ, tập, nghỉ) để giữ đường huyết trong 70–180 mg/dL; 60.000 ngày mô phỏng, mỗi ngày 24 bước | [`train_rl.py`](train/train_rl.py#L39) + môi trường trong [`rl.step`](mas/rl.py#L135), thuật toán [`rl.train`](mas/rl.py#L274) | [`rl_qtable.json`](artifacts/rl_qtable.json), [`rl_metrics.json`](artifacts/rl_metrics.json) |
 
 **Kết quả thật và giới hạn:**
@@ -338,7 +338,7 @@ $env:KB_BACKEND = "file"                                # chạy không cần Ne
 | Cypher | 3 file: 97 + 65 + 3 = 165 lệnh | [`db_diabet_cypher/`](../db_diabet_cypher/) |
 | Truy vấn Neo4j | Khi khởi động: 1 câu kiểm tra + 2 câu nạp đồ thị. Mỗi lần tìm ở "Hỏi bác sĩ": 1 câu (`evidence`) | [`ping`](mas/neo4j_kb.py#L114), [`load_graph`](mas/neo4j_kb.py#L120), [`evidence`](mas/neo4j_kb.py#L137) |
 | Cộng điểm bằng chứng | +1,0 cho đoạn gắn với nút khớp câu hỏi; từ khóa gợi ý của nút nhân 0,35 | [`Retriever.search`](mas/ask.py#L257-L261) |
-| Mô hình DL | MLP 21→128→64→32→3, 253.680 hồ sơ, accuracy 0,752, AUC 0,782 | [`train_dl`](train/train_dl.py#L82), [`dl_metrics.json`](artifacts/dl_metrics.json) |
+| Mô hình DL | MLP 17→128→64→32→3, BRFSS 2025 (219.759 hồ sơ), accuracy 0,787, AUC 0,767 | [`train_dl`](train/train_dl.py#L82), [`dl_metrics.json`](artifacts/dl_metrics.json) |
 | Mô hình RL | Q-learning 60.000 ngày mô phỏng, 1.535 trạng thái, 7 hành động | [`train_rl`](train/train_rl.py#L39), [`rl_metrics.json`](artifacts/rl_metrics.json) |
 | Kiểm thử | 74 | [`tests/`](../tests/) |
 

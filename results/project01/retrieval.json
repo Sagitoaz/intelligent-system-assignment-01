@@ -1,0 +1,111 @@
+{
+ "corpus_passages": 720,
+ "questions": 40,
+ "backends": {
+  "neo4j": {
+   "available": true,
+   "schema": "core",
+   "host": "local",
+   "nodes": 43,
+   "edges": 57,
+   "BM25": {
+    "questions": 40,
+    "hit_at_1": 0.325,
+    "hit_at_3": 0.5,
+    "hit_at_5": 0.6,
+    "mrr": 0.4267,
+    "latency_ms": {
+     "n": 40,
+     "mean": 3.97,
+     "p50": 3.96,
+     "p95": 5.7,
+     "max": 8.73
+    },
+    "cypher_queries": 0
+   },
+   "Graph-RAG": {
+    "questions": 40,
+    "hit_at_1": 0.3,
+    "hit_at_3": 0.5,
+    "hit_at_5": 0.6,
+    "mrr": 0.4113,
+    "latency_ms": {
+     "n": 40,
+     "mean": 219.05,
+     "p50": 148.74,
+     "p95": 829.47,
+     "max": 1615.2
+    },
+    "cypher_queries": 70
+   }
+  },
+  "file": {
+   "available": true,
+   "schema": null,
+   "host": null,
+   "nodes": 41,
+   "edges": 54,
+   "BM25": {
+    "questions": 40,
+    "hit_at_1": 0.325,
+    "hit_at_3": 0.5,
+    "hit_at_5": 0.6,
+    "mrr": 0.4267,
+    "latency_ms": {
+     "n": 40,
+     "mean": 5.75,
+     "p50": 4.66,
+     "p95": 13.02,
+     "max": 19.59
+    },
+    "cypher_queries": 0
+   },
+   "Graph-RAG": {
+    "questions": 40,
+    "hit_at_1": 0.3,
+    "hit_at_3": 0.5,
+    "hit_at_5": 0.6,
+    "mrr": 0.4113,
+    "latency_ms": {
+     "n": 40,
+     "mean": 6.73,
+     "p50": 6.24,
+     "p95": 11.31,
+     "max": 16.7
+    },
+    "cypher_queries": 0
+   }
+  }
+ },
+ "hybrid_ask": {
+  "vector_ready": true,
+  "english": {
+   "questions": 40,
+   "hit_at_1": 0.475,
+   "hit_at_3": 0.725,
+   "hit_at_5": 0.725,
+   "mrr": 0.5875,
+   "latency_ms": {
+    "n": 40,
+    "mean": 196.89,
+    "p50": 146.14,
+    "p95": 421.62,
+    "max": 522.17
+   }
+  },
+  "vietnamese": {
+   "questions": 12,
+   "hit_at_1": 0.1667,
+   "hit_at_3": 0.5833,
+   "hit_at_5": 0.5833,
+   "mrr": 0.3194,
+   "latency_ms": {
+    "n": 12,
+    "mean": 194.61,
+    "p50": 142.18,
+    "p95": 374.5,
+    "max": 413.18
+   }
+  }
+ }
+}

@@ -1,4 +1,4 @@
-"""Đánh giá độ tin cậy của agent Deep Learning trên đúng tập test (50.736 dòng) và ghi artifacts/trust_metrics.json.
+"""Đánh giá độ tin cậy của agent Deep Learning trên đúng tập test BRFSS 2025 (20% dữ liệu) và ghi artifacts/trust_metrics.json.
 
 Chạy: .venv\\Scripts\\python.exe project01/train/eval_trust.py   (chỉ cần numpy, pandas, scikit-learn; không cần torch)
 Phép chia train/test giống hệt train_dl.py (test_size=0,2, random_state=42, stratify theo nhãn).
@@ -7,7 +7,7 @@ Phép chia train/test giống hệt train_dl.py (test_size=0,2, random_state=42,
 BẢN ĐỒ FILE
 ======================================================================================================
 Chức năng: trả lời câu hỏi "có nên TIN mô hình DL không, và nó có CÔNG BẰNG giữa các nhóm người không?" bằng số liệu thật trên tập test.
-Đọc : data/diabetes/diabetes_012_health_indicators_BRFSS2015.csv; mô hình đã huấn luyện qua mas/dl_agent.py (DLAgent) và
+Đọc : data/processed/brfss2025.csv (qua train/brfss.py); mô hình đã huấn luyện qua mas/dl_agent.py (DLAgent) và
       danh sách đặc trưng mas/data.py. Tái tạo đúng tập test của train_dl.py (cùng seed 42) nên không rò rỉ dữ liệu.
 Ghi : artifacts/trust_metrics.json -> được mas/trust.py phục vụ qua GET /api/trust và /api/trust/fairness cho tab "Độ tin cậy & công bằng".
 Các hàm (đều là thống kê thuần numpy, không cần torch):
@@ -19,8 +19,8 @@ Các hàm (đều là thống kê thuần numpy, không cần torch):
   - alert_stats         : thống kê hệ thống cảnh báo "nguy cơ cao" khi chỉ số nguy cơ >= ngưỡng (precision, recall, báo động giả)
   - group_table, spread : so sánh theo nhóm (tuổi/giới/thu nhập) và tìm chênh lệch lớn nhất giữa nhóm cao nhất và thấp nhất
   - main                : chạy toàn bộ, tự sinh phần kết luận bằng lời từ số thật và danh sách giới hạn
-Ý nghĩa để trả lời thầy: accuracy tổng 0,75 dễ gây hiểu lầm vì luôn đoán "không bệnh" cũng đúng ~84%; vì vậy file này báo thêm recall
-từng lớp (tiền tiểu đường chỉ 17,5%), hiệu chuẩn, báo động giả và chênh lệch giữa các nhóm. Chênh lệch nhóm một phần do tỉ lệ bệnh khác nhau
+Ý nghĩa: accuracy tổng dễ gây hiểu lầm vì luôn đoán "không bệnh" cũng đúng phần lớn số hồ sơ; vì vậy file này báo thêm recall
+từng lớp, hiệu chuẩn, báo động giả và chênh lệch giữa các nhóm. Chênh lệch nhóm một phần do tỉ lệ bệnh khác nhau
 thật, không hoàn toàn là thiên vị của mô hình.
 ======================================================================================================
 """
@@ -32,15 +32,14 @@ import os
 import sys
 
 import numpy as np
-import pandas as pd
 from sklearn.model_selection import train_test_split
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
 from project01.mas.dl_agent import DLAgent  # noqa: E402
 from project01.mas.data import FEATURES  # noqa: E402
+from project01.train import brfss  # noqa: E402
 
-CSV = os.path.join(ROOT, "data", "diabetes", "diabetes_012_health_indicators_BRFSS2015.csv")
 OUT = os.path.join(ROOT, "project01", "artifacts", "trust_metrics.json")
 SEED = 42
 CLS = ["none", "pre", "diabetes"]
@@ -158,9 +157,7 @@ def spread(rows, key):
 def main():
     """Chạy toàn bộ đánh giá độ tin cậy/công bằng và ghi trust_metrics.json (xem BẢN ĐỒ FILE ở đầu file)."""
     sys.stdout.reconfigure(encoding="utf-8")
-    df = pd.read_csv(CSV)
-    y_all = df["Diabetes_012"].astype(int).values
-    X = df[FEATURES].astype("float32").values
+    X, y_all, _ = brfss.load(2025)
     # tái tạo ĐÚNG tập test của train_dl.py (cùng test_size, seed, stratify) -> số liệu độ tin cậy là số trên dữ liệu chưa từng huấn luyện
     _, Xte, _, yte = train_test_split(X, y_all, test_size=0.2, random_state=SEED, stratify=y_all)
     agent = DLAgent()
@@ -181,15 +178,15 @@ def main():
     # cảnh báo: "main" = ngưỡng thật của hệ thống (0,25), "loose" = ngưỡng lỏng 0,10 để so sánh đánh đổi giữa bỏ sót và báo động giả
     alerts = dict(main=alert_stats(score, yte, HIGH), loose=alert_stats(score, yte, 0.10))
 
-    # nhóm: chia theo mã tuổi BRFSS (1..13, mỗi mã = 5 năm), giới (0 nữ, 1 nam) và mức thu nhập (1..8) để kiểm tra công bằng
+    # nhóm: chia theo mã tuổi BRFSS (1..13, mỗi mã = 5 năm), giới (0 nữ, 1 nam) và nhóm thu nhập (1..7) để kiểm tra công bằng
     age = X_age = Xte[:, FEATURES.index("Age")].astype(int)
     sex = Xte[:, FEATURES.index("Sex")].astype(int)
     inc = Xte[:, FEATURES.index("Income")].astype(int)
     age_groups = [("18–34 tuổi", (age >= 1) & (age <= 3)), ("35–49 tuổi", (age >= 4) & (age <= 6)), ("50–59 tuổi", (age >= 7) & (age <= 8)),
                   ("60–69 tuổi", (age >= 9) & (age <= 10)), ("70 tuổi trở lên", age >= 11)]
     sex_groups = [("Nữ", sex == 0), ("Nam", sex == 1)]
-    inc_groups = [("Thu nhập thấp (dưới 25 nghìn USD/năm)", inc <= 4), ("Thu nhập trung bình (25–50 nghìn)", (inc >= 5) & (inc <= 6)),
-                  ("Thu nhập cao (từ 50 nghìn)", inc >= 7)]
+    inc_groups = [("Thu nhập thấp (dưới 25 nghìn USD/năm)", inc <= 2), ("Thu nhập trung bình (25–50 nghìn)", (inc >= 3) & (inc <= 4)),
+                  ("Thu nhập cao (từ 50 nghìn)", inc >= 5)]
     groups = {}
     for key, title, lst in (("age", "Nhóm tuổi", age_groups), ("sex", "Giới tính", sex_groups), ("income", "Thu nhập", inc_groups)):
         rows = group_table(lst, yte, pred, score)
@@ -218,7 +215,8 @@ def main():
         f"Độ chính xác tổng {pc_(acc)} dễ gây hiểu lầm: luôn đoán «không tiểu đường» cũng đúng {pc_(base_acc)} số hồ sơ.",
         "Dữ liệu BRFSS là khảo sát qua điện thoại do người dân tự khai (cân nặng, thói quen, bệnh nền), không có xét nghiệm, nên nhãn và đặc trưng đều có sai số.",
         "Mô hình KHÔNG dùng đường huyết, A1C hay bất kỳ kết quả xét nghiệm nào; nó chỉ ước lượng nguy cơ từ lối sống và bệnh nền, không thể chẩn đoán.",
-        "Chỉ gồm dân số Mỹ năm 2015; chưa kiểm chứng trên người Việt hay các nhóm dân tộc khác nhau, nên chưa nên dùng để quyết định lâm sàng.",
+        "Chỉ gồm người trưởng thành Mỹ năm 2025 trả lời đủ các câu hỏi; chưa kiểm chứng trên người Việt hay các nhóm dân tộc khác nhau, nên chưa nên dùng để quyết định lâm sàng.",
+        "Các dòng thiếu một câu trả lời (thường là thu nhập hoặc cholesterol) bị loại; nhóm người hay bỏ trống các câu này có thể khác nhóm còn lại.",
         "Nhãn là «từng được bác sĩ chẩn đoán»: người bệnh chưa được phát hiện bị tính là «không bệnh», làm số liệu độ chính xác bị lạc quan hoặc lệch.",
         "Hệ số điều chỉnh ngưỡng (decision_scale) được chọn để cân bằng macro-F1 trên tập validation; nó tăng recall nhưng làm tăng cảnh báo sai.",
         "Tập test cùng nguồn với tập huấn luyện (chia ngẫu nhiên), nên số liệu thực tế ở nơi khác có thể thấp hơn.",

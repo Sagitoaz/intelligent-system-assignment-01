@@ -12,6 +12,7 @@ XML của MedQuAD, TSV của PrimeKG) chỉ là bộ đệm tạm trong `data/ra
 | `pubmed_citations_2024_2026.csv` | Cặp trích dẫn giữa các bài báo trong tập trên | NIH iCite (2026) | Công khai (CC0) | 24.420 | 2 | `neo4j_db/sources/pubmed.py` |
 | `medquad_diabetes_qa.csv` | Cặp hỏi–đáp về tiểu đường từ các trang NIH (dùng đánh giá RAG) | MedQuAD (2019) | CC BY 4.0 | 345 | 7 | `neo4j_db/sources/medquad.py` |
 | `primekg_diabetes_subgraph.csv` | Đồ thị con quanh 4 bệnh tiểu đường: thuốc, gen, chống chỉ định, pathway... | PrimeKG, Harvard (2023) | CC BY 4.0 | 5.820 | 7 | `neo4j_db/sources/primekg.py` |
+| `stocks_daily_2015_2026.csv` | Giá ngày (mở, cao, thấp, đóng, đóng điều chỉnh, khối lượng) và lợi suất log của 14 cổ phiếu lớn Mỹ, chỉ số S&P 500 và 4 cổ phiếu HOSE; cờ bước nhảy vượt biên độ ±7% | Yahoo Finance qua yfinance, 01/2015 – 12/2026 | Dữ liệu công khai, chỉ dùng cho học tập | 56.588 | 11 | `tieuluan/ch4_rnn/data.py` |
 
 ## Các cột
 
@@ -22,3 +23,4 @@ XML của MedQuAD, TSV của PrimeKG) chỉ là bộ đệm tạm trong `data/ra
 - **pubmed_citations_2024_2026.csv**: `citing_pmid`, `cited_pmid`
 - **medquad_diabetes_qa.csv**: `qid`, `question`, `qtype`, `focus`, `answer`, `publisher`, `url`
 - **primekg_diabetes_subgraph.csv**: `head_id`, `head_name`, `head_type`, `relation`, `tail_id`, `tail_name`, `tail_type`
+- **stocks_daily_2015_2026.csv**: `date`, `ticker`, `market`, `open`, `high`, `low`, `close`, `adj_close`, `volume`, `log_return`, `suspect_jump`

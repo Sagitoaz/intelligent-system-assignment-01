@@ -121,7 +121,7 @@ def build_report(prof: dict, dl: dict, rule_list: list[dict], plan: list[dict], 
     """Dựng báo cáo. Đầu vào: hồ sơ chuẩn hóa, kết quả MLP, danh sách luật kích hoạt, kế hoạch RL, so sánh coach, đoạn trích NIDDK, pop_index (chỉ số nguy cơ dân số), metrics huấn luyện.
     Đầu ra: dict(figures=[{id, title, caption, png_base64}], tables=[{id, title, columns, rows}]). Mỗi bảng có một "id" cố định để giao diện/PDF tham chiếu."""
     yesno = lambda v: "Có" if v else "Không"
-    # Cột "Trung bình BRFSS" lấy từ feature_stats lúc huấn luyện (artifacts/dl_metrics.json) để so hồ sơ với dân số khảo sát 253.680 người.
+    # Cột "Trung bình BRFSS" lấy từ feature_stats lúc huấn luyện (artifacts/dl_metrics.json) để so hồ sơ với dân số khảo sát BRFSS 2025.
     stats = metrics["feature_stats"]
     profile_rows = [
         ["Tuổi", f"{prof['age_years']}", "—"], ["Giới tính", "Nam" if prof["sex"] == "male" else "Nữ", f"{stats['Sex']['mean']*100:.0f}% nam"],
@@ -147,7 +147,7 @@ def build_report(prof: dict, dl: dict, rule_list: list[dict], plan: list[dict], 
     ]
     # 3 hình + chú thích tiếng Việt giải thích cách đọc (caption) để người không chuyên cũng hiểu.
     figures = [
-        dict(id="risk_bars", title="Nguy cơ theo mô hình", caption="Ba cột là xác suất mô hình gán cho bạn; vạch đứt là tỉ lệ thực trong dữ liệu BRFSS 2015.", png_base64=fig_risk(dl, metrics)),
+        dict(id="risk_bars", title="Nguy cơ theo mô hình", caption="Ba cột là xác suất mô hình gán cho bạn; vạch đứt là tỉ lệ thực trong dữ liệu BRFSS 2025.", png_base64=fig_risk(dl, metrics)),
         dict(id="factors", title="Yếu tố tác động và what-if", caption="Trái: thay từng yếu tố bằng giá trị trung bình dân số để xem nó đẩy nguy cơ lên hay xuống. Phải: nguy cơ giảm được nếu cải thiện lối sống.", png_base64=fig_factors(dl)),
         dict(id="day", title="Một ngày mô phỏng", caption="Đường huyết trung bình theo giờ khi có huấn luyện viên RL, huấn luyện viên theo luật và khi không có ai (mô phỏng đồ chơi, không phải y khoa thật).", png_base64=fig_day(cmp)),
     ]

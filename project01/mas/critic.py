@@ -212,7 +212,7 @@ def _debate(prof, dl, rule_list, rv, quote):
     c = hard[0]  # nhánh 3: tranh luận quanh xung đột thật đầu tiên
     # Vòng 1: phản biện – bảo vệ
     say("critic", f"Mình phản biện Bác sĩ dữ liệu. {c['evidence']} Hai kết luận không khớp nhau.", round=1, stance="challenge", reply_to="predictor")
-    say("predictor", f"Mình ước lượng từ 21 chỉ số khảo sát và không có đường huyết trong đầu vào, nên mình không thấy con số này. "
+    say("predictor", f"Mình ước lượng từ 17 chỉ số khảo sát và không có đường huyết trong đầu vào, nên mình không thấy con số này. "
         f"Với đúng những gì mình thấy, xác suất tiểu đường chỉ {_pct(risk['diabetes'])}. Mình không phủ nhận bằng chứng xét nghiệm, nhưng mình không thể tự sửa kết quả.",
         round=1, stance="defend", reply_to="critic")
     # Vòng 2: bằng chứng luật và nguồn tri thức, rồi kết luận

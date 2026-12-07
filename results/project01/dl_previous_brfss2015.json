@@ -1,0 +1,58 @@
+{
+ "dataset": "BRFSS 2015 (CDC) diabetes_012_health_indicators",
+ "rows": 253680,
+ "train_rows": 202944,
+ "test_rows": 50736,
+ "class_counts": {
+  "none": 213703,
+  "pre": 4631,
+  "diabetes": 35346
+ },
+ "features": [
+  "HighBP",
+  "HighChol",
+  "CholCheck",
+  "BMI",
+  "Smoker",
+  "Stroke",
+  "HeartDiseaseorAttack",
+  "PhysActivity",
+  "Fruits",
+  "Veggies",
+  "HvyAlcoholConsump",
+  "AnyHealthcare",
+  "NoDocbcCost",
+  "GenHlth",
+  "MentHlth",
+  "PhysHlth",
+  "DiffWalk",
+  "Sex",
+  "Age",
+  "Education",
+  "Income"
+ ],
+ "architecture": "21 -> 128 -> 64 -> 32 -> 3 (ReLU, dropout 0,15/0,1)",
+ "best_epoch": 4,
+ "accuracy": 0.7518527278461054,
+ "macro_f1": 0.4607751610611408,
+ "auc_ovr": 0.7820806096349301,
+ "recall_per_class": [
+  0.7971034837743618,
+  0.17494600431965443,
+  0.5538265666996747
+ ],
+ "baseline": {
+  "name": "Logistic Regression (cân bằng lớp)",
+  "accuracy": 0.6457544938505203,
+  "macro_f1": 0.42688302005302026,
+  "auc_ovr": 0.772785110272002,
+  "seconds": 0.8
+ },
+ "decision_scale": [
+  1.0,
+  1.5,
+  0.8999999761581421
+ ],
+ "alert_rate_main": 0.5445,
+ "note": "Mô hình cũ của Project 01 (BRFSS 2015, bộ dữ liệu Kaggle/UCI 21 đặc trưng), lưu lại khi chuyển sang BRFSS 2025 ngày 06/12/2026 từ project01/artifacts/dl_metrics.json và trust_metrics.json của commit c44bb8a."
+}

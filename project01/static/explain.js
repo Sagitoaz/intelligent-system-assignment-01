@@ -3,7 +3,7 @@
   'use strict';
   var CA = window.ClinicApp; if (!CA) return;
   var esc = CA.esc, pct = CA.pct;
-  var KNOBS = [['smoker', 'Hút thuốc'], ['phys_activity', 'Có vận động'], ['fruits_daily', 'Ăn trái cây hằng ngày'], ['veggies_daily', 'Ăn rau hằng ngày'], ['heavy_alcohol', 'Uống nhiều rượu bia']];
+  var KNOBS = [['smoker', 'Hút thuốc'], ['phys_activity', 'Có vận động'], ['heavy_alcohol', 'Uống nhiều rượu bia']];
   var tmr = null;
 
   function comma(v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toString().replace('.', ','); }

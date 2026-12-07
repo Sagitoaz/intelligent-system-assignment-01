@@ -74,10 +74,10 @@
   /* ---------- hồ sơ / biểu mẫu ---------- */
   var GROUPS = [
     ['Thông tin cơ bản', '👤', ['age_years', 'height_cm', 'weight_kg']],
-    ['Bệnh lý và xét nghiệm', '🩺', ['high_bp', 'high_chol', 'chol_check', 'stroke', 'heart_disease', 'diff_walking']],
-    ['Lối sống', '🏃', ['smoker', 'phys_activity', 'fruits_daily', 'veggies_daily', 'heavy_alcohol']],
+    ['Bệnh lý và xét nghiệm', '🩺', ['high_bp', 'high_chol', 'chol_check', 'stroke', 'heart_disease', 'kidney_disease', 'diff_walking']],
+    ['Lối sống', '🏃', ['smoker', 'phys_activity', 'heavy_alcohol']],
     ['Sức khỏe tổng quát', '💚', ['gen_health', 'mental_bad_days', 'physical_bad_days']],
-    ['Tiếp cận y tế và xã hội', '🏥', ['any_healthcare', 'no_doc_cost', 'education', 'income']],
+    ['Học vấn và thu nhập', '🏥', ['education', 'income']],
     ['Triệu chứng và đường huyết', '🩸', ['fasting_glucose', 'symptoms']]
   ];
   var SYMPTOM_FIELD = { key: 'symptoms', label: 'Triệu chứng gần đây', type: 'multi', default: [], options: [['thirst', 'Khát nhiều'], ['frequent_urination', 'Tiểu nhiều'], ['fatigue', 'Mệt mỏi'], ['blurred_vision', 'Nhìn mờ'], ['slow_healing', 'Vết thương lâu lành']] };

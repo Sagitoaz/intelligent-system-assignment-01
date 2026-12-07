@@ -8,7 +8,7 @@ Nhãn hiển thị bằng tiếng Việt. Đây là demo giáo dục, KHÔNG ph�
 | id | Tên hiển thị | Vai trò | Màu |
 |---|---|---|---|
 | `doctor` | Bác sĩ trưởng | Điều phối, kết luận | `#2589e0` |
-| `predictor` | Bác sĩ dữ liệu | Deep Learning dự đoán nguy cơ (BRFSS 253.680 hồ sơ) | `#7060d8` |
+| `predictor` | Bác sĩ dữ liệu | Deep Learning dự đoán nguy cơ (CDC BRFSS 2025) | `#7060d8` |
 | `knowledge` | Thủ thư tri thức | KB (đồ thị) + RAG trích dẫn tài liệu NIDDK | `#0d9f8f` |
 | `coach` | Huấn luyện viên | Reinforcement learning, gợi ý ăn uống và vận động | `#f0603a` |
 | `guardian` | Hộ lý an toàn | Luật (rule) cảnh báo khẩn | `#e8a317` |
@@ -24,7 +24,7 @@ Nhãn hiển thị bằng tiếng Việt. Đây là demo giáo dục, KHÔNG ph�
  "model":{"name":"MLP 3 lớp","train_rows":202944,"test_rows":50736,"accuracy":0.0,"macro_f1":0.0,"auc_ovr":0.0},
  "disclaimer":"..."}
 ```
-`profile` dùng các khóa: `age_years, sex ("female"|"male"), height_cm, weight_kg, high_bp, high_chol, chol_check, smoker, stroke, heart_disease, phys_activity, fruits_daily, veggies_daily, heavy_alcohol, any_healthcare, no_doc_cost, diff_walking, gen_health(1-5), mental_bad_days(0-30), physical_bad_days(0-30), education(1-6), income(1-8), fasting_glucose (mg/dL, tùy chọn), symptoms (mảng trong: thirst, frequent_urination, fatigue, blurred_vision, slow_healing)`.
+`profile` dùng các khóa: `age_years, sex ("female"|"male"), height_cm, weight_kg, high_bp, high_chol, chol_check (chỉ dùng cho luật R9), smoker, stroke, heart_disease, kidney_disease, phys_activity, heavy_alcohol, diff_walking, gen_health(1-5), mental_bad_days(0-30), physical_bad_days(0-30), education(1-4), income(1-7), fasting_glucose (mg/dL, tùy chọn), symptoms (mảng trong: thirst, frequent_urination, fatigue, blurred_vision, slow_healing)`.
 
 ## POST /api/consult  `{"profile":{...}}`
 Trả kịch bản hội chẩn đã tính xong để giao diện diễn hoạt theo thứ tự:

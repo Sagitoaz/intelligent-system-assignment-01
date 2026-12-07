@@ -1,0 +1,17 @@
+{
+ "diebold1995": "F. X. Diebold and R. S. Mariano, \"Comparing predictive accuracy,\" *Journal of Business & Economic Statistics*, vol. 13, no. 3, pp. 253–263, 1995.",
+ "harvey1997": "D. Harvey, S. Leybourne, and P. Newbold, \"Testing the equality of prediction mean squared errors,\" *International Journal of Forecasting*, vol. 13, no. 2, pp. 281–291, 1997.",
+ "newey1987": "W. K. Newey and K. D. West, \"A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix,\" *Econometrica*, vol. 55, no. 3, pp. 703–708, 1987.",
+ "campbell2008": "J. Y. Campbell and S. B. Thompson, \"Predicting excess stock returns out of sample: Can anything beat the historical average?,\" *The Review of Financial Studies*, vol. 21, no. 4, pp. 1509–1531, 2008.",
+ "welch2008": "I. Welch and A. Goyal, \"A comprehensive look at the empirical performance of equity premium prediction,\" *The Review of Financial Studies*, vol. 21, no. 4, pp. 1455–1508, 2008.",
+ "kelly2024virtue": "B. Kelly, S. Malamud, and K. Zhou, \"The virtue of complexity in return prediction,\" *The Journal of Finance*, vol. 79, no. 1, pp. 459–503, 2024.",
+ "jiang2021dlstock": "W. Jiang, \"Applications of deep learning in stock market prediction: Recent progress,\" *Expert Systems with Applications*, vol. 184, Art. no. 115537, 2021.",
+ "jozefowicz2015": "R. Jozefowicz, W. Zaremba, and I. Sutskever, \"An empirical exploration of recurrent network architectures,\" in *Proc. 32nd Int. Conf. Machine Learning (ICML)*, 2015, pp. 2342–2350.",
+ "tallec2018chrono": "C. Tallec and Y. Ollivier, \"Can recurrent neural networks warp time?,\" in *Proc. Int. Conf. Learning Representations (ICLR)*, 2018.",
+ "le2015irnn": "Q. V. Le, N. Jaitly, and G. E. Hinton, \"A simple way to initialize recurrent networks of rectified linear units,\" arXiv:1504.00941, 2015.",
+ "gu2022s4": "A. Gu, K. Goel, and C. Ré, \"Efficiently modeling long sequences with structured state spaces,\" in *Proc. Int. Conf. Learning Representations (ICLR)*, 2022.",
+ "zeng2023": "A. Zeng, M. Chen, L. Zhang, and Q. Xu, \"Are transformers effective for time series forecasting?,\" in *Proc. AAAI Conf. Artificial Intelligence*, vol. 37, no. 9, 2023, pp. 11121–11128.",
+ "nie2023patchtst": "Y. Nie, N. H. Nguyen, P. Sinthong, and J. Kalagnanam, \"A time series is worth 64 words: Long-term forecasting with transformers,\" in *Proc. Int. Conf. Learning Representations (ICLR)*, 2023.",
+ "woo2024moirai": "G. Woo, C. Liu, A. Kumar, C. Xiong, S. Savarese, and D. Sahoo, \"Unified training of universal time series forecasting transformers,\" in *Proc. 41st Int. Conf. Machine Learning (ICML)*, 2024.",
+ "yfinance2026": "R. Aroussi, \"yfinance: Download market data from Yahoo! Finance's API,\" Python package, version 1.7.0, 2026. [Online]. Available: https://github.com/ranaroussi/yfinance"
+}

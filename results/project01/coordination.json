@@ -1,0 +1,99 @@
+{
+ "consultations": 405,
+ "kb_backend": "neo4j",
+ "contract_failures": 0,
+ "events_per_consult": {
+  "mean": 14.8,
+  "min": 14,
+  "max": 20
+ },
+ "critic": {
+  "agree": 294,
+  "escalated": 11,
+  "debates_two_rounds": 27,
+  "synthetic_escalated": 10
+ },
+ "rules_raised_level": 30,
+ "levels": {
+  "thấp": 84,
+  "trung bình": 105,
+  "cao": 216
+ },
+ "brfss2024_by_status": {
+  "yes": {
+   "n": 42,
+   "level_cao": 0.8571,
+   "level_thap": 0.0
+  },
+  "prediabetes": {
+   "n": 4,
+   "level_cao": 0.75,
+   "level_thap": 0.0
+  },
+  "no": {
+   "n": 253,
+   "level_cao": 0.3953,
+   "level_thap": 0.2925
+  }
+ },
+ "n_brfss": 300,
+ "n_synthetic": 100,
+ "latency_ms": {
+  "predictor": {
+   "n": 405,
+   "mean": 1.69,
+   "p50": 1.47,
+   "p95": 2.97,
+   "max": 12.46
+  },
+  "knowledge": {
+   "n": 405,
+   "mean": 13.39,
+   "p50": 10.97,
+   "p95": 19.52,
+   "max": 240.08
+  },
+  "guardian": {
+   "n": 405,
+   "mean": 0.06,
+   "p50": 0.05,
+   "p95": 0.13,
+   "max": 0.36
+  },
+  "critic": {
+   "n": 405,
+   "mean": 5.02,
+   "p50": 3.84,
+   "p95": 9.69,
+   "max": 107.98
+  },
+  "coach": {
+   "n": 405,
+   "mean": 40.78,
+   "p50": 32.76,
+   "p95": 67.3,
+   "max": 421.59
+  },
+  "reporter": {
+   "n": 405,
+   "mean": 1347.66,
+   "p50": 1170.78,
+   "p95": 1625.68,
+   "max": 8686.63
+  },
+  "doctor": {
+   "n": 405,
+   "mean": 0.2,
+   "p50": 0.18,
+   "p95": 0.33,
+   "max": 1.14
+  },
+  "total": {
+   "n": 405,
+   "mean": 1408.81,
+   "p50": 1219.86,
+   "p95": 1690.44,
+   "max": 8963.83
+  }
+ }
+}

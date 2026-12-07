@@ -1,6 +1,6 @@
 """Giải thích kết quả: "đổi một chỉ số thì nguy cơ đổi bao nhiêu" bằng cách chạy lại chính mô hình MLP với hồ sơ đã sửa.
 
-Mô hình không dùng đường huyết làm đầu vào, nên các chỉ số có thể đổi ở đây là cân nặng, hút thuốc, vận động, trái cây, rau, rượu bia,
+Mô hình không dùng đường huyết làm đầu vào, nên các chỉ số có thể đổi ở đây là cân nặng, hút thuốc, vận động, rượu bia,
 huyết áp, mỡ máu. Kết quả là thay đổi theo mô hình trên dữ liệu khảo sát, không phải lời hứa về hiệu quả điều trị với từng người.
 
 =====================  BẢN ĐỒ FILE (thầy hỏi "chức năng what-if / 'nếu tôi giảm cân thì sao' ở đâu" thì mở file này)  =====================
@@ -21,9 +21,8 @@ from __future__ import annotations
 from .data import bmi, normalize
 
 # Chỉ số được phép thay đổi -> kiểu dữ liệu ép khi nhận từ API (float cho cân nặng, bool cho còn lại).
-KNOBS = {"weight_kg": float, "smoker": bool, "phys_activity": bool, "fruits_daily": bool, "veggies_daily": bool, "heavy_alcohol": bool,
-         "high_bp": bool, "high_chol": bool}
-LABEL = {"weight_kg": "cân nặng", "smoker": "hút thuốc", "phys_activity": "vận động", "fruits_daily": "ăn trái cây", "veggies_daily": "ăn rau",
+KNOBS = {"weight_kg": float, "smoker": bool, "phys_activity": bool, "heavy_alcohol": bool, "high_bp": bool, "high_chol": bool}
+LABEL = {"weight_kg": "cân nặng", "smoker": "hút thuốc", "phys_activity": "vận động",
          "heavy_alcohol": "uống nhiều rượu bia", "high_bp": "huyết áp cao", "high_chol": "mỡ máu cao"}
 
 

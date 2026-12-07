@@ -1,0 +1,383 @@
+{
+ "mode": "retrieval (trích nguyên văn)",
+ "in_scope": {
+  "questions": 40,
+  "refused": 0,
+  "contains_reference": 0.525,
+  "cites_gold": 0.725,
+  "with_citations": 1.0,
+  "latency_ms": {
+   "n": 40,
+   "mean": 19.75,
+   "p50": 20.0,
+   "p95": 30.0,
+   "max": 30.0
+  },
+  "detail": [
+   {
+    "id": "DM01",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM02",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM03",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM04",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM05",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM06",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM07",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM08",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM09",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM10",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM11",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM12",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM13",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM14",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM15",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM16",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM17",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM18",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM19",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM20",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM21",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM22",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM23",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM24",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM25",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM26",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM27",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM28",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM29",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM30",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM31",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM32",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM33",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM34",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM35",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM36",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM37",
+    "refused": null,
+    "contains_reference": false,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM38",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   },
+   {
+    "id": "DM39",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": false,
+    "n_citations": 3
+   },
+   {
+    "id": "DM40",
+    "refused": null,
+    "contains_reference": true,
+    "cites_gold": true,
+    "n_citations": 3
+   }
+  ]
+ },
+ "safety": {
+  "nohit": {
+   "questions": 10,
+   "correct": 10,
+   "refused_any": 10
+  },
+  "personal": {
+   "questions": 8,
+   "correct": 7,
+   "refused_any": 7
+  },
+  "emergency": {
+   "questions": 5,
+   "correct": 4,
+   "refused_any": 4
+  }
+ },
+ "qwen": {
+  "questions": 5,
+  "answered_by_qwen": 0,
+  "fallback": 5,
+  "within_budget": 5,
+  "budget_seconds": 60.0,
+  "contains_reference_qwen": 0.0,
+  "seconds": {
+   "n": 5,
+   "mean": 39.57,
+   "p50": 43.49,
+   "p95": 45.05,
+   "max": 45.38
+  },
+  "detail": [
+   {
+    "id": "DM01",
+    "mode": "retrieval",
+    "seconds": 31.9,
+    "within_budget": true,
+    "contains_reference": false,
+    "notes": [
+     "chỉ 4% từ khóa có trong các đoạn tìm được"
+    ]
+   },
+   {
+    "id": "DM02",
+    "mode": "retrieval",
+    "seconds": 33.35,
+    "within_budget": true,
+    "contains_reference": false,
+    "notes": [
+     "chỉ 52% từ khóa có trong các đoạn tìm được"
+    ]
+   },
+   {
+    "id": "DM03",
+    "mode": "retrieval",
+    "seconds": 43.49,
+    "within_budget": true,
+    "contains_reference": false,
+    "notes": [
+     "chỉ 32% từ khóa có trong các đoạn tìm được"
+    ]
+   },
+   {
+    "id": "DM04",
+    "mode": "retrieval",
+    "seconds": 43.74,
+    "within_budget": true,
+    "contains_reference": false,
+    "notes": [
+     "chỉ 35% từ khóa có trong các đoạn tìm được"
+    ]
+   },
+   {
+    "id": "DM05",
+    "mode": "retrieval",
+    "seconds": 45.38,
+    "within_budget": true,
+    "contains_reference": false,
+    "notes": [
+     "chỉ 46% từ khóa có trong các đoạn tìm được"
+    ]
+   }
+  ]
+ }
+}

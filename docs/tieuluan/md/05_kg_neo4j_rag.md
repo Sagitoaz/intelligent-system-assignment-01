@@ -7,9 +7,9 @@ Các chương trước dạy máy học từ **số liệu**: bảng khảo sát
 - **Knowledge Graph (KG, đồ thị tri thức)**: lưu tri thức thành các nút (thực thể) nối với nhau bằng cạnh (quan hệ), lưu trong cơ sở dữ liệu đồ thị **Neo4j** và truy vấn bằng ngôn ngữ **Cypher**.
 - **Retrieval-Augmented Generation (RAG, sinh có truy hồi)**: trước khi mô hình ngôn ngữ trả lời, hệ thống đi tìm các đoạn tài liệu liên quan rồi đưa cho mô hình đọc, để câu trả lời bám vào nguồn thay vì dựa vào trí nhớ.
 
-Toàn bộ chương dùng **một bài toán xuyên suốt**: trợ lý tri thức về bệnh tiểu đường, cũng là nền tảng tri thức của Project 01. Điểm mới so với các bài tập trước là quy mô và độ mới của dữ liệu: KG gồm {{v:kg.nodes}} nút và {{v:kg.edges}} cạnh, dựng từ sáu nguồn công khai, trong đó có khảo sát CDC BRFSS 2025, khám và xét nghiệm NHANES 2021–2023 và {{v:kg.Article}} bài báo PubMed xuất bản 2024–2026.
+Toàn bộ chương dùng **một bài toán xuyên suốt**: trợ lý tri thức về bệnh tiểu đường, cũng là nền tảng tri thức của Project 01. Đặc điểm của KG là quy mô và độ mới của dữ liệu: KG gồm {{v:kg.nodes}} nút và {{v:kg.edges}} cạnh, dựng từ sáu nguồn công khai, trong đó có khảo sát CDC BRFSS 2025, khám và xét nghiệm NHANES 2021–2023 và {{v:kg.Article}} bài báo PubMed xuất bản 2024–2026.
 
-> **Hiểu nhanh.** KG giống một tấm bản đồ khái niệm: mỗi khái niệm là một điểm, mỗi mối quan hệ là một mũi tên có tên. RAG giống một sinh viên được phép mở tài liệu khi làm bài: trước khi viết, tìm đúng trang cần đọc, rồi trả lời và ghi rõ trang nào.
+Có thể hình dung KG như một bản đồ khái niệm: mỗi khái niệm là một điểm, mỗi mối quan hệ là một mũi tên có tên. RAG giống người được phép mở tài liệu khi làm bài: trước khi viết, tìm đúng trang cần đọc, rồi trả lời và ghi rõ nguồn.
 
 ## 5.2. Knowledge Graph: thực thể, quan hệ, thuộc tính và bộ ba
 
@@ -27,10 +27,38 @@ Khác với cơ sở dữ liệu quan hệ (bảng và khóa ngoại), KG coi **
 
 Cách biểu diễn tri thức nguyên thủy nhất là **bộ ba (triple)** *(chủ ngữ, vị ngữ, tân ngữ)*, chuẩn hóa trong mô hình RDF của W3C. Mỗi bộ ba là một câu khẳng định tối giản; một tập bộ ba chính là một đồ thị: chủ ngữ và tân ngữ là nút, vị ngữ là cạnh có hướng. Bảng 5.1 là các bộ ba (hai bộ ba cho mỗi loại quan hệ) lấy trực tiếp từ KG của chương bằng truy vấn Cypher trong tệp `neo4j_db/cypher_exam/Q19_Q20_knowledge_graph_triples.cypher`.
 
-Bảng 5.1. Các bộ ba trong lõi tri thức tiểu đường, hai bộ ba cho mỗi loại quan hệ (kết quả truy vấn Cypher chạy thật).
+Bảng 5.1. Các bộ ba trong lõi tri thức tiểu đường, hai bộ ba cho mỗi loại quan hệ (kết quả truy vấn Cypher trên KG).
 {{t:q20}}
 
 Bộ ba thuần túy (RDF) có một hạn chế: muốn ghi thêm "tiêu chuẩn A1C ≥ 6,5%" cho quan hệ chẩn đoán, phải biến chính quan hệ đó thành một nút trung gian (kỹ thuật *reification*), làm đồ thị phình to và khó đọc. Mô hình **property graph** mà Neo4j dùng giải quyết điều này bằng cách cho phép quan hệ mang thuộc tính.
+
+:::question 19
+What is a Knowledge Graph? Explain entities, relationships, properties, and attributes. Give an example from the diabetes domain. (Knowledge Graph là gì? Giải thích thực thể, quan hệ, thuộc tính. Cho ví dụ trong miền tiểu đường.)
+:::
+:::answer
+**Trả lời ngắn.** Knowledge Graph là cách lưu tri thức dưới dạng đồ thị: **thực thể** là nút, **quan hệ** là cạnh có hướng và có tên, **thuộc tính** là cặp khóa – giá trị gắn trên nút hoặc cạnh.
+
+**Giải thích.** Thực thể là thứ gọi tên được (bệnh "Tiểu đường típ 2", thuốc "Metformin", một bệnh nhân). Quan hệ nói hai thực thể liên quan thế nào (*Metformin* `TREATS` *Tiểu đường típ 2*). Thuộc tính mô tả chi tiết: nút bệnh nhân có `age = 53`, cạnh `DIAGNOSED_BY` có `criterion = "A1C ≥ 6,5%"`. "Attribute" và "property" thường dùng như nhau; trong Neo4j gọi là property.
+
+**Ví dụ từ KG của đề tài.** KG của chương có {{v:kg.nodes}} nút. Câu `MATCH (d:Disease {id:'disease:type2'})-[r]-(x) RETURN type(r), labels(x)[0], count(*)` (tệp `Q19_Q20_knowledge_graph_triples.cypher`) cho thấy nút típ 2 nối với bệnh nhân (DIAGNOSED_WITH), bài báo (ABOUT), gen (ASSOCIATES), thuốc điều trị (TREATS), thuốc chống chỉ định (CONTRAINDICATED_FOR), yếu tố phơi nhiễm (LINKED_TO), yếu tố nguy cơ (INCREASES_RISK_OF) và kiểu hình (HAS_PHENOTYPE): mười sáu loại quan hệ từ năm nguồn khác nhau. Xem mục 5.2 và Hình 5.3.
+:::
+
+:::question 20
+Explain the graph representation of knowledge using subject–predicate–object triples. Construct at least five triples for a simple diabetes Knowledge Graph. (Biểu diễn tri thức bằng bộ ba chủ ngữ – vị ngữ – tân ngữ; dựng ít nhất 5 bộ ba.)
+:::
+:::answer
+**Trả lời ngắn.** Mỗi mẩu tri thức là một câu tối giản *(chủ ngữ, vị ngữ, tân ngữ)*: chủ ngữ và tân ngữ thành hai nút, vị ngữ thành cạnh có hướng nối chúng. Tập hợp nhiều bộ ba chính là một đồ thị.
+
+**Các bộ ba lấy từ KG của đề tài (Bảng 5.1):**
+- (Thừa cân, `INCREASES_RISK_OF`, Tiểu đường típ 2)
+- (Tiểu đường, `HAS_SYMPTOM`, Khát nước nhiều)
+- (Tiểu đường, `DIAGNOSED_BY`, Xét nghiệm A1C)
+- (Tiểu đường, `HAS_COMPLICATION`, Tổn thương mắt)
+- (Tiểu đường típ 2, `MANAGED_BY`, Vận động đều đặn)
+- (Metformin, `TREATS`, Tiểu đường típ 2) – từ PrimeKG
+
+**Hạn chế của bộ ba thuần.** Bộ ba thuần (RDF) không gắn được thuộc tính lên quan hệ; muốn ghi "A1C ≥ 6,5%" phải thêm nút trung gian. Neo4j dùng property graph nên ghi thẳng `criterion` lên cạnh `DIAGNOSED_BY`.
+:::
 
 ## 5.3. Neo4j và mô hình property graph
 
@@ -43,7 +71,7 @@ Neo4j là hệ quản trị cơ sở dữ liệu đồ thị phổ biến nhất
 3. **Thuộc tính (property)**: cặp khóa – giá trị gắn trên **cả nút lẫn quan hệ**. Giá trị có thể là số, chuỗi, ngày, danh sách, thậm chí vector số thực (dùng cho tìm kiếm theo nghĩa ở mục 5.7).
 4. **Chỉ mục và ràng buộc (index, constraint)**: giúp tìm nút bắt đầu nhanh và đảm bảo không trùng khóa.
 
-Bảng 5.2 minh họa ý (3): một bệnh nhân thật trong NHANES 2021–2023 (nữ, 53 tuổi) là **một** nút `:Patient`; mười kết quả xét nghiệm của bà **không** được lưu thành mười cột như trong bảng tính mà thành mười cạnh `HAS_MEASUREMENT` tới các nút chỉ số dùng chung, mỗi cạnh mang thuộc tính `value`.
+Bảng 5.2 minh họa ý (3): một bệnh nhân trong NHANES 2021–2023 (nữ, 53 tuổi) là **một** nút `:Patient`; mười kết quả xét nghiệm của bà **không** được lưu thành mười cột như trong bảng tính mà thành mười cạnh `HAS_MEASUREMENT` tới các nút chỉ số dùng chung, mỗi cạnh mang thuộc tính `value`.
 
 Bảng 5.2. Thuộc tính nằm trên quan hệ: kết quả xét nghiệm của bệnh nhân NHANES 135957.
 {{t:q21a}}
@@ -58,10 +86,21 @@ Neo4j là cơ sở dữ liệu **đồ thị gốc (native graph)**: trên đĩa
 
 Thuộc tính được lưu riêng trong kho thuộc tính, nhãn và tên quan hệ được mã hóa thành số nguyên (token) để tiết kiệm bộ nhớ. Bảng 5.3 là số nút theo nhãn của cơ sở dữ liệu đã dựng.
 
-Bảng 5.3. Số nút theo nhãn trong Neo4j (truy vấn `Q21b`, chạy thật).
+Bảng 5.3. Số nút theo nhãn trong Neo4j (truy vấn `Q21b`).
 {{t:q21b}}
 
 ![Hình 5.1. Một lát cắt của KG quanh bệnh nhân NHANES 135957, chụp từ Neo4j Browser: nút bệnh nhân (nâu) nối tới 10 chỉ số xét nghiệm (xanh lam), 5 yếu tố nguy cơ (xanh ngọc); từ yếu tố nguy cơ, KG đi tiếp tới bệnh bị tăng nguy cơ và lời khuyên (hồng).](../../../figures/neo4j/02_patient_slice.png){w=16}
+
+:::question 21
+What is Neo4j? Explain the property graph model. How are nodes, relationships, and properties stored and represented? (Neo4j là gì? Mô hình property graph; nút, quan hệ, thuộc tính được lưu và biểu diễn thế nào?)
+:::
+:::answer
+**Trả lời ngắn.** Neo4j là cơ sở dữ liệu đồ thị gốc. Mô hình property graph có: **nút** mang một hoặc nhiều **nhãn** (`:Patient`, `:Passage:Document`); **quan hệ** có đúng một **loại** và một **chiều**; **thuộc tính** (khóa – giá trị) gắn trên cả nút lẫn quan hệ.
+
+**Lưu trữ.** Mỗi nút lưu con trỏ tới danh sách quan hệ của nó, mỗi quan hệ trỏ tới nút đầu, nút cuối và quan hệ kế tiếp (index-free adjacency). Vì vậy đi từ nút sang láng giềng tốn thời gian gần như không đổi, không cần tra chỉ mục cho từng bước như phép JOIN. Chỉ mục chỉ dùng để tìm điểm xuất phát. Thuộc tính lưu trong kho riêng; nhãn và tên quan hệ được mã hóa thành số.
+
+**Ví dụ.** Bệnh nhân NHANES 135957 là một nút `:Patient {age: 53, sex: 'female'}`; mười kết quả xét nghiệm là mười cạnh `HAS_MEASUREMENT {value: ...}` tới các nút chỉ số dùng chung (Bảng 5.2, Hình 5.1). Trong Neo4j Browser, nút được tô màu theo nhãn, cạnh ghi tên loại quan hệ.
+:::
 
 ## 5.4. Cypher: ngôn ngữ truy vấn đồ thị
 
@@ -80,7 +119,7 @@ Bảng 5.4. Các mệnh đề Cypher cơ bản.
 | `WITH`, `ORDER BY`, `LIMIT` | nối các bước, sắp xếp, giới hạn | `WITH p ORDER BY p.age LIMIT 5` |
 | `CALL ... YIELD` | gọi thủ tục / chỉ mục | `CALL db.index.vector.queryNodes(...)` |
 
-Đoạn mã dưới (tệp `Q22_cypher_create_patient_disease.cypher`) tạo một bệnh nhân, một bệnh và quan hệ giữa chúng, truy vấn lại, rồi nối bệnh nhân vào nút bệnh **thật** trong KG bằng `MERGE`:
+Đoạn mã dưới (tệp `Q22_cypher_create_patient_disease.cypher`) tạo một bệnh nhân, một bệnh và quan hệ giữa chúng, truy vấn lại, rồi nối bệnh nhân vào nút bệnh đã có trong KG bằng `MERGE`:
 
 ```
 // 1. Tạo bệnh nhân, bệnh và quan hệ có thuộc tính
@@ -92,7 +131,7 @@ CREATE (p)-[:DIAGNOSED_WITH {year: 2026, by_test: 'A1C 7,1%'}]->(d);
 MATCH (p:Patient:Demo)-[r:DIAGNOSED_WITH]->(d:Disease:Demo)
 RETURN p.name, p.age, r.year, d.name_vi;
 
-// 3. Nối vào nút bệnh thật của KG, không tạo bản trùng
+// 3. Nối vào nút bệnh có sẵn trong KG, không tạo bản trùng
 MATCH (p:Patient:Demo {id: 'demo:patient:an'}), (real:Disease {id: 'disease:type2'})
 MERGE (p)-[:DIAGNOSED_WITH]->(real)
 RETURN p.name, real.name_vi, COUNT { (real)--() } AS so_quan_he, COUNT { (real)<-[:TREATS]-() } AS so_thuoc;
@@ -101,9 +140,27 @@ RETURN p.name, real.name_vi, COUNT { (real)--() } AS so_quan_he, COUNT { (real)<
 MATCH (n:Demo) DETACH DELETE n;
 ```
 
-Chạy thật cho kết quả: bước 2 trả "Bệnh nhân An – 52 – 2026 – Tiểu đường típ 2 (minh họa)"; bước 3 cho biết nút típ 2 thật đã nối với {{v:q22c.rels}} quan hệ, trong đó {{v:q22c.drugs}} thuốc điều trị (PrimeKG) và {{v:q22c.papers}} bài báo (PubMed), nên bệnh nhân mới "thừa hưởng" ngay toàn bộ tri thức đó chỉ bằng một cạnh. Hình 5.2 là kết quả bước 1 trong Neo4j Browser.
+Kết quả thực thi: bước 2 trả "Bệnh nhân An – 52 – 2026 – Tiểu đường típ 2 (minh họa)"; bước 3 cho biết nút típ 2 của KG đã nối với {{v:q22c.rels}} quan hệ, trong đó {{v:q22c.drugs}} thuốc điều trị (PrimeKG) và {{v:q22c.papers}} bài báo (PubMed), nên bệnh nhân mới "thừa hưởng" ngay toàn bộ tri thức đó chỉ bằng một cạnh. Hình 5.2 là kết quả bước 1 trong Neo4j Browser.
 
 ![Hình 5.2. Kết quả câu lệnh CREATE trong Neo4j Browser: hai nút và một quan hệ có thuộc tính year.](../../../figures/neo4j/09_create_demo.png){w=13}
+
+:::question 22
+Explain the basic Cypher query language. Write Cypher queries to create a Patient, a Disease, and a relationship between them. Then retrieve the corresponding information. (Cypher cơ bản; tạo Patient, Disease và quan hệ, rồi truy vấn lại.)
+:::
+:::answer
+**Trả lời ngắn.** Cypher là ngôn ngữ truy vấn khai báo của Neo4j, viết mẫu đồ thị như hình vẽ: `(nút:Nhãn {thuộc_tính})-[:QUAN_HE]->(nút)`. Các mệnh đề chính: `CREATE`, `MATCH`, `WHERE`, `RETURN`, `MERGE`, `SET`, `DELETE`.
+
+```
+CREATE (p:Patient {id: 'p1', name: 'Bệnh nhân An', age: 52})
+CREATE (d:Disease {id: 'd1', name: 'Type 2 diabetes'})
+CREATE (p)-[:DIAGNOSED_WITH {year: 2026, by_test: 'A1C 7,1%'}]->(d);
+
+MATCH (p:Patient {id: 'p1'})-[r:DIAGNOSED_WITH]->(d:Disease)
+RETURN p.name, p.age, r.year, r.by_test, d.name;
+```
+
+**Giải thích.** `CREATE` tạo hai nút và một cạnh có thuộc tính; `MATCH` tìm đúng mẫu "bệnh nhân p1 được chẩn đoán bệnh gì" và `RETURN` lấy thuộc tính. Nếu muốn không tạo trùng khi chạy lại thì dùng `MERGE` thay cho `CREATE`. Kết quả thực thi và ảnh Neo4j Browser ở mục 5.4, Hình 5.2; tệp `Q22_cypher_create_patient_disease.cypher`.
+:::
 
 ## 5.5. Thiết kế Knowledge Graph cho bệnh tiểu đường
 
@@ -133,7 +190,7 @@ Bảng 5.5. Sáu nguồn dữ liệu của KG.
 | CDC BRFSS [@cdc_brfss2025] | **2025** | người trả lời khảo sát: yếu tố nguy cơ, chẩn đoán, bang | {{v:brfss.valid}} người hợp lệ (mẫu 91,6 nghìn vào KG) |
 | CDC NHANES [@cdc_nhanes2023] | **08/2021–08/2023** | người được khám và xét nghiệm máu | {{v:nhanes.rows}} người lớn |
 
-Hai bộ dữ liệu cũ hơn đã dùng ở bản trước (Hetionet 2017, bệnh án 130 bệnh viện 1999–2008) được thay bằng PrimeKG và NHANES vì mới hơn và giàu thông tin hơn: PrimeKG có đủ các thuốc thế hệ mới như semaglutide, empagliflozin; NHANES có xét nghiệm thật thay vì chỉ có mã chẩn đoán. BRFSS 2025 được chọn thay vì 2024 vì câu hỏi về huyết áp cao và cholesterol cao chỉ được hỏi vào năm lẻ. Tỉ lệ tiểu đường có trọng số khảo sát tính trên BRFSS 2025 là {{v:brfss.prevalence}}, khớp với số liệu công bố của CDC.
+Các bộ dữ liệu phổ biến nhưng cũ (Hetionet 2017, bệnh án 130 bệnh viện Hoa Kỳ 1999–2008) không được dùng; PrimeKG và NHANES được chọn vì mới hơn và giàu thông tin hơn: PrimeKG có đủ các thuốc thế hệ mới như semaglutide, empagliflozin; NHANES có kết quả xét nghiệm máu thay vì chỉ có mã chẩn đoán. BRFSS 2025 được chọn thay vì 2024 vì câu hỏi về huyết áp cao và cholesterol cao chỉ được hỏi vào năm lẻ. Tỉ lệ tiểu đường có trọng số khảo sát tính trên BRFSS 2025 là {{v:brfss.prevalence}}, khớp với số liệu công bố của CDC.
 
 ### 5.5.3. Quy trình dựng và quản lý nguồn gốc
 
@@ -141,9 +198,27 @@ Mỗi nguồn được dịch về cùng một dạng "túi đồ thị" (`Graph
 
 ![Hình 5.4. Quy trình dựng KG: sáu nguồn → túi đồ thị có mã nút thống nhất → Neo4j (ràng buộc khóa, chỉ mục full-text và vector) → truy vấn Cypher, Graph-RAG và các agent của Project 01.](../../../figures/tieuluan/ch5_kg_rag/ch5_pipeline.png){w=16}
 
+:::question 23
+Design a simple Knowledge Graph for diabetes. Identify appropriate entities and relationships among patients, symptoms, risk factors, measurements, diseases, and recommendations. (Thiết kế KG tiểu đường gồm bệnh nhân, triệu chứng, yếu tố nguy cơ, chỉ số, bệnh, lời khuyên.)
+:::
+:::answer
+**Trả lời ngắn.** Sáu nhóm thực thể nối quanh nút **Disease**:
+
+- `(Patient)-[:HAS_RISK_FACTOR]->(RiskFactor)-[:INCREASES_RISK_OF]->(Disease)`
+- `(Patient)-[:HAS_MEASUREMENT {value}]->(Measurement)<-[:MEASURES]-(Test)<-[:DIAGNOSED_BY {criterion}]-(Disease)`
+- `(Patient)-[:DIAGNOSED_WITH]->(Disease)-[:HAS_SYMPTOM]->(Symptom)`
+- `(Disease)-[:MANAGED_BY|PREVENTED_BY]->(Recommendation)-[:REDUCES]->(RiskFactor)`
+
+Mở rộng thêm `Complication`, `Compound` (thuốc), `Gene`, và tài liệu `Passage`/`Article` để RAG trích dẫn (Hình 5.3).
+
+**Lý do thiết kế.** Chỉ số đo là nút dùng chung, giá trị nằm trên cạnh, nên một truy vấn nối được số đo của bệnh nhân với ngưỡng chẩn đoán. Lời khuyên nối vào cả bệnh lẫn yếu tố nguy cơ, nên từ hồ sơ một người đi được tới lời khuyên phù hợp (Bảng 5.6).
+
+**Bản đã cài.** {{v:kg.Patient}} bệnh nhân (BRFSS 2025 và NHANES 2021–2023), {{v:kg.Measurement}} loại chỉ số, {{v:kg.Compound}} thuốc, {{v:kg.Gene}} gen, {{v:kg.Article}} bài báo; mã nút thống nhất (`disease:type2`) giúp sáu nguồn nối vào nhau.
+:::
+
 ## 5.6. Truy xuất và suy luận trên Neo4j
 
-Suy luận trên KG nghĩa là **đi theo nhiều cạnh liên tiếp** để rút ra điều không được ghi trực tiếp ở một nút nào. Tệp `Q24_multi_hop_reasoning.cypher` gồm bảy truy vấn; dưới đây là bốn truy vấn tiêu biểu, tất cả đều chạy trên dữ liệu thật.
+Suy luận trên KG nghĩa là **đi theo nhiều cạnh liên tiếp** để rút ra điều không được ghi trực tiếp ở một nút nào. Tệp `Q24_multi_hop_reasoning.cypher` gồm bảy truy vấn; dưới đây là bốn truy vấn tiêu biểu, thực thi trên KG đã dựng.
 
 **(a) Ba bước: bệnh nhân → yếu tố nguy cơ → bệnh → lời khuyên.**
 
@@ -157,7 +232,7 @@ RETURN r.name_vi, d.name_vi, collect(DISTINCT rec.name_vi);
 Bảng 5.6. Kết quả truy vấn (a): lời khuyên được suy ra từ yếu tố nguy cơ của bệnh nhân.
 {{t:q24a}}
 
-**(b) Phát hiện người mắc tiểu đường chưa được chẩn đoán.** KG biết "tiểu đường được chẩn đoán khi A1C ≥ 6,5%" (thuộc tính trên cạnh `DIAGNOSED_BY`). Truy vấn áp chính ngưỡng đó lên kết quả xét nghiệm thật của những bệnh nhân NHANES **chưa có** cạnh `DIAGNOSED_WITH`:
+**(b) Phát hiện người mắc tiểu đường chưa được chẩn đoán.** KG biết "tiểu đường được chẩn đoán khi A1C ≥ 6,5%" (thuộc tính trên cạnh `DIAGNOSED_BY`). Truy vấn áp chính ngưỡng đó lên kết quả xét nghiệm của những bệnh nhân NHANES **chưa có** cạnh `DIAGNOSED_WITH`:
 
 ```
 MATCH (d:Disease {id:'disease:diabetes'})-[c:DIAGNOSED_BY]->(:Test)-[:MEASURES]->(m:Measurement {id:'measure:hba1c'})
@@ -177,6 +252,26 @@ Kết quả: {{v:q24g.count}} người có A1C trung bình {{v:q24g.a1c}}% nhưn
 ![Hình 5.6. Chuỗi suy luận bốn bước trong Neo4j Browser: Hút thuốc → làm tăng nguy cơ típ 2 → típ 2 là một dạng tiểu đường → tiểu đường gây sáu biến chứng.](../../../figures/neo4j/03_reasoning_path.png){w=15}
 
 Cũng cần nói rõ giới hạn: KG chỉ "suy luận" đúng những gì đã được nối; nó không tự phát hiện quan hệ nhân quả mới, và chất lượng phụ thuộc vào nguồn. Về mặt lý thuyết, có thể gắn **độ tin cậy** cho cạnh và suy luận với xác suất dạng khoảng như hướng nghiên cứu về cơ sở tri thức có bất định của Phan Đình Diệu và Trần Đình Quế [@dieu1994kb]; bản cài đặt hiện tại dùng cạnh xác định (đúng/sai) để đơn giản.
+
+:::question 24
+Explain how Neo4j can support knowledge retrieval and reasoning. Give an example of traversing multiple relationships to retrieve relevant information. (Neo4j hỗ trợ truy xuất và suy luận thế nào? Ví dụ đi qua nhiều quan hệ.)
+:::
+:::answer
+**Trả lời ngắn.** Suy luận trên KG là đi theo nhiều cạnh liên tiếp để rút ra điều không ghi trực tiếp ở nút nào. Neo4j làm việc này nhanh nhờ index-free adjacency, và Cypher viết được đường đi nhiều bước trong một mẫu.
+
+**Ví dụ 1 (4 bước, Hình 5.6):** Hút thuốc `INCREASES_RISK_OF` típ 2 `IS_A` tiểu đường `HAS_COMPLICATION` tổn thương mắt → hút thuốc gián tiếp làm tăng nguy cơ biến chứng mắt.
+
+**Ví dụ 2 (phát hiện chưa chẩn đoán):**
+```
+MATCH (:Disease {id:'disease:diabetes'})-[c:DIAGNOSED_BY]->(:Test)-[:MEASURES]->(m:Measurement {id:'measure:hba1c'})
+MATCH (p:Patient)-[v:HAS_MEASUREMENT]->(m)
+WHERE v.value >= 6.5 AND NOT EXISTS { (p)-[:DIAGNOSED_WITH]->() }
+RETURN count(p)
+```
+Kết quả: {{v:q24g.count}} người NHANES có A1C trung bình {{v:q24g.a1c}}% nhưng chưa được chẩn đoán. Ngưỡng nằm trong KG, không viết cứng trong code.
+
+**Ví dụ 3:** từ yếu tố nguy cơ của một bệnh nhân suy ra lời khuyên (Bảng 5.6); thuốc điều trị và thuốc chống chỉ định cho típ 2 ({{v:q24c.treat}} và {{v:q24c.contra}} thuốc).
+:::
 
 ## 5.7. RAG: kiến trúc và các bước
 
@@ -199,6 +294,33 @@ Hình 5.7 tóm tắt hai luồng của một hệ RAG.
 7. **Sinh câu trả lời (generation)**: mô hình Qwen2.5-1.5B-Instruct [@qwen2024] chạy trên CPU được dặn "chỉ trả lời dựa trên tài liệu đánh số, trích dẫn [n], nếu tài liệu không có thì nói không đủ thông tin".
 8. **Chốt chặn**: nếu đoạn tốt nhất có độ tương đồng cosin dưới 0,45 thì hệ từ chối ngay, không gọi mô hình.
 
+:::question 25
+What is Retrieval-Augmented Generation (RAG)? Explain why a RAG system combines information retrieval with a Large Language Model. (RAG là gì? Vì sao kết hợp truy hồi thông tin với LLM?)
+:::
+:::answer
+**Trả lời ngắn.** RAG = trước khi LLM trả lời, hệ thống **tìm** các đoạn tài liệu liên quan rồi đưa cho LLM **đọc**; LLM chỉ viết dựa trên các đoạn đó và trích dẫn nguồn.
+
+**Vì sao kết hợp.** LLM một mình có ba vấn đề: bịa (ảo giác), tri thức cũ, không biết dựa vào đâu. Truy hồi một mình chỉ trả về đoạn văn, chưa trả lời thành câu. Kết hợp lại: truy hồi lo **đúng và mới** (kho cập nhật được), LLM lo **diễn đạt**; trích dẫn giúp **kiểm chứng**.
+
+**Bằng chứng thực nghiệm.** Với cùng Qwen2.5-1.5B, ROUGE-L so với câu trả lời chuẩn là {{v:gen.rouge_l_closed}} khi không có RAG và {{v:gen.rouge_l_rag}} khi có Graph-RAG; câu ngoài phạm vi bị từ chối {{v:gen.refused_out_of_scope}} (Bảng 5.10).
+:::
+
+:::question 26
+Describe the complete architecture of a RAG system. Explain document ingestion, text chunking, embedding generation, vector storage, retrieval, and response generation. (Kiến trúc đầy đủ của RAG.)
+:::
+:::answer
+**Trả lời theo Hình 5.7.**
+
+1. **Nạp tài liệu:** thu văn bản + nguồn ({{v:ret.corpus}} đoạn: NIDDK/CDC, MedQuAD, PubMed 2024–2026).
+2. **Chia đoạn:** cắt thành đoạn vài trăm từ, gối 20%; thí nghiệm Bảng 5.9 cho thấy độ dài đoạn ảnh hưởng rõ tới hit@5.
+3. **Tạo vector:** MiniLM đổi mỗi đoạn thành 384 số đã chuẩn hóa.
+4. **Lưu vector:** thuộc tính `embedding` của nút `:Document` trong Neo4j, chỉ mục HNSW (tìm gần đúng k láng giềng gần nhất rất nhanh).
+5. **Truy hồi:** câu hỏi → vector → lấy k đoạn gần nhất; kết hợp từ khóa (BM25) và KG.
+6. **Sinh:** ghép 3 đoạn đánh số vào lời dặn, Qwen trả lời có trích dẫn; chốt chặn từ chối khi cosin tốt nhất < 0,45.
+
+Luồng 1–4 chạy một lần (hoặc khi thêm tài liệu), luồng 5–6 chạy mỗi câu hỏi. Mã: `neo4j_db/embed.py`, `tieuluan/ch5_kg_rag/retrieval.py`, `generate.py`.
+:::
+
 ## 5.8. So sánh truy hồi theo từ khóa, vector và Knowledge Graph
 
 ### 5.8.1. Ba cách truy hồi
@@ -215,7 +337,7 @@ trong đó f(t,d) là số lần t xuất hiện trong d, |d| là độ dài đo
 
 $$ \mathrm{RRF}(d)=\sum_{r\in\{\mathrm{BM25},\,\mathrm{vector}\}}\frac{1}{60+\mathrm{rank}_r(d)} $$ (5.2)
 
-rồi cộng thêm β·|Q ∩ C(d)| / |Q| cho đoạn d, với Q là tập khái niệm trong câu hỏi và C(d) là tập khái niệm nối với d. Hệ số β được **chọn trên tập phát triển NIDDK-40** (β = {{v:ret.beta}}) rồi giữ nguyên khi chấm tập kiểm tra MedQuAD, để kết quả không bị "chỉnh cho đẹp".
+rồi cộng thêm β·|Q ∩ C(d)| / |Q| cho đoạn d, với Q là tập khái niệm trong câu hỏi và C(d) là tập khái niệm nối với d. Hệ số β được **chọn trên tập phát triển NIDDK-40** (β = {{v:ret.beta}}) rồi giữ nguyên khi chấm tập kiểm tra MedQuAD, để tham số không được chọn trên chính tập kiểm tra.
 
 ### 5.8.2. Kết quả trên 385 câu hỏi có đáp án
 
@@ -245,6 +367,17 @@ Bảng 5.9. hit@5 trên MedQuAD khi cắt câu trả lời thành đoạn có đ
 ![Hình 5.9. hit@5 theo độ dài đoạn của ba cách truy hồi.](../../../figures/tieuluan/ch5_kg_rag/ch5_chunking.png){w=13}
 
 {{v:chunk.discussion}}
+
+:::question 27
+Compare traditional keyword retrieval, vector similarity search, and Knowledge Graph retrieval. What are their advantages and limitations? (So sánh truy hồi từ khóa, vector, KG.)
+:::
+:::answer
+**Tóm tắt (Bảng 5.8).** Từ khóa: nhanh, giải thích được, chính xác với tên riêng, nhưng trượt khi khác từ. Vector: hiểu đồng nghĩa, nhưng khó giải thích và có thể trả đoạn "na ná". KG: suy luận nhiều bước và truy vết nguồn, nhưng chỉ biết những gì đã được nối và tốn công dựng.
+
+**Số liệu thực nghiệm (Bảng 5.7, kho {{v:ret.corpus}} đoạn).** {{v:ret.q27_summary}}
+
+**Kết luận.** Không có cách nào thắng mọi trường hợp; hệ thực tế nên **lai**: từ khóa + vector để tìm đoạn, KG để mở rộng khái niệm, truy vết nguồn và trả lời câu hỏi về quan hệ.
+:::
 
 ## 5.9. Tích hợp Neo4j KG với RAG cho trợ lý tiểu đường
 
@@ -280,182 +413,9 @@ Bảng 5.10. Sinh câu trả lời không và có RAG (Qwen2.5-1.5B-Instruct, CP
 
 Hệ thống dùng bốn lớp để giảm câu trả lời không có căn cứ: (1) **truy hồi tốt** là điều kiện cần, vì bộ sinh không thể trả lời đúng điều không được đưa; (2) **lời dặn** buộc chỉ dùng tài liệu và trích dẫn; (3) **chốt chặn** từ chối khi bằng chứng yếu; (4) **truy vết**: mỗi [n] trỏ về một nút `Source` trong Neo4j nên người dùng (hoặc một agent kiểm tra ở Chương 7) có thể mở nguồn gốc để đối chiếu. Chỉ số "bám tài liệu" đo mức chồng lấp từ ngữ, chưa phải kiểm chứng ngữ nghĩa từng mệnh đề; đây là giới hạn được ghi rõ.
 
-## 5.10. Notebook và cách chạy lại
-
-Toàn bộ chương chạy lại được bằng ba lệnh:
-
-```
-docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d     # bật Neo4j
-python -m neo4j_db.build_all                                              # dựng và nạp KG, chạy truy vấn thi
-python -m tieuluan.ch5_kg_rag.evaluate                                    # thí nghiệm truy hồi
-```
-
-Notebook `notebooks/tieuluan/ch5_kg_neo4j_rag.ipynb` gồm tám phần ứng với các mục 5.2–5.9; mỗi ô mã có ô giải thích đứng trước, ô cuối là bảng "câu thi nào xem ô nào". Mã nguồn chia theo vai trò: `data_sources/` làm sạch dữ liệu bảng; `neo4j_db/sources/` dịch từng nguồn thành túi đồ thị; `neo4j_db/load.py`, `embed.py` nạp và đánh chỉ mục; `neo4j_db/cypher_exam/` chứa truy vấn mẫu theo câu thi; `tieuluan/ch5_kg_rag/` chứa thí nghiệm truy hồi, chia đoạn, sinh câu trả lời và vẽ hình.
-
-## 5.11. Giới hạn
-
-- Lõi tri thức (khái niệm và quan hệ giữa chúng) do nhóm biên soạn từ tài liệu NIDDK/ADA, chưa qua bác sĩ thẩm định; PrimeKG phản ánh các cơ sở dữ liệu tới năm 2023.
-- Bệnh nhân BRFSS là **mẫu phân tầng** (lấy hết nhóm hiếm), nên tỉ lệ tính trên KG không đại diện cho dân số; tỉ lệ có trọng số phải tính trên toàn bộ CSV.
-- Liên kết đoạn → khái niệm dùng từ điển đồng nghĩa tiếng Anh, chưa xử lý phủ định ("không bị tiểu đường") và chưa có tiếng Việt cho kho tài liệu.
-- Bộ sinh 1,5 tỉ tham số chạy trên CPU nên chậm và đôi khi diễn đạt kém; thước đo "bám tài liệu" chưa thay được kiểm chứng ngữ nghĩa.
-- Hệ thống phục vụ học tập, **không thay thế chẩn đoán của bác sĩ**.
-
-## 5.12. Tiểu kết chương
-
-Chương đã dựng một KG tiểu đường {{v:kg.nodes}} nút, {{v:kg.edges}} cạnh từ sáu nguồn mới nhất có thể, lưu trên Neo4j với chỉ mục full-text và vector trong cùng một cơ sở dữ liệu; minh họa Cypher từ CREATE/MATCH tới suy luận bốn bước và phát hiện {{v:q24g.count}} người mắc tiểu đường chưa được chẩn đoán trong NHANES; so sánh trung thực ba cách truy hồi trên 385 câu hỏi; và nối KG với RAG để sinh câu trả lời có trích dẫn, có chốt chặn. KG này là "bộ nhớ dài hạn" mà các agent của Chương 7 và Project 01 dùng chung.
-
-## 5.13. Câu hỏi thi và trả lời
-
-:::question 19
-What is a Knowledge Graph? Explain entities, relationships, properties, and attributes. Give an example from the diabetes domain. (Knowledge Graph là gì? Giải thích thực thể, quan hệ, thuộc tính. Cho ví dụ trong miền tiểu đường.)
-:::
-
-:::answer
-**Trả lời ngắn.** Knowledge Graph là cách lưu tri thức dưới dạng đồ thị: **thực thể** là nút, **quan hệ** là cạnh có hướng và có tên, **thuộc tính** là cặp khóa – giá trị gắn trên nút hoặc cạnh.
-
-**Giải thích.** Thực thể là thứ gọi tên được (bệnh "Tiểu đường típ 2", thuốc "Metformin", một bệnh nhân). Quan hệ nói hai thực thể liên quan thế nào (*Metformin* `TREATS` *Tiểu đường típ 2*). Thuộc tính mô tả chi tiết: nút bệnh nhân có `age = 53`, cạnh `DIAGNOSED_BY` có `criterion = "A1C ≥ 6,5%"`. "Attribute" và "property" thường dùng như nhau; trong Neo4j gọi là property.
-
-**Ví dụ trong project.** KG của chương có {{v:kg.nodes}} nút. Câu `MATCH (d:Disease {id:'disease:type2'})-[r]-(x) RETURN type(r), labels(x)[0], count(*)` (tệp `Q19_Q20_knowledge_graph_triples.cypher`) cho thấy nút típ 2 nối với bệnh nhân (DIAGNOSED_WITH), bài báo (ABOUT), gen (ASSOCIATES), thuốc điều trị (TREATS), thuốc chống chỉ định (CONTRAINDICATED_FOR), yếu tố phơi nhiễm (LINKED_TO), yếu tố nguy cơ (INCREASES_RISK_OF) và kiểu hình (HAS_PHENOTYPE): mười sáu loại quan hệ từ năm nguồn khác nhau. Xem mục 5.2 và Hình 5.3.
-
-*Thầy có thể hỏi thêm:* KG khác cơ sở dữ liệu quan hệ ở đâu? → KG lưu quan hệ trực tiếp như dữ liệu, có tên và thuộc tính; đi theo cạnh không cần JOIN bảng.
-:::
-
-:::question 20
-Explain the graph representation of knowledge using subject–predicate–object triples. Construct at least five triples for a simple diabetes Knowledge Graph. (Biểu diễn tri thức bằng bộ ba chủ ngữ – vị ngữ – tân ngữ; dựng ít nhất 5 bộ ba.)
-:::
-
-:::answer
-**Trả lời ngắn.** Mỗi mẩu tri thức là một câu tối giản *(chủ ngữ, vị ngữ, tân ngữ)*: chủ ngữ và tân ngữ thành hai nút, vị ngữ thành cạnh có hướng nối chúng. Tập hợp nhiều bộ ba chính là một đồ thị.
-
-**Năm bộ ba lấy từ KG thật (Bảng 5.1):**
-- (Thừa cân, `INCREASES_RISK_OF`, Tiểu đường típ 2)
-- (Tiểu đường, `HAS_SYMPTOM`, Khát nước nhiều)
-- (Tiểu đường, `DIAGNOSED_BY`, Xét nghiệm A1C)
-- (Tiểu đường, `HAS_COMPLICATION`, Tổn thương mắt)
-- (Tiểu đường típ 2, `MANAGED_BY`, Vận động đều đặn)
-- (Metformin, `TREATS`, Tiểu đường típ 2) – từ PrimeKG
-
-**Lưu ý.** Bộ ba thuần (RDF) không gắn được thuộc tính lên quan hệ; muốn ghi "A1C ≥ 6,5%" phải thêm nút trung gian. Neo4j dùng property graph nên ghi thẳng `criterion` lên cạnh `DIAGNOSED_BY`.
-:::
-
-:::question 21
-What is Neo4j? Explain the property graph model. How are nodes, relationships, and properties stored and represented? (Neo4j là gì? Mô hình property graph; nút, quan hệ, thuộc tính được lưu và biểu diễn thế nào?)
-:::
-
-:::answer
-**Trả lời ngắn.** Neo4j là cơ sở dữ liệu đồ thị gốc. Mô hình property graph có: **nút** mang một hoặc nhiều **nhãn** (`:Patient`, `:Passage:Document`); **quan hệ** có đúng một **loại** và một **chiều**; **thuộc tính** (khóa – giá trị) gắn trên cả nút lẫn quan hệ.
-
-**Lưu trữ.** Mỗi nút lưu con trỏ tới danh sách quan hệ của nó, mỗi quan hệ trỏ tới nút đầu, nút cuối và quan hệ kế tiếp (index-free adjacency). Vì vậy đi từ nút sang láng giềng tốn thời gian gần như không đổi, không cần tra chỉ mục cho từng bước như phép JOIN. Chỉ mục chỉ dùng để tìm điểm xuất phát. Thuộc tính lưu trong kho riêng; nhãn và tên quan hệ được mã hóa thành số.
-
-**Ví dụ.** Bệnh nhân NHANES 135957 là một nút `:Patient {age: 53, sex: 'female'}`; mười kết quả xét nghiệm là mười cạnh `HAS_MEASUREMENT {value: ...}` tới các nút chỉ số dùng chung (Bảng 5.2, Hình 5.1). Trong Neo4j Browser, nút được tô màu theo nhãn, cạnh ghi tên loại quan hệ.
-
-*Thầy có thể hỏi thêm:* vì sao không lưu xét nghiệm thành thuộc tính của bệnh nhân? → Để mọi bệnh nhân cùng trỏ vào một nút "HbA1c", từ đó nối được với xét nghiệm A1C và ngưỡng chẩn đoán trong KG (truy vấn Q24g).
-:::
-
-:::question 22
-Explain the basic Cypher query language. Write Cypher queries to create a Patient, a Disease, and a relationship between them. Then retrieve the corresponding information. (Cypher cơ bản; tạo Patient, Disease và quan hệ, rồi truy vấn lại.)
-:::
-
-:::answer
-**Trả lời ngắn.** Cypher là ngôn ngữ truy vấn khai báo của Neo4j, viết mẫu đồ thị như hình vẽ: `(nút:Nhãn {thuộc_tính})-[:QUAN_HE]->(nút)`. Các mệnh đề chính: `CREATE`, `MATCH`, `WHERE`, `RETURN`, `MERGE`, `SET`, `DELETE`.
-
-```
-CREATE (p:Patient {id: 'p1', name: 'Bệnh nhân An', age: 52})
-CREATE (d:Disease {id: 'd1', name: 'Type 2 diabetes'})
-CREATE (p)-[:DIAGNOSED_WITH {year: 2026, by_test: 'A1C 7,1%'}]->(d);
-
-MATCH (p:Patient {id: 'p1'})-[r:DIAGNOSED_WITH]->(d:Disease)
-RETURN p.name, p.age, r.year, r.by_test, d.name;
-```
-
-**Giải thích.** `CREATE` tạo hai nút và một cạnh có thuộc tính; `MATCH` tìm đúng mẫu "bệnh nhân p1 được chẩn đoán bệnh gì" và `RETURN` lấy thuộc tính. Nếu muốn không tạo trùng khi chạy lại thì dùng `MERGE` thay cho `CREATE`. Kết quả chạy thật và ảnh Neo4j Browser ở mục 5.4, Hình 5.2; tệp `Q22_cypher_create_patient_disease.cypher`.
-:::
-
-:::question 23
-Design a simple Knowledge Graph for diabetes. Identify appropriate entities and relationships among patients, symptoms, risk factors, measurements, diseases, and recommendations. (Thiết kế KG tiểu đường gồm bệnh nhân, triệu chứng, yếu tố nguy cơ, chỉ số, bệnh, lời khuyên.)
-:::
-
-:::answer
-**Trả lời ngắn.** Sáu nhóm thực thể nối quanh nút **Disease**:
-
-- `(Patient)-[:HAS_RISK_FACTOR]->(RiskFactor)-[:INCREASES_RISK_OF]->(Disease)`
-- `(Patient)-[:HAS_MEASUREMENT {value}]->(Measurement)<-[:MEASURES]-(Test)<-[:DIAGNOSED_BY {criterion}]-(Disease)`
-- `(Patient)-[:DIAGNOSED_WITH]->(Disease)-[:HAS_SYMPTOM]->(Symptom)`
-- `(Disease)-[:MANAGED_BY|PREVENTED_BY]->(Recommendation)-[:REDUCES]->(RiskFactor)`
-
-Mở rộng thêm `Complication`, `Compound` (thuốc), `Gene`, và tài liệu `Passage`/`Article` để RAG trích dẫn (Hình 5.3).
-
-**Lý do thiết kế.** Chỉ số đo là nút dùng chung, giá trị nằm trên cạnh, nên một truy vấn nối được số đo của bệnh nhân với ngưỡng chẩn đoán. Lời khuyên nối vào cả bệnh lẫn yếu tố nguy cơ, nên từ hồ sơ một người đi được tới lời khuyên phù hợp (Bảng 5.6).
-
-**Bản đã cài.** {{v:kg.Patient}} bệnh nhân (BRFSS 2025 và NHANES 2021–2023), {{v:kg.Measurement}} loại chỉ số, {{v:kg.Compound}} thuốc, {{v:kg.Gene}} gen, {{v:kg.Article}} bài báo; mã nút thống nhất (`disease:type2`) giúp sáu nguồn nối vào nhau.
-:::
-
-:::question 24
-Explain how Neo4j can support knowledge retrieval and reasoning. Give an example of traversing multiple relationships to retrieve relevant information. (Neo4j hỗ trợ truy xuất và suy luận thế nào? Ví dụ đi qua nhiều quan hệ.)
-:::
-
-:::answer
-**Trả lời ngắn.** Suy luận trên KG là đi theo nhiều cạnh liên tiếp để rút ra điều không ghi trực tiếp ở nút nào. Neo4j làm việc này nhanh nhờ index-free adjacency, và Cypher viết được đường đi nhiều bước trong một mẫu.
-
-**Ví dụ 1 (4 bước, Hình 5.6):** Hút thuốc `INCREASES_RISK_OF` típ 2 `IS_A` tiểu đường `HAS_COMPLICATION` tổn thương mắt → hút thuốc gián tiếp làm tăng nguy cơ biến chứng mắt.
-
-**Ví dụ 2 (phát hiện chưa chẩn đoán):**
-```
-MATCH (:Disease {id:'disease:diabetes'})-[c:DIAGNOSED_BY]->(:Test)-[:MEASURES]->(m:Measurement {id:'measure:hba1c'})
-MATCH (p:Patient)-[v:HAS_MEASUREMENT]->(m)
-WHERE v.value >= 6.5 AND NOT EXISTS { (p)-[:DIAGNOSED_WITH]->() }
-RETURN count(p)
-```
-Kết quả: {{v:q24g.count}} người NHANES có A1C trung bình {{v:q24g.a1c}}% nhưng chưa được chẩn đoán. Ngưỡng nằm trong KG, không viết cứng trong code.
-
-**Ví dụ 3:** từ yếu tố nguy cơ của một bệnh nhân suy ra lời khuyên (Bảng 5.6); thuốc điều trị và thuốc chống chỉ định cho típ 2 ({{v:q24c.treat}} và {{v:q24c.contra}} thuốc).
-:::
-
-:::question 25
-What is Retrieval-Augmented Generation (RAG)? Explain why a RAG system combines information retrieval with a Large Language Model. (RAG là gì? Vì sao kết hợp truy hồi thông tin với LLM?)
-:::
-
-:::answer
-**Trả lời ngắn.** RAG = trước khi LLM trả lời, hệ thống **tìm** các đoạn tài liệu liên quan rồi đưa cho LLM **đọc**; LLM chỉ viết dựa trên các đoạn đó và trích dẫn nguồn.
-
-**Vì sao kết hợp.** LLM một mình có ba vấn đề: bịa (ảo giác), tri thức cũ, không biết dựa vào đâu. Truy hồi một mình chỉ trả về đoạn văn, chưa trả lời thành câu. Kết hợp lại: truy hồi lo **đúng và mới** (kho cập nhật được), LLM lo **diễn đạt**; trích dẫn giúp **kiểm chứng**.
-
-**Bằng chứng trong project.** Với cùng Qwen2.5-1.5B, ROUGE-L so với câu trả lời chuẩn là {{v:gen.rouge_l_closed}} khi không có RAG và {{v:gen.rouge_l_rag}} khi có Graph-RAG; câu ngoài phạm vi bị từ chối {{v:gen.refused_out_of_scope}} (Bảng 5.10).
-:::
-
-:::question 26
-Describe the complete architecture of a RAG system. Explain document ingestion, text chunking, embedding generation, vector storage, retrieval, and response generation. (Kiến trúc đầy đủ của RAG.)
-:::
-
-:::answer
-**Trả lời theo Hình 5.7.**
-
-1. **Nạp tài liệu:** thu văn bản + nguồn ({{v:ret.corpus}} đoạn: NIDDK/CDC, MedQuAD, PubMed 2024–2026).
-2. **Chia đoạn:** cắt thành đoạn vài trăm từ, gối 20%; thí nghiệm Bảng 5.9 cho thấy độ dài đoạn ảnh hưởng rõ tới hit@5.
-3. **Tạo vector:** MiniLM đổi mỗi đoạn thành 384 số đã chuẩn hóa.
-4. **Lưu vector:** thuộc tính `embedding` của nút `:Document` trong Neo4j, chỉ mục HNSW (tìm gần đúng k láng giềng gần nhất rất nhanh).
-5. **Truy hồi:** câu hỏi → vector → lấy k đoạn gần nhất; kết hợp từ khóa (BM25) và KG.
-6. **Sinh:** ghép 3 đoạn đánh số vào lời dặn, Qwen trả lời có trích dẫn; chốt chặn từ chối khi cosin tốt nhất < 0,45.
-
-Luồng 1–4 chạy một lần (hoặc khi thêm tài liệu), luồng 5–6 chạy mỗi câu hỏi. Mã: `neo4j_db/embed.py`, `tieuluan/ch5_kg_rag/retrieval.py`, `generate.py`.
-:::
-
-:::question 27
-Compare traditional keyword retrieval, vector similarity search, and Knowledge Graph retrieval. What are their advantages and limitations? (So sánh truy hồi từ khóa, vector, KG.)
-:::
-
-:::answer
-**Tóm tắt (Bảng 5.8).** Từ khóa: nhanh, giải thích được, chính xác với tên riêng, nhưng trượt khi khác từ. Vector: hiểu đồng nghĩa, nhưng khó giải thích và có thể trả đoạn "na ná". KG: suy luận nhiều bước và truy vết nguồn, nhưng chỉ biết những gì đã được nối và tốn công dựng.
-
-**Số liệu thật (Bảng 5.7, kho {{v:ret.corpus}} đoạn).** {{v:ret.q27_summary}}
-
-**Kết luận của nhóm.** Không có cách nào thắng mọi trường hợp; hệ thực tế nên **lai**: từ khóa + vector để tìm đoạn, KG để mở rộng khái niệm, truy vết nguồn và trả lời câu hỏi về quan hệ.
-:::
-
 :::question 28
 How can Neo4j Knowledge Graphs and RAG be integrated into a diabetes intelligent assistant? Explain how the system retrieves relevant knowledge and generates grounded responses. (Tích hợp Neo4j KG và RAG vào trợ lý tiểu đường.)
 :::
-
 :::answer
 **Trả lời ngắn.** Đặt cả đồ thị lẫn kho vector trong **Neo4j**. Mỗi câu hỏi đi qua bốn bước:
 
@@ -468,5 +428,17 @@ Bước 1–2 là **một câu Cypher** (mục 5.9.1).
 
 **Vì sao có căn cứ.** LLM chỉ được đọc các đoạn đã truy hồi; mỗi [n] trỏ về một nút `Source` có URL; KG bổ sung tri thức có cấu trúc (ngưỡng chẩn đoán, thuốc chống chỉ định) mà đoạn văn có thể thiếu.
 
-**Trong Project 01.** Agent "Thủ thư tri thức" dùng đúng luồng này; agent luật an toàn đọc `CONTRAINDICATED_FOR` từ KG trước khi gợi ý thuốc. Xem báo cáo Project.
+**Trong Project 01.** Agent "Thủ thư tri thức" dùng đúng luồng này; agent luật an toàn đọc `CONTRAINDICATED_FOR` từ KG trước khi gợi ý thuốc. Chi tiết trình bày trong báo cáo Project 01.
 :::
+
+## 5.10. Giới hạn
+
+- Lõi tri thức (khái niệm và quan hệ giữa chúng) do nhóm biên soạn từ tài liệu NIDDK/ADA, chưa qua bác sĩ thẩm định; PrimeKG phản ánh các cơ sở dữ liệu tới năm 2023.
+- Bệnh nhân BRFSS là **mẫu phân tầng** (lấy hết nhóm hiếm), nên tỉ lệ tính trên KG không đại diện cho dân số; tỉ lệ có trọng số phải tính trên toàn bộ CSV.
+- Liên kết đoạn → khái niệm dùng từ điển đồng nghĩa tiếng Anh, chưa xử lý phủ định ("không bị tiểu đường") và chưa có tiếng Việt cho kho tài liệu.
+- Bộ sinh 1,5 tỉ tham số chạy trên CPU nên chậm và đôi khi diễn đạt kém; thước đo "bám tài liệu" chưa thay được kiểm chứng ngữ nghĩa.
+- Hệ thống phục vụ học tập, **không thay thế chẩn đoán của bác sĩ**.
+
+## 5.11. Tiểu kết chương
+
+Chương đã dựng một KG tiểu đường {{v:kg.nodes}} nút, {{v:kg.edges}} cạnh từ sáu nguồn mới nhất có thể, lưu trên Neo4j với chỉ mục full-text và vector trong cùng một cơ sở dữ liệu; minh họa Cypher từ CREATE/MATCH tới suy luận bốn bước và phát hiện {{v:q24g.count}} người mắc tiểu đường chưa được chẩn đoán trong NHANES; so sánh trung thực ba cách truy hồi trên 385 câu hỏi; và nối KG với RAG để sinh câu trả lời có trích dẫn, có chốt chặn. KG này là "bộ nhớ dài hạn" mà các agent của Chương 7 và Project 01 dùng chung.

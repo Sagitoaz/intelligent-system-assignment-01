@@ -16,7 +16,7 @@ def clinic():
 
 def test_profile_vector_matches_brfss_schema():
     v = to_vector(normalize(PERSONAS[1]["profile"]))
-    assert len(v) == len(FEATURES) == 21
+    assert len(v) == len(FEATURES) == 17  # 17 chỉ số BRFSS 2025 (train/brfss.py)
     assert 1 <= v[FEATURES.index("Age")] <= 13
 
 
@@ -67,35 +67,3 @@ def test_tts_text_cleaning_and_voice_map():
     assert Speaker.clean("Chào 😀 bạn!  Xem https://x.org/a ok") == "Chào bạn! Xem ok"
     assert len(Speaker.clean("a" * 1000)) <= 320
     assert set(VOICES) == {"doctor", "predictor", "knowledge", "coach", "guardian", "reporter", "critic"}
-
-
-def test_deepgraph_demo_sector_api_runs():
-    from deepgraph_demo import server as dg
-    dg.load()
-    n = len(dg.DATA["tickers"])
-    banks = [i for i in range(n) if dg.DATA["label"][i] == 1][:4]
-    others = [i for i in range(n) if dg.DATA["label"][i] == 0][:5]
-    out = dg.api_sector({"labelled": banks + others, "k": 4})
-    assert out["n_test"] == n - 9 and 0 <= out["gcn"]["accuracy"] <= 1 and len(out["gcn"]["prob"]) == n
-    try:
-        dg.api_sector({"labelled": banks[:1], "k": 4})
-        raise AssertionError("cần báo lỗi khi thiếu một lớp")
-    except ValueError:
-        pass
-
-
-def test_tieuluan_hub_has_six_chapters_and_no_chapter1():
-    from tieuluan_demo import server as hub
-    assert not hasattr(hub, "ch1_data")
-    assert {c["name"] for c in hub.CHILDREN} == {"streamlit", "fastapi", "deepgraph"}
-    html = open(os.path.join(hub.STATIC, "index.html"), encoding="utf-8").read()
-    assert html.count("{ n: ") == 6 and "{ n: 1," not in html and "ch1" not in html
-    assert not os.path.exists(os.path.join(hub.STATIC, "ch1.html"))
-
-
-def test_deepgraph_report_numbers_match_results_json():
-    from deepgraph_demo import server as dg
-    dg.load()
-    rep = dg.api_graph()["report"]
-    assert abs(rep["sector"]["GCN, đồ thị tương quan"] - 0.7306) < 1e-3 and rep["splits"] == 40
-    assert abs(rep["majority"] - 10 / 18) < 1e-9

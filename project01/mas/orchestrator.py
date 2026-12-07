@@ -26,6 +26,8 @@ Thầy hỏi "mức nguy cơ cuối cùng quyết định thế nào?" -> Clinic
 """
 from __future__ import annotations
 
+import time
+
 from . import rl, rules
 from . import critic as critic_mod
 from .data import SYMPTOMS, bmi, normalize
@@ -36,7 +38,7 @@ from .report import build_report
 # Danh sách 7 agent hiển thị trên giao diện (id dùng làm khóa ở events; color là màu bong bóng thoại; role cho biết kỹ thuật AI).
 AGENTS = [
     dict(id="doctor", name="Bác sĩ trưởng", role="Điều phối", color="#2589e0", blurb="Nhận bệnh nhân, mời từng chuyên gia, gom ý kiến và đưa ra tư vấn cuối cùng."),
-    dict(id="predictor", name="Bác sĩ dữ liệu", role="Deep Learning", color="#7060d8", blurb="Mạng nơ-ron MLP học từ 253.680 hồ sơ khảo sát sức khỏe BRFSS để ước lượng nguy cơ."),
+    dict(id="predictor", name="Bác sĩ dữ liệu", role="Deep Learning", color="#7060d8", blurb="Mạng nơ-ron MLP học từ khảo sát sức khỏe CDC BRFSS 2025 để ước lượng nguy cơ."),
     dict(id="knowledge", name="Thủ thư tri thức", role="KB + RAG", color="#0d9f8f", blurb="Tra đồ thị tri thức tiểu đường và trích dẫn nguyên văn tài liệu của NIDDK."),
     dict(id="coach", name="Huấn luyện viên", role="Reinforcement Learning", color="#f0603a", blurb="Học bằng thử và sai cách ăn uống, vận động giữ đường huyết trong ngưỡng an toàn."),
     dict(id="guardian", name="Hộ lý an toàn", role="Luật (rule-based)", color="#e8a317", blurb="Kiểm tra các dấu hiệu nguy hiểm theo luật cố định và luôn được ưu tiên."),
@@ -62,7 +64,7 @@ class Clinic:
         from .data import PERSONAS, fields
         m = self.dl.metrics
         return dict(agents=AGENTS, personas=PERSONAS, fields=fields(),
-                    model=dict(name="MLP 3 lớp ẩn (21→128→64→32→3)", dataset=m["dataset"], rows=m["rows"], train_rows=m["train_rows"], test_rows=m["test_rows"],
+                    model=dict(name=f"MLP 3 lớp ẩn ({len(m['features'])}→128→64→32→3)", dataset=m["dataset"], rows=m["rows"], train_rows=m["train_rows"], test_rows=m["test_rows"],
                                accuracy=round(m["accuracy"], 4), macro_f1=round(m["macro_f1"], 4), auc_ovr=round(m["auc_ovr"], 4)),
                     disclaimer="Chỉ để học tập: hệ thống không thay thế chẩn đoán hay tư vấn của bác sĩ. Mô phỏng 24 giờ là mô hình đồ chơi, không phải y khoa thật.")
 
@@ -113,16 +115,29 @@ class Clinic:
     def consult(self, profile: dict) -> dict:
         """LUỒNG HỘI CHẨN. Đầu vào: hồ sơ bệnh nhân (dict). Đầu ra: dict(events=kịch bản lượt nói, summary=kết luận, report=hình + bảng).
         Thứ tự: bác sĩ trưởng chào -> MLP ước lượng -> KB tra cứu -> luật an toàn -> critic phản biện (tối đa 2 vòng) -> RL gợi ý một ngày -> reporter -> kết luận.
-        Mỗi bước ghi một "event" {agent, type: speak|handoff|tool|cite|alert|debate|final, text, ms thời lượng hiển thị, payload}, giao diện chỉ việc phát lại."""
+        Mỗi bước ghi một "event" {agent, type: speak|handoff|tool|cite|alert|debate|final, text, ms thời lượng hiển thị, payload}, giao diện chỉ việc phát lại.
+        summary["timings_ms"] ghi thời gian xử lý thật của từng agent (đồng hồ perf_counter) để đo độ trễ (project01/report/measure.py)."""
+        clock = [time.perf_counter()]
+        timings = {}
+
+        def lap(agent: str) -> None:
+            """Ghi thời gian (ms) từ mốc trước tới giờ cho `agent`, rồi đặt mốc mới."""
+            now = time.perf_counter()
+            timings[agent] = round(timings.get(agent, 0.0) + (now - clock[0]) * 1000, 2)
+            clock[0] = now
+
         prof, dl, pat = self.patient(profile)
+        lap("predictor")
         name = prof["name"]
         pct = lambda v: f"{v * 100:.0f}%" if v >= 0.1 else f"{v * 100:.1f}%"
         risk = dl["risk"]
         rule_list = rules.evaluate(prof, dl["risk_index"], risk["diabetes"])
         # Mức nguy cơ cơ sở (MLP + luật) -> critic kiểm tra chéo; nếu mâu thuẫn với luật/số đo thì tranh luận và có thể NÂNG mức (final_level).
         base_level = self.level(dl, rule_list)
+        lap("guardian")
         review = critic_mod.review(self, prof, dl, rule_list, base_level)
         level = review["final_level"]
+        lap("critic")
         # KB agent: chọn nút liên quan -> lấy tối đa 3 đoạn tài liệu NIDDK gắn với các nút đó (Graph-RAG) -> lấy các cạnh "nguyên nhân/triệu chứng/chẩn đoán" làm sự kiện.
         nodes = self.kb_nodes(prof, dl)
         passages = self.kb.passages_for(nodes[:10], 3)
@@ -130,9 +145,11 @@ class Clinic:
         for e in self.kb.edges:
             if e["source"] in nodes and e["target"] in nodes and e["rel"] in ("raises_risk", "symptom_of", "diagnosed_by"):
                 facts.append(f"{self.kb.nodes[e['source']]['vi']} — {REL_VI[e['rel']]} — {self.kb.nodes[e['target']]['vi']}")
+        lap("knowledge")
         # RL coach: kế hoạch ngày (seed cố định để tái lập) + so sánh 3 kiểu (RL, luật, không huấn luyện viên) trên 20 ngày mô phỏng.
         plan = rl.plan_for(pat, self.coach, seed=3)
         cmp = rl.compare(pat, self.coach, days=20, seed=7)
+        lap("coach")
         by = {c["id"]: c for c in cmp["coaches"]}
         drivers_up = [d for d in dl["drivers"] if d["effect"] > 0.005][:3]
         gains = [w for w in dl["what_if"] if w["gain"] >= 0.005][:3]
@@ -143,7 +160,7 @@ class Clinic:
         add("doctor", "speak", f"Chào {name}! Hồ sơ của bạn: {prof['age_years']} tuổi, {'nam' if prof['sex']=='male' else 'nữ'}, BMI {dl['bmi']:.1f}"
             f"{', đường huyết đói ' + format(prof['fasting_glucose'], '.0f') + ' mg/dL' if prof['fasting_glucose'] else ''}. Mình sẽ mời từng chuyên gia xem hồ sơ nhé.", focus="doctor")
         add("doctor", "handoff", "Mời Bác sĩ dữ liệu ước lượng nguy cơ trước.", 1500, to="predictor")
-        sentence = f"Mô hình học từ 253.680 hồ sơ ước lượng: không tiểu đường {pct(risk['none'])}, tiền tiểu đường {pct(risk['pre'])}, tiểu đường {pct(risk['diabetes'])}."
+        sentence = f"Mô hình học từ {self.dl.metrics['train_rows']:,} hồ sơ BRFSS 2025 ước lượng:".replace(",", ".") + f" không tiểu đường {pct(risk['none'])}, tiền tiểu đường {pct(risk['pre'])}, tiểu đường {pct(risk['diabetes'])}."
         if drivers_up:
             sentence += " Yếu tố đẩy nguy cơ lên nhiều nhất: " + ", ".join(f"{d['vi']} (+{d['effect']*100:.0f} điểm %)" for d in drivers_up) + "."
         add("predictor", "tool", sentence, focus="predictor", payload=dict(risk=risk, drivers=dl["drivers"], what_if=dl["what_if"], label=dl["label"]))
@@ -190,6 +207,7 @@ class Clinic:
         final = f"{headline} " + (advice[0] if advice else "")
         add("doctor", "final", f"Tóm tắt cho {name}: {headline} Mình đã ghi lại lời khuyên và báo cáo bên dưới. Đây chỉ là công cụ học tập, không thay bác sĩ.", 3600, focus="doctor")
 
+        lap("doctor")
         citations = [dict(id=p["id"], quote=p["quote"], url=p["url"]) for p in passages]
         critique = dict(checks=review["checks"], outcome=review["outcome"], rounds=review["rounds"], mlp_level=review["mlp_level"], base_level=base_level,
                         final_level=level, escalated=review["escalated"], quote=review["quote"])
@@ -197,4 +215,6 @@ class Clinic:
                        citations=citations, kg_nodes=nodes, label=dl["label"], risk_index=round(dl["risk_index"], 4), bmi=round(dl["bmi"], 1))
         # Thư ký báo cáo: sinh 3 hình matplotlib (base64 PNG) + 7 bảng; giao diện hiển thị và /api/report/pdf (pdf_report.py) dùng lại để xuất PDF.
         report = build_report(prof, dl, rule_list, plan, cmp, passages, self.dl.population_risk_index(), self.dl.metrics)
+        lap("reporter")
+        summary["timings_ms"] = dict(timings, total=round(sum(timings.values()), 2), kb_backend=self.kb.backend)
         return dict(events=ev, summary=summary, report=report)

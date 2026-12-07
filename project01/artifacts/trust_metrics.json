@@ -1,22 +1,22 @@
 {
- "test_rows": 50736,
+ "test_rows": 43952,
  "class_counts_test": {
-  "none": 42741,
-  "pre": 926,
-  "diabetes": 7069
+  "none": 35820,
+  "pre": 1288,
+  "diabetes": 6844
  },
  "decision_scale": [
   1.0,
-  1.5,
-  0.8999999761581421
+  1.0,
+  0.6000000238418579
  ],
- "accuracy": 0.7519,
+ "accuracy": 0.7866,
  "accuracy_ci": [
-  0.7481,
-  0.7556
+  0.7827,
+  0.7904
  ],
  "baseline_always_none": {
-  "accuracy": 0.8424,
+  "accuracy": 0.815,
   "recall_pre": 0.0,
   "recall_diabetes": 0.0
  },
@@ -24,46 +24,46 @@
   {
    "id": "none",
    "name": "Không tiểu đường",
-   "support": 42741,
-   "predicted": 36707,
-   "precision": 0.9281,
-   "recall": 0.7971,
-   "f1": 0.8576
+   "support": 35820,
+   "predicted": 36021,
+   "precision": 0.8792,
+   "recall": 0.8841,
+   "f1": 0.8816
   },
   {
    "id": "pre",
    "name": "Tiền tiểu đường",
-   "support": 926,
-   "predicted": 4070,
-   "precision": 0.0398,
-   "recall": 0.1749,
-   "f1": 0.0649
+   "support": 1288,
+   "predicted": 1823,
+   "precision": 0.0773,
+   "recall": 0.1095,
+   "f1": 0.0906
   },
   {
    "id": "diabetes",
    "name": "Tiểu đường",
-   "support": 7069,
-   "predicted": 9959,
-   "precision": 0.3931,
-   "recall": 0.5538,
-   "f1": 0.4598
+   "support": 6844,
+   "predicted": 6108,
+   "precision": 0.4522,
+   "recall": 0.4036,
+   "f1": 0.4265
   }
  ],
  "confusion_matrix": [
   [
-   34069,
-   2977,
-   5695
+   31669,
+   1097,
+   3054
   ],
   [
-   415,
-   162,
-   349
+   855,
+   141,
+   292
   ],
   [
-   2223,
-   931,
-   3915
+   3497,
+   585,
+   2762
   ]
  ],
  "confusion_labels": [
@@ -71,73 +71,73 @@
   "Tiền tiểu đường",
   "Tiểu đường"
  ],
- "macro_f1": 0.4608,
- "pre_warning": "Recall nhóm tiền tiểu đường chỉ 17,5%: hơn 83% người tiền tiểu đường bị bỏ sót.",
+ "macro_f1": 0.4662,
+ "pre_warning": "Recall nhóm tiền tiểu đường chỉ 10,9%: hơn 89% người tiền tiểu đường bị bỏ sót.",
  "calibration": {
   "diabetes": {
    "bins": [
     {
      "lo": 0.0,
      "hi": 0.1,
-     "n": 17699,
-     "mean_pred": 0.0382,
-     "observed": 0.0145
+     "n": 13488,
+     "mean_pred": 0.0446,
+     "observed": 0.0156
     },
     {
      "lo": 0.1,
      "hi": 0.2,
-     "n": 8211,
-     "mean_pred": 0.1469,
-     "observed": 0.0575
+     "n": 7190,
+     "mean_pred": 0.1475,
+     "observed": 0.0713
     },
     {
      "lo": 0.2,
      "hi": 0.3,
-     "n": 6998,
-     "mean_pred": 0.2502,
-     "observed": 0.1147
+     "n": 5739,
+     "mean_pred": 0.2497,
+     "observed": 0.1255
     },
     {
      "lo": 0.3,
      "hi": 0.4,
-     "n": 6275,
-     "mean_pred": 0.3473,
-     "observed": 0.1885
+     "n": 6263,
+     "mean_pred": 0.3494,
+     "observed": 0.1804
     },
     {
      "lo": 0.4,
      "hi": 0.5,
-     "n": 5071,
-     "mean_pred": 0.4488,
-     "observed": 0.2861
+     "n": 6250,
+     "mean_pred": 0.4483,
+     "observed": 0.2968
     },
     {
      "lo": 0.5,
      "hi": 0.6,
-     "n": 3973,
-     "mean_pred": 0.5467,
-     "observed": 0.3894
+     "n": 3451,
+     "mean_pred": 0.5426,
+     "observed": 0.4271
     },
     {
      "lo": 0.6,
      "hi": 0.7,
-     "n": 2030,
-     "mean_pred": 0.642,
-     "observed": 0.5074
+     "n": 1300,
+     "mean_pred": 0.6391,
+     "observed": 0.5831
     },
     {
      "lo": 0.7,
      "hi": 0.8,
-     "n": 460,
-     "mean_pred": 0.7347,
-     "observed": 0.6848
+     "n": 269,
+     "mean_pred": 0.7298,
+     "observed": 0.6729
     },
     {
      "lo": 0.8,
      "hi": 0.9,
-     "n": 19,
-     "mean_pred": 0.8229,
-     "observed": 0.5789
+     "n": 2,
+     "mean_pred": 0.8019,
+     "observed": 1.0
     },
     {
      "lo": 0.9,
@@ -147,46 +147,46 @@
      "observed": null
     }
    ],
-   "ece": 0.0955,
-   "brier": 0.1099,
-   "base_rate": 0.1393
+   "ece": 0.0943,
+   "brier": 0.1198,
+   "base_rate": 0.1557
   },
   "pre": {
    "bins": [
     {
      "lo": 0.0,
      "hi": 0.1,
-     "n": 15280,
-     "mean_pred": 0.0449,
-     "observed": 0.0043
+     "n": 9482,
+     "mean_pred": 0.0583,
+     "observed": 0.0066
     },
     {
      "lo": 0.1,
      "hi": 0.2,
-     "n": 13346,
-     "mean_pred": 0.1551,
-     "observed": 0.0131
+     "n": 14528,
+     "mean_pred": 0.1565,
+     "observed": 0.0205
     },
     {
      "lo": 0.2,
      "hi": 0.3,
-     "n": 21193,
-     "mean_pred": 0.2426,
-     "observed": 0.0305
+     "n": 17914,
+     "mean_pred": 0.2431,
+     "observed": 0.043
     },
     {
      "lo": 0.3,
      "hi": 0.4,
-     "n": 917,
-     "mean_pred": 0.3142,
-     "observed": 0.0414
+     "n": 2022,
+     "mean_pred": 0.3225,
+     "observed": 0.0767
     },
     {
      "lo": 0.4,
      "hi": 0.5,
-     "n": 0,
-     "mean_pred": null,
-     "observed": null
+     "n": 6,
+     "mean_pred": 0.4089,
+     "observed": 0.1667
     },
     {
      "lo": 0.5,
@@ -224,222 +224,222 @@
      "observed": null
     }
    ],
-   "ece": 0.1431,
-   "brier": 0.0442,
-   "base_rate": 0.0183
+   "ece": 0.149,
+   "brier": 0.0543,
+   "base_rate": 0.0293
   },
   "index": {
    "bins": [
     {
      "lo": 0.0,
      "hi": 0.1,
-     "n": 13050,
-     "mean_pred": 0.0434,
-     "observed": 0.0136
+     "n": 8494,
+     "mean_pred": 0.054,
+     "observed": 0.0165
     },
     {
      "lo": 0.1,
      "hi": 0.2,
-     "n": 7074,
-     "mean_pred": 0.1479,
-     "observed": 0.0421
+     "n": 6664,
+     "mean_pred": 0.1472,
+     "observed": 0.0504
     },
     {
      "lo": 0.2,
      "hi": 0.3,
-     "n": 5765,
-     "mean_pred": 0.2492,
-     "observed": 0.0763
+     "n": 5398,
+     "mean_pred": 0.249,
+     "observed": 0.0971
     },
     {
      "lo": 0.3,
      "hi": 0.4,
-     "n": 5803,
-     "mean_pred": 0.3509,
-     "observed": 0.1287
+     "n": 5065,
+     "mean_pred": 0.3504,
+     "observed": 0.1418
     },
     {
      "lo": 0.4,
      "hi": 0.5,
-     "n": 6076,
-     "mean_pred": 0.4485,
-     "observed": 0.1965
+     "n": 5663,
+     "mean_pred": 0.4498,
+     "observed": 0.2158
     },
     {
      "lo": 0.5,
      "hi": 0.6,
-     "n": 5264,
-     "mean_pred": 0.5497,
-     "observed": 0.2899
+     "n": 5991,
+     "mean_pred": 0.5506,
+     "observed": 0.3091
     },
     {
      "lo": 0.6,
      "hi": 0.7,
-     "n": 4719,
-     "mean_pred": 0.6481,
-     "observed": 0.4083
+     "n": 4756,
+     "mean_pred": 0.6445,
+     "observed": 0.4512
     },
     {
      "lo": 0.7,
      "hi": 0.8,
-     "n": 2570,
-     "mean_pred": 0.7406,
-     "observed": 0.5409
+     "n": 1723,
+     "mean_pred": 0.7381,
+     "observed": 0.6071
     },
     {
      "lo": 0.8,
      "hi": 0.9,
-     "n": 412,
-     "mean_pred": 0.8262,
-     "observed": 0.7184
+     "n": 198,
+     "mean_pred": 0.8211,
+     "observed": 0.7475
     },
     {
      "lo": 0.9,
      "hi": 1.0,
-     "n": 3,
-     "mean_pred": 0.9091,
-     "observed": 0.0
+     "n": 0,
+     "mean_pred": null,
+     "observed": null
     }
    ],
-   "ece": 0.158,
-   "brier": 0.1396,
-   "base_rate": 0.1576
+   "ece": 0.1541,
+   "brier": 0.1517,
+   "base_rate": 0.185
   }
  },
  "alerts": {
   "main": {
    "threshold": 0.25,
-   "alerts": 27625,
-   "alert_rate": 0.5445,
+   "alerts": 25996,
+   "alert_rate": 0.5915,
    "precision_diabetes": {
-    "k": 6541,
-    "n": 27625,
-    "value": 0.2368,
+    "k": 6364,
+    "n": 25996,
+    "value": 0.2448,
     "ci": [
-     0.2318,
-     0.2418
+     0.2396,
+     0.2501
     ]
    },
    "recall_diabetes": {
-    "k": 6541,
-    "n": 7069,
-    "value": 0.9253,
+    "k": 6364,
+    "n": 6844,
+    "value": 0.9299,
     "ci": [
-     0.9189,
-     0.9312
+     0.9236,
+     0.9357
     ]
    },
    "false_alarm_rate": {
-    "k": 20305,
-    "n": 42741,
-    "value": 0.4751,
+    "k": 18566,
+    "n": 35820,
+    "value": 0.5183,
     "ci": [
-     0.4703,
-     0.4798
+     0.5131,
+     0.5235
     ]
    },
    "false_alerts_among_alerts": {
-    "k": 20305,
-    "n": 27625,
-    "value": 0.735,
+    "k": 18566,
+    "n": 25996,
+    "value": 0.7142,
     "ci": [
-     0.7298,
-     0.7402
+     0.7087,
+     0.7196
     ]
    },
    "precision_any": {
-    "k": 7320,
-    "n": 27625,
-    "value": 0.265,
+    "k": 7430,
+    "n": 25996,
+    "value": 0.2858,
     "ci": [
-     0.2598,
-     0.2702
+     0.2804,
+     0.2913
     ]
    },
    "recall_any": {
-    "k": 7320,
-    "n": 7995,
-    "value": 0.9156,
+    "k": 7430,
+    "n": 8132,
+    "value": 0.9137,
     "ci": [
-     0.9093,
-     0.9215
+     0.9074,
+     0.9196
     ]
    },
    "recall_pre": {
-    "k": 779,
-    "n": 926,
-    "value": 0.8413,
+    "k": 1066,
+    "n": 1288,
+    "value": 0.8276,
     "ci": [
-     0.8163,
-     0.8634
+     0.806,
+     0.8473
     ]
    }
   },
   "loose": {
    "threshold": 0.1,
-   "alerts": 37686,
-   "alert_rate": 0.7428,
+   "alerts": 35458,
+   "alert_rate": 0.8067,
    "precision_diabetes": {
-    "k": 6949,
-    "n": 37686,
-    "value": 0.1844,
+    "k": 6758,
+    "n": 35458,
+    "value": 0.1906,
     "ci": [
-     0.1805,
-     0.1883
+     0.1865,
+     0.1947
     ]
    },
    "recall_diabetes": {
-    "k": 6949,
-    "n": 7069,
-    "value": 0.983,
+    "k": 6758,
+    "n": 6844,
+    "value": 0.9874,
     "ci": [
-     0.9797,
-     0.9858
+     0.9845,
+     0.9898
     ]
    },
    "false_alarm_rate": {
-    "k": 29868,
-    "n": 42741,
-    "value": 0.6988,
+    "k": 27466,
+    "n": 35820,
+    "value": 0.7668,
     "ci": [
-     0.6944,
-     0.7031
+     0.7624,
+     0.7711
     ]
    },
    "false_alerts_among_alerts": {
-    "k": 29868,
-    "n": 37686,
-    "value": 0.7925,
+    "k": 27466,
+    "n": 35458,
+    "value": 0.7746,
     "ci": [
-     0.7884,
-     0.7966
+     0.7702,
+     0.7789
     ]
    },
    "precision_any": {
-    "k": 7818,
-    "n": 37686,
-    "value": 0.2075,
+    "k": 7992,
+    "n": 35458,
+    "value": 0.2254,
     "ci": [
-     0.2034,
-     0.2116
+     0.2211,
+     0.2298
     ]
    },
    "recall_any": {
-    "k": 7818,
-    "n": 7995,
-    "value": 0.9779,
+    "k": 7992,
+    "n": 8132,
+    "value": 0.9828,
     "ci": [
-     0.9744,
-     0.9809
+     0.9797,
+     0.9854
     ]
    },
    "recall_pre": {
-    "k": 869,
-    "n": 926,
-    "value": 0.9384,
+    "k": 1234,
+    "n": 1288,
+    "value": 0.9581,
     "ci": [
-     0.9211,
-     0.9522
+     0.9457,
+     0.9677
     ]
    }
   }
@@ -450,378 +450,378 @@
    "rows": [
     {
      "group": "18–34 tuổi",
-     "n": 4840,
-     "diabetes_n": 101,
-     "pre_n": 32,
+     "n": 5693,
+     "diabetes_n": 129,
+     "pre_n": 83,
      "accuracy": {
-      "k": 4627,
-      "n": 4840,
-      "value": 0.956,
+      "k": 5423,
+      "n": 5693,
+      "value": 0.9526,
       "ci": [
-       0.9498,
-       0.9614
+       0.9467,
+       0.9578
       ]
      },
      "recall_diabetes": {
-      "k": 12,
-      "n": 101,
-      "value": 0.1188,
+      "k": 8,
+      "n": 129,
+      "value": 0.062,
       "ci": [
-       0.0693,
-       0.1963
+       0.0318,
+       0.1176
       ]
      },
      "recall_pre": {
-      "k": 5,
-      "n": 32,
-      "value": 0.1562,
+      "k": 11,
+      "n": 83,
+      "value": 0.1325,
       "ci": [
-       0.0686,
-       0.3175
+       0.0756,
+       0.2219
       ]
      },
      "alert_rate": {
-      "k": 409,
-      "n": 4840,
-      "value": 0.0845,
+      "k": 626,
+      "n": 5693,
+      "value": 0.11,
       "ci": [
-       0.077,
-       0.0927
+       0.1021,
+       0.1184
       ]
      },
      "alert_recall_diabetes": {
-      "k": 54,
-      "n": 101,
-      "value": 0.5347,
+      "k": 63,
+      "n": 129,
+      "value": 0.4884,
       "ci": [
-       0.4379,
-       0.6289
+       0.4037,
+       0.5737
       ]
      },
      "alert_precision": {
-      "k": 54,
-      "n": 409,
-      "value": 0.132,
+      "k": 63,
+      "n": 626,
+      "value": 0.1006,
       "ci": [
-       0.1026,
-       0.1683
+       0.0795,
+       0.1267
       ]
      },
      "diabetes_prevalence": {
-      "k": 101,
-      "n": 4840,
-      "value": 0.0209,
+      "k": 129,
+      "n": 5693,
+      "value": 0.0227,
       "ci": [
-       0.0172,
-       0.0253
+       0.0191,
+       0.0269
       ]
      }
     },
     {
      "group": "35–49 tuổi",
-     "n": 10145,
-     "diabetes_n": 688,
-     "pre_n": 117,
+     "n": 8699,
+     "diabetes_n": 682,
+     "pre_n": 185,
      "accuracy": {
-      "k": 8834,
-      "n": 10145,
-      "value": 0.8708,
+      "k": 7547,
+      "n": 8699,
+      "value": 0.8676,
       "ci": [
-       0.8641,
-       0.8772
+       0.8603,
+       0.8745
       ]
      },
      "recall_diabetes": {
-      "k": 223,
-      "n": 688,
-      "value": 0.3241,
+      "k": 127,
+      "n": 682,
+      "value": 0.1862,
       "ci": [
-       0.2902,
-       0.36
+       0.1588,
+       0.2172
       ]
      },
      "recall_pre": {
-      "k": 28,
-      "n": 117,
-      "value": 0.2393,
+      "k": 23,
+      "n": 185,
+      "value": 0.1243,
       "ci": [
-       0.1711,
-       0.3241
+       0.0843,
+       0.1796
       ]
      },
      "alert_rate": {
-      "k": 2869,
-      "n": 10145,
-      "value": 0.2828,
+      "k": 2995,
+      "n": 8699,
+      "value": 0.3443,
       "ci": [
-       0.2741,
-       0.2916
+       0.3344,
+       0.3543
       ]
      },
      "alert_recall_diabetes": {
-      "k": 540,
-      "n": 688,
-      "value": 0.7849,
+      "k": 542,
+      "n": 682,
+      "value": 0.7947,
       "ci": [
-       0.7526,
-       0.814
+       0.7628,
+       0.8233
       ]
      },
      "alert_precision": {
-      "k": 540,
-      "n": 2869,
-      "value": 0.1882,
+      "k": 542,
+      "n": 2995,
+      "value": 0.181,
       "ci": [
-       0.1743,
-       0.2029
+       0.1676,
+       0.1952
       ]
      },
      "diabetes_prevalence": {
-      "k": 688,
-      "n": 10145,
-      "value": 0.0678,
+      "k": 682,
+      "n": 8699,
+      "value": 0.0784,
       "ci": [
-       0.0631,
-       0.0729
+       0.0729,
+       0.0842
       ]
      }
     },
     {
      "group": "50–59 tuổi",
-     "n": 11377,
-     "diabetes_n": 1427,
-     "pre_n": 199,
+     "n": 7092,
+     "diabetes_n": 1160,
+     "pre_n": 245,
      "accuracy": {
-      "k": 8725,
-      "n": 11377,
-      "value": 0.7669,
+      "k": 5484,
+      "n": 7092,
+      "value": 0.7733,
       "ci": [
-       0.759,
-       0.7746
+       0.7634,
+       0.7829
       ]
      },
      "recall_diabetes": {
-      "k": 716,
-      "n": 1427,
-      "value": 0.5018,
+      "k": 433,
+      "n": 1160,
+      "value": 0.3733,
       "ci": [
-       0.4758,
-       0.5277
+       0.3459,
+       0.4015
       ]
      },
      "recall_pre": {
-      "k": 42,
-      "n": 199,
-      "value": 0.2111,
+      "k": 37,
+      "n": 245,
+      "value": 0.151,
       "ci": [
-       0.1601,
-       0.2729
+       0.1116,
+       0.2012
       ]
      },
      "alert_rate": {
-      "k": 5916,
-      "n": 11377,
-      "value": 0.52,
+      "k": 4299,
+      "n": 7092,
+      "value": 0.6062,
       "ci": [
-       0.5108,
-       0.5292
+       0.5947,
+       0.6175
       ]
      },
      "alert_recall_diabetes": {
-      "k": 1279,
-      "n": 1427,
-      "value": 0.8963,
+      "k": 1072,
+      "n": 1160,
+      "value": 0.9241,
       "ci": [
-       0.8794,
-       0.9111
+       0.9075,
+       0.938
       ]
      },
      "alert_precision": {
-      "k": 1279,
-      "n": 5916,
-      "value": 0.2162,
+      "k": 1072,
+      "n": 4299,
+      "value": 0.2494,
       "ci": [
-       0.2059,
-       0.2269
+       0.2367,
+       0.2625
       ]
      },
      "diabetes_prevalence": {
-      "k": 1427,
-      "n": 11377,
-      "value": 0.1254,
+      "k": 1160,
+      "n": 7092,
+      "value": 0.1636,
       "ci": [
-       0.1195,
-       0.1316
+       0.1551,
+       0.1724
       ]
      }
     },
     {
      "group": "60–69 tuổi",
-     "n": 13202,
-     "diabetes_n": 2523,
-     "pre_n": 274,
+     "n": 9505,
+     "diabetes_n": 1944,
+     "pre_n": 327,
      "accuracy": {
-      "k": 9115,
-      "n": 13202,
-      "value": 0.6904,
+      "k": 6892,
+      "n": 9505,
+      "value": 0.7251,
       "ci": [
-       0.6825,
-       0.6983
+       0.716,
+       0.734
       ]
      },
      "recall_diabetes": {
-      "k": 1542,
-      "n": 2523,
-      "value": 0.6112,
+      "k": 818,
+      "n": 1944,
+      "value": 0.4208,
       "ci": [
-       0.592,
-       0.63
+       0.399,
+       0.4429
       ]
      },
      "recall_pre": {
-      "k": 42,
-      "n": 274,
-      "value": 0.1533,
+      "k": 46,
+      "n": 327,
+      "value": 0.1407,
       "ci": [
-       0.1154,
-       0.2007
+       0.1071,
+       0.1825
       ]
      },
      "alert_rate": {
-      "k": 9128,
-      "n": 13202,
-      "value": 0.6914,
+      "k": 7054,
+      "n": 9505,
+      "value": 0.7421,
       "ci": [
-       0.6835,
-       0.6992
+       0.7332,
+       0.7508
       ]
      },
      "alert_recall_diabetes": {
-      "k": 2406,
-      "n": 2523,
-      "value": 0.9536,
+      "k": 1850,
+      "n": 1944,
+      "value": 0.9516,
       "ci": [
-       0.9447,
-       0.9612
+       0.9412,
+       0.9603
       ]
      },
      "alert_precision": {
-      "k": 2406,
-      "n": 9128,
-      "value": 0.2636,
+      "k": 1850,
+      "n": 7054,
+      "value": 0.2623,
       "ci": [
-       0.2546,
+       0.2521,
        0.2727
       ]
      },
      "diabetes_prevalence": {
-      "k": 2523,
-      "n": 13202,
-      "value": 0.1911,
+      "k": 1944,
+      "n": 9505,
+      "value": 0.2045,
       "ci": [
-       0.1845,
-       0.1979
+       0.1965,
+       0.2128
       ]
      }
     },
     {
      "group": "70 tuổi trở lên",
-     "n": 11172,
-     "diabetes_n": 2330,
-     "pre_n": 304,
+     "n": 12963,
+     "diabetes_n": 2929,
+     "pre_n": 448,
      "accuracy": {
-      "k": 6845,
-      "n": 11172,
-      "value": 0.6127,
+      "k": 9226,
+      "n": 12963,
+      "value": 0.7117,
       "ci": [
-       0.6036,
-       0.6217
+       0.7039,
+       0.7195
       ]
      },
      "recall_diabetes": {
-      "k": 1422,
-      "n": 2330,
-      "value": 0.6103,
+      "k": 1376,
+      "n": 2929,
+      "value": 0.4698,
       "ci": [
-       0.5903,
-       0.6299
+       0.4518,
+       0.4879
       ]
      },
      "recall_pre": {
-      "k": 45,
-      "n": 304,
-      "value": 0.148,
+      "k": 24,
+      "n": 448,
+      "value": 0.0536,
       "ci": [
-       0.1125,
-       0.1923
+       0.0363,
+       0.0785
       ]
      },
      "alert_rate": {
-      "k": 9303,
-      "n": 11172,
-      "value": 0.8327,
+      "k": 11022,
+      "n": 12963,
+      "value": 0.8503,
       "ci": [
-       0.8257,
-       0.8395
+       0.844,
+       0.8563
       ]
      },
      "alert_recall_diabetes": {
-      "k": 2262,
-      "n": 2330,
-      "value": 0.9708,
+      "k": 2837,
+      "n": 2929,
+      "value": 0.9686,
       "ci": [
-       0.9632,
-       0.9769
+       0.9616,
+       0.9743
       ]
      },
      "alert_precision": {
-      "k": 2262,
-      "n": 9303,
-      "value": 0.2431,
+      "k": 2837,
+      "n": 11022,
+      "value": 0.2574,
       "ci": [
-       0.2345,
-       0.252
+       0.2493,
+       0.2656
       ]
      },
      "diabetes_prevalence": {
-      "k": 2330,
-      "n": 11172,
-      "value": 0.2086,
+      "k": 2929,
+      "n": 12963,
+      "value": 0.226,
       "ci": [
-       0.2011,
-       0.2162
+       0.2188,
+       0.2332
       ]
      }
     }
    ],
    "gaps": {
     "accuracy": {
-     "max_gap": 0.3433,
+     "max_gap": 0.2409,
      "highest": "18–34 tuổi",
      "lowest": "70 tuổi trở lên",
-     "highest_value": 0.956,
-     "lowest_value": 0.6127
+     "highest_value": 0.9526,
+     "lowest_value": 0.7117
     },
     "recall_diabetes": {
-     "max_gap": 0.4924,
-     "highest": "60–69 tuổi",
+     "max_gap": 0.4078,
+     "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.6112,
-     "lowest_value": 0.1188
+     "highest_value": 0.4698,
+     "lowest_value": 0.062
     },
     "alert_rate": {
-     "max_gap": 0.7482,
+     "max_gap": 0.7403,
      "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.8327,
-     "lowest_value": 0.0845
+     "highest_value": 0.8503,
+     "lowest_value": 0.11
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.4361,
+     "max_gap": 0.4802,
      "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.9708,
-     "lowest_value": 0.5347
+     "highest_value": 0.9686,
+     "lowest_value": 0.4884
     }
    }
   },
@@ -830,171 +830,171 @@
    "rows": [
     {
      "group": "Nữ",
-     "n": 28209,
-     "diabetes_n": 3668,
-     "pre_n": 521,
+     "n": 22682,
+     "diabetes_n": 3334,
+     "pre_n": 707,
      "accuracy": {
-      "k": 21552,
-      "n": 28209,
-      "value": 0.764,
+      "k": 17870,
+      "n": 22682,
+      "value": 0.7878,
       "ci": [
-       0.759,
-       0.7689
+       0.7825,
+       0.7931
       ]
      },
      "recall_diabetes": {
-      "k": 1970,
-      "n": 3668,
-      "value": 0.5371,
+      "k": 1148,
+      "n": 3334,
+      "value": 0.3443,
       "ci": [
-       0.5209,
-       0.5532
+       0.3284,
+       0.3606
       ]
      },
      "recall_pre": {
-      "k": 97,
-      "n": 521,
-      "value": 0.1862,
+      "k": 114,
+      "n": 707,
+      "value": 0.1612,
       "ci": [
-       0.1551,
-       0.2219
+       0.136,
+       0.1902
       ]
      },
      "alert_rate": {
-      "k": 14424,
-      "n": 28209,
-      "value": 0.5113,
+      "k": 12755,
+      "n": 22682,
+      "value": 0.5623,
       "ci": [
-       0.5055,
-       0.5172
+       0.5559,
+       0.5688
       ]
      },
      "alert_recall_diabetes": {
-      "k": 3384,
-      "n": 3668,
-      "value": 0.9226,
+      "k": 3064,
+      "n": 3334,
+      "value": 0.919,
       "ci": [
-       0.9135,
-       0.9308
+       0.9093,
+       0.9278
       ]
      },
      "alert_precision": {
-      "k": 3384,
-      "n": 14424,
-      "value": 0.2346,
+      "k": 3064,
+      "n": 12755,
+      "value": 0.2402,
       "ci": [
-       0.2278,
-       0.2416
+       0.2329,
+       0.2477
       ]
      },
      "diabetes_prevalence": {
-      "k": 3668,
-      "n": 28209,
-      "value": 0.13,
+      "k": 3334,
+      "n": 22682,
+      "value": 0.147,
       "ci": [
-       0.1262,
-       0.134
+       0.1424,
+       0.1517
       ]
      }
     },
     {
      "group": "Nam",
-     "n": 22527,
-     "diabetes_n": 3401,
-     "pre_n": 405,
+     "n": 21270,
+     "diabetes_n": 3510,
+     "pre_n": 581,
      "accuracy": {
-      "k": 16594,
-      "n": 22527,
-      "value": 0.7366,
+      "k": 16702,
+      "n": 21270,
+      "value": 0.7852,
       "ci": [
-       0.7308,
-       0.7423
+       0.7797,
+       0.7907
       ]
      },
      "recall_diabetes": {
-      "k": 1945,
-      "n": 3401,
-      "value": 0.5719,
+      "k": 1614,
+      "n": 3510,
+      "value": 0.4598,
       "ci": [
-       0.5552,
-       0.5884
+       0.4434,
+       0.4764
       ]
      },
      "recall_pre": {
-      "k": 65,
-      "n": 405,
-      "value": 0.1605,
+      "k": 27,
+      "n": 581,
+      "value": 0.0465,
       "ci": [
-       0.128,
-       0.1994
+       0.0321,
+       0.0668
       ]
      },
      "alert_rate": {
-      "k": 13201,
-      "n": 22527,
-      "value": 0.586,
+      "k": 13241,
+      "n": 21270,
+      "value": 0.6225,
       "ci": [
-       0.5796,
-       0.5924
+       0.616,
+       0.629
       ]
      },
      "alert_recall_diabetes": {
-      "k": 3157,
-      "n": 3401,
-      "value": 0.9283,
+      "k": 3300,
+      "n": 3510,
+      "value": 0.9402,
       "ci": [
-       0.9191,
-       0.9365
+       0.9318,
+       0.9475
       ]
      },
      "alert_precision": {
-      "k": 3157,
-      "n": 13201,
-      "value": 0.2391,
+      "k": 3300,
+      "n": 13241,
+      "value": 0.2492,
       "ci": [
-       0.2319,
-       0.2465
+       0.2419,
+       0.2567
       ]
      },
      "diabetes_prevalence": {
-      "k": 3401,
-      "n": 22527,
-      "value": 0.151,
+      "k": 3510,
+      "n": 21270,
+      "value": 0.165,
       "ci": [
-       0.1464,
-       0.1557
+       0.1601,
+       0.1701
       ]
      }
     }
    ],
    "gaps": {
     "accuracy": {
-     "max_gap": 0.0274,
+     "max_gap": 0.0026,
      "highest": "Nữ",
      "lowest": "Nam",
-     "highest_value": 0.764,
-     "lowest_value": 0.7366
+     "highest_value": 0.7878,
+     "lowest_value": 0.7852
     },
     "recall_diabetes": {
-     "max_gap": 0.0348,
+     "max_gap": 0.1155,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.5719,
-     "lowest_value": 0.5371
+     "highest_value": 0.4598,
+     "lowest_value": 0.3443
     },
     "alert_rate": {
-     "max_gap": 0.0747,
+     "max_gap": 0.0602,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.586,
-     "lowest_value": 0.5113
+     "highest_value": 0.6225,
+     "lowest_value": 0.5623
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.0057,
+     "max_gap": 0.0212,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.9283,
-     "lowest_value": 0.9226
+     "highest_value": 0.9402,
+     "lowest_value": 0.919
     }
    }
   },
@@ -1003,240 +1003,240 @@
    "rows": [
     {
      "group": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
-     "n": 11491,
-     "diabetes_n": 2619,
-     "pre_n": 308,
+     "n": 5642,
+     "diabetes_n": 1482,
+     "pre_n": 237,
      "accuracy": {
-      "k": 7045,
-      "n": 11491,
-      "value": 0.6131,
+      "k": 3598,
+      "n": 5642,
+      "value": 0.6377,
       "ci": [
-       0.6041,
-       0.622
+       0.6251,
+       0.6502
       ]
      },
      "recall_diabetes": {
-      "k": 1762,
-      "n": 2619,
-      "value": 0.6728,
+      "k": 791,
+      "n": 1482,
+      "value": 0.5337,
       "ci": [
-       0.6546,
-       0.6905
+       0.5083,
+       0.559
       ]
      },
      "recall_pre": {
-      "k": 71,
-      "n": 308,
-      "value": 0.2305,
+      "k": 54,
+      "n": 237,
+      "value": 0.2278,
       "ci": [
-       0.187,
-       0.2807
+       0.179,
+       0.2853
       ]
      },
      "alert_rate": {
-      "k": 8852,
-      "n": 11491,
-      "value": 0.7703,
+      "k": 4481,
+      "n": 5642,
+      "value": 0.7942,
       "ci": [
-       0.7626,
-       0.7779
+       0.7835,
+       0.8046
       ]
      },
      "alert_recall_diabetes": {
-      "k": 2562,
-      "n": 2619,
-      "value": 0.9782,
+      "k": 1449,
+      "n": 1482,
+      "value": 0.9777,
       "ci": [
-       0.9719,
-       0.9832
+       0.9689,
+       0.9841
       ]
      },
      "alert_precision": {
-      "k": 2562,
-      "n": 8852,
-      "value": 0.2894,
+      "k": 1449,
+      "n": 4481,
+      "value": 0.3234,
       "ci": [
-       0.2801,
-       0.299
+       0.3098,
+       0.3372
       ]
      },
      "diabetes_prevalence": {
-      "k": 2619,
-      "n": 11491,
-      "value": 0.2279,
+      "k": 1482,
+      "n": 5642,
+      "value": 0.2627,
       "ci": [
-       0.2203,
-       0.2357
+       0.2514,
+       0.2743
       ]
      }
     },
     {
      "group": "Thu nhập trung bình (25–50 nghìn)",
-     "n": 12483,
-     "diabetes_n": 1915,
-     "pre_n": 268,
+     "n": 10080,
+     "diabetes_n": 1974,
+     "pre_n": 362,
      "accuracy": {
-      "k": 8753,
-      "n": 12483,
-      "value": 0.7012,
+      "k": 7314,
+      "n": 10080,
+      "value": 0.7256,
       "ci": [
-       0.6931,
-       0.7092
+       0.7168,
+       0.7342
       ]
      },
      "recall_diabetes": {
-      "k": 1079,
-      "n": 1915,
-      "value": 0.5634,
+      "k": 886,
+      "n": 1974,
+      "value": 0.4488,
       "ci": [
-       0.5411,
-       0.5855
+       0.427,
+       0.4709
       ]
      },
      "recall_pre": {
-      "k": 60,
-      "n": 268,
-      "value": 0.2239,
+      "k": 49,
+      "n": 362,
+      "value": 0.1354,
       "ci": [
-       0.1781,
-       0.2775
+       0.1039,
+       0.1745
       ]
      },
      "alert_rate": {
-      "k": 7952,
-      "n": 12483,
-      "value": 0.637,
+      "k": 7167,
+      "n": 10080,
+      "value": 0.711,
       "ci": [
-       0.6285,
-       0.6454
+       0.7021,
+       0.7198
       ]
      },
      "alert_recall_diabetes": {
-      "k": 1811,
-      "n": 1915,
-      "value": 0.9457,
+      "k": 1870,
+      "n": 1974,
+      "value": 0.9473,
       "ci": [
-       0.9346,
-       0.955
+       0.9366,
+       0.9563
       ]
      },
      "alert_precision": {
-      "k": 1811,
-      "n": 7952,
-      "value": 0.2277,
+      "k": 1870,
+      "n": 7167,
+      "value": 0.2609,
       "ci": [
-       0.2187,
-       0.2371
+       0.2509,
+       0.2712
       ]
      },
      "diabetes_prevalence": {
-      "k": 1915,
-      "n": 12483,
-      "value": 0.1534,
+      "k": 1974,
+      "n": 10080,
+      "value": 0.1958,
       "ci": [
-       0.1472,
-       0.1598
+       0.1882,
+       0.2037
       ]
      }
     },
     {
      "group": "Thu nhập cao (từ 50 nghìn)",
-     "n": 26762,
-     "diabetes_n": 2535,
-     "pre_n": 350,
+     "n": 28230,
+     "diabetes_n": 3388,
+     "pre_n": 689,
      "accuracy": {
-      "k": 22348,
-      "n": 26762,
-      "value": 0.8351,
+      "k": 23660,
+      "n": 28230,
+      "value": 0.8381,
       "ci": [
-       0.8306,
-       0.8395
+       0.8338,
+       0.8424
       ]
      },
      "recall_diabetes": {
-      "k": 1074,
-      "n": 2535,
-      "value": 0.4237,
+      "k": 1085,
+      "n": 3388,
+      "value": 0.3202,
       "ci": [
-       0.4046,
-       0.443
+       0.3047,
+       0.3362
       ]
      },
      "recall_pre": {
-      "k": 31,
-      "n": 350,
-      "value": 0.0886,
+      "k": 38,
+      "n": 689,
+      "value": 0.0552,
       "ci": [
-       0.0631,
-       0.123
+       0.0404,
+       0.0748
       ]
      },
      "alert_rate": {
-      "k": 10821,
-      "n": 26762,
-      "value": 0.4043,
+      "k": 14348,
+      "n": 28230,
+      "value": 0.5083,
       "ci": [
-       0.3985,
-       0.4102
+       0.5024,
+       0.5141
       ]
      },
      "alert_recall_diabetes": {
-      "k": 2168,
-      "n": 2535,
-      "value": 0.8552,
+      "k": 3045,
+      "n": 3388,
+      "value": 0.8988,
       "ci": [
-       0.841,
-       0.8684
+       0.8881,
+       0.9085
       ]
      },
      "alert_precision": {
-      "k": 2168,
-      "n": 10821,
-      "value": 0.2004,
+      "k": 3045,
+      "n": 14348,
+      "value": 0.2122,
       "ci": [
-       0.1929,
-       0.208
+       0.2056,
+       0.219
       ]
      },
      "diabetes_prevalence": {
-      "k": 2535,
-      "n": 26762,
-      "value": 0.0947,
+      "k": 3388,
+      "n": 28230,
+      "value": 0.12,
       "ci": [
-       0.0913,
-       0.0983
+       0.1163,
+       0.1239
       ]
      }
     }
    ],
    "gaps": {
     "accuracy": {
-     "max_gap": 0.222,
+     "max_gap": 0.2004,
      "highest": "Thu nhập cao (từ 50 nghìn)",
      "lowest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
-     "highest_value": 0.8351,
-     "lowest_value": 0.6131
+     "highest_value": 0.8381,
+     "lowest_value": 0.6377
     },
     "recall_diabetes": {
-     "max_gap": 0.2491,
+     "max_gap": 0.2135,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.6728,
-     "lowest_value": 0.4237
+     "highest_value": 0.5337,
+     "lowest_value": 0.3202
     },
     "alert_rate": {
-     "max_gap": 0.366,
+     "max_gap": 0.2859,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.7703,
-     "lowest_value": 0.4043
+     "highest_value": 0.7942,
+     "lowest_value": 0.5083
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.123,
+     "max_gap": 0.0789,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.9782,
-     "lowest_value": 0.8552
+     "highest_value": 0.9777,
+     "lowest_value": 0.8988
     }
    }
   }
@@ -1245,113 +1245,114 @@
   "max_gaps": {
    "age": {
     "accuracy": {
-     "max_gap": 0.3433,
+     "max_gap": 0.2409,
      "highest": "18–34 tuổi",
      "lowest": "70 tuổi trở lên",
-     "highest_value": 0.956,
-     "lowest_value": 0.6127
+     "highest_value": 0.9526,
+     "lowest_value": 0.7117
     },
     "recall_diabetes": {
-     "max_gap": 0.4924,
-     "highest": "60–69 tuổi",
+     "max_gap": 0.4078,
+     "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.6112,
-     "lowest_value": 0.1188
+     "highest_value": 0.4698,
+     "lowest_value": 0.062
     },
     "alert_rate": {
-     "max_gap": 0.7482,
+     "max_gap": 0.7403,
      "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.8327,
-     "lowest_value": 0.0845
+     "highest_value": 0.8503,
+     "lowest_value": 0.11
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.4361,
+     "max_gap": 0.4802,
      "highest": "70 tuổi trở lên",
      "lowest": "18–34 tuổi",
-     "highest_value": 0.9708,
-     "lowest_value": 0.5347
+     "highest_value": 0.9686,
+     "lowest_value": 0.4884
     }
    },
    "sex": {
     "accuracy": {
-     "max_gap": 0.0274,
+     "max_gap": 0.0026,
      "highest": "Nữ",
      "lowest": "Nam",
-     "highest_value": 0.764,
-     "lowest_value": 0.7366
+     "highest_value": 0.7878,
+     "lowest_value": 0.7852
     },
     "recall_diabetes": {
-     "max_gap": 0.0348,
+     "max_gap": 0.1155,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.5719,
-     "lowest_value": 0.5371
+     "highest_value": 0.4598,
+     "lowest_value": 0.3443
     },
     "alert_rate": {
-     "max_gap": 0.0747,
+     "max_gap": 0.0602,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.586,
-     "lowest_value": 0.5113
+     "highest_value": 0.6225,
+     "lowest_value": 0.5623
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.0057,
+     "max_gap": 0.0212,
      "highest": "Nam",
      "lowest": "Nữ",
-     "highest_value": 0.9283,
-     "lowest_value": 0.9226
+     "highest_value": 0.9402,
+     "lowest_value": 0.919
     }
    },
    "income": {
     "accuracy": {
-     "max_gap": 0.222,
+     "max_gap": 0.2004,
      "highest": "Thu nhập cao (từ 50 nghìn)",
      "lowest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
-     "highest_value": 0.8351,
-     "lowest_value": 0.6131
+     "highest_value": 0.8381,
+     "lowest_value": 0.6377
     },
     "recall_diabetes": {
-     "max_gap": 0.2491,
+     "max_gap": 0.2135,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.6728,
-     "lowest_value": 0.4237
+     "highest_value": 0.5337,
+     "lowest_value": 0.3202
     },
     "alert_rate": {
-     "max_gap": 0.366,
+     "max_gap": 0.2859,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.7703,
-     "lowest_value": 0.4043
+     "highest_value": 0.7942,
+     "lowest_value": 0.5083
     },
     "alert_recall_diabetes": {
-     "max_gap": 0.123,
+     "max_gap": 0.0789,
      "highest": "Thu nhập thấp (dưới 25 nghìn USD/năm)",
      "lowest": "Thu nhập cao (từ 50 nghìn)",
-     "highest_value": 0.9782,
-     "lowest_value": 0.8552
+     "highest_value": 0.9777,
+     "lowest_value": 0.8988
     }
    }
   },
   "conclusions": [
-   "Nhóm tuổi: nhóm bị bỏ sót nhiều nhất là «18–34 tuổi» (recall tiểu đường 11,9%), nhóm được phát hiện tốt nhất là «60–69 tuổi» (61,1%); chênh lệch 49,2 điểm phần trăm.",
-   "Nhóm tuổi: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 8,5% («18–34 tuổi») đến 83,3% («70 tuổi trở lên»).",
-   "Giới tính: nhóm bị bỏ sót nhiều nhất là «Nữ» (recall tiểu đường 53,7%), nhóm được phát hiện tốt nhất là «Nam» (57,2%); chênh lệch 3,5 điểm phần trăm.",
-   "Giới tính: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 51,1% («Nữ») đến 58,6% («Nam»).",
-   "Thu nhập: nhóm bị bỏ sót nhiều nhất là «Thu nhập cao (từ 50 nghìn)» (recall tiểu đường 42,4%), nhóm được phát hiện tốt nhất là «Thu nhập thấp (dưới 25 nghìn USD/năm)» (67,3%); chênh lệch 24,9 điểm phần trăm.",
-   "Thu nhập: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 40,4% («Thu nhập cao (từ 50 nghìn)») đến 77,0% («Thu nhập thấp (dưới 25 nghìn USD/năm)»).",
+   "Nhóm tuổi: nhóm bị bỏ sót nhiều nhất là «18–34 tuổi» (recall tiểu đường 6,2%), nhóm được phát hiện tốt nhất là «70 tuổi trở lên» (47,0%); chênh lệch 40,8 điểm phần trăm.",
+   "Nhóm tuổi: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 11,0% («18–34 tuổi») đến 85,0% («70 tuổi trở lên»).",
+   "Giới tính: nhóm bị bỏ sót nhiều nhất là «Nữ» (recall tiểu đường 34,4%), nhóm được phát hiện tốt nhất là «Nam» (46,0%); chênh lệch 11,6 điểm phần trăm.",
+   "Giới tính: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 56,2% («Nữ») đến 62,3% («Nam»).",
+   "Thu nhập: nhóm bị bỏ sót nhiều nhất là «Thu nhập cao (từ 50 nghìn)» (recall tiểu đường 32,0%), nhóm được phát hiện tốt nhất là «Thu nhập thấp (dưới 25 nghìn USD/năm)» (53,4%); chênh lệch 21,3 điểm phần trăm.",
+   "Thu nhập: tỉ lệ bị cảnh báo «nguy cơ cao» dao động từ 50,8% («Thu nhập cao (từ 50 nghìn)») đến 79,4% («Thu nhập thấp (dưới 25 nghìn USD/năm)»).",
    "Khoảng tin cậy Wilson 95% cho biết độ chắc chắn của từng con số; nhóm có khoảng rộng (ít mẫu) thì chênh lệch có thể chỉ là ngẫu nhiên.",
    "Chênh lệch giữa các nhóm một phần phản ánh tỉ lệ bệnh khác nhau thật sự giữa các nhóm, không hoàn toàn do mô hình thiên vị; nhưng nhóm nào recall thấp hơn thì người thuộc nhóm đó dễ bị bỏ sót hơn."
   ],
   "note": "Chỉ xét nhóm từ 30 mẫu trở lên."
  },
  "limitations": [
-  "Tiền tiểu đường chỉ chiếm 1,8% dữ liệu (4.631 hồ sơ) nên mô hình gần như không học được nhóm này; recall chỉ 17,5%.",
-  "Độ chính xác tổng 75,2% dễ gây hiểu lầm: luôn đoán «không tiểu đường» cũng đúng 84,2% số hồ sơ.",
+  "Tiền tiểu đường chỉ chiếm 2,9% dữ liệu (6.442 hồ sơ) nên mô hình gần như không học được nhóm này; recall chỉ 10,9%.",
+  "Độ chính xác tổng 78,7% dễ gây hiểu lầm: luôn đoán «không tiểu đường» cũng đúng 81,5% số hồ sơ.",
   "Dữ liệu BRFSS là khảo sát qua điện thoại do người dân tự khai (cân nặng, thói quen, bệnh nền), không có xét nghiệm, nên nhãn và đặc trưng đều có sai số.",
   "Mô hình KHÔNG dùng đường huyết, A1C hay bất kỳ kết quả xét nghiệm nào; nó chỉ ước lượng nguy cơ từ lối sống và bệnh nền, không thể chẩn đoán.",
-  "Chỉ gồm dân số Mỹ năm 2015; chưa kiểm chứng trên người Việt hay các nhóm dân tộc khác nhau, nên chưa nên dùng để quyết định lâm sàng.",
+  "Chỉ gồm người trưởng thành Mỹ năm 2025 trả lời đủ các câu hỏi; chưa kiểm chứng trên người Việt hay các nhóm dân tộc khác nhau, nên chưa nên dùng để quyết định lâm sàng.",
+  "Các dòng thiếu một câu trả lời (thường là thu nhập hoặc cholesterol) bị loại; nhóm người hay bỏ trống các câu này có thể khác nhóm còn lại.",
   "Nhãn là «từng được bác sĩ chẩn đoán»: người bệnh chưa được phát hiện bị tính là «không bệnh», làm số liệu độ chính xác bị lạc quan hoặc lệch.",
   "Hệ số điều chỉnh ngưỡng (decision_scale) được chọn để cân bằng macro-F1 trên tập validation; nó tăng recall nhưng làm tăng cảnh báo sai.",
   "Tập test cùng nguồn với tập huấn luyện (chia ngẫu nhiên), nên số liệu thực tế ở nơi khác có thể thấp hơn."

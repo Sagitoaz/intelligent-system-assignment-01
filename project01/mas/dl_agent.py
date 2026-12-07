@@ -1,16 +1,16 @@
-"""Agent Deep Learning: MLP 21→128→64→32→3 huấn luyện trên BRFSS 2015, suy luận bằng numpy (không cần torch khi chạy demo).
+"""Agent Deep Learning: MLP 17→128→64→32→3 huấn luyện trên CDC BRFSS 2025, suy luận bằng numpy (không cần torch khi chạy demo).
 
 =====================  BẢN ĐỒ FILE (thầy hỏi "phần Deep Learning / mô hình dự đoán ở đâu" thì mở file này)  =====================
 Thuộc agent: "Bác sĩ dữ liệu" (id="predictor", vai trò Deep Learning) trong hệ 7 agent của Project 01.
 
 Mô hình: MLP (Multi-Layer Perceptron) 4 lớp tuyến tính, ReLU ở 3 lớp ẩn, softmax ở lớp ra 3 lớp (none / pre / diabetes).
-  - Đầu vào: 21 chỉ số BRFSS (danh sách FEATURES trong data.py). Chuẩn hóa z-score bằng mean/std của tập huấn luyện.
-  - Dự đoán nhãn: argmax(p · scale) với scale = [1,0; 1,5; 0,9] (lưu trong dl_model.npz) — nhân hệ số để tăng độ nhạy với lớp hiếm "pre".
+  - Đầu vào: 17 chỉ số BRFSS 2025 (danh sách FEATURES trong data.py). Chuẩn hóa z-score bằng mean/std của tập huấn luyện.
+  - Dự đoán nhãn: argmax(p · scale), scale chọn trên tập validation (lưu trong dl_model.npz) — nhân hệ số để tăng độ nhạy với lớp hiếm "pre".
   - Chỉ số nguy cơ (risk_index) = P(diabetes) + 0,5·P(pre): gộp hai lớp thành một con số liên tục để so sánh / giải thích.
   - Huấn luyện thật bằng PyTorch ở train/train_dl.py; file này CHỈ suy luận (inference) bằng numpy cho nhẹ.
 
 Thành phần chính (tìm theo tên):
-  - CLASSES, VI_FEATURE, MODIFIABLE : tên lớp, tên tiếng Việt của 21 chỉ số, danh sách yếu tố có thể thay đổi (BMI, vận động, hút thuốc, rượu, trái cây, rau).
+  - CLASSES, VI_FEATURE, MODIFIABLE : tên lớp, tên tiếng Việt của 17 chỉ số, danh sách yếu tố có thể thay đổi (BMI, vận động, hút thuốc, rượu bia).
   - class DLAgent
       .__init__()  nạp trọng số dl_model.npz và thống kê dl_metrics.json.
       ._forward()  lan truyền xuôi (forward pass) → xác suất 3 lớp.
@@ -18,10 +18,10 @@ Thành phần chính (tìm theo tên):
       .predict()   dự đoán cho một hồ sơ: xác suất, nhãn, risk_index, "drivers" (yếu tố nào đẩy nguy cơ) và "what_if" (đổi yếu tố nào giảm nguy cơ nhiều nhất).
       .population_risk_index()  chỉ số nguy cơ của "người trung bình" dân số, dùng làm mốc so sánh.
 
-Dữ liệu đọc: artifacts/dl_model.npz (trọng số w0..w3, b0..b3, mean, std, scale), artifacts/dl_metrics.json (accuracy 0,752; macro-F1 0,461; AUC 0,782; thống kê đặc trưng).
+Dữ liệu đọc: artifacts/dl_model.npz (trọng số w0..w3, b0..b3, mean, std, scale), artifacts/dl_metrics.json (accuracy, macro-F1, AUC, thống kê đặc trưng).
 Được gọi từ: mas/orchestrator.py (Clinic.dl = DLAgent(); hội chẩn gọi dl.predict), mas/whatif.py (chạy lại predict với hồ sơ đã sửa),
              mas/critic.py (kiểm tra độ nhạy ±5 kg), server.py (các API gián tiếp qua Clinic).
-Giới hạn đã biết: recall lớp "pre" chỉ khoảng 17,5%; mô hình KHÔNG dùng đường huyết làm đầu vào (BRFSS không có) nên critic/luật phải đối chiếu thêm.
+Giới hạn đã biết: recall lớp "pre" thấp (xem dl_metrics.json); mô hình KHÔNG dùng đường huyết làm đầu vào (BRFSS không có) nên critic/luật phải đối chiếu thêm.
 =============================================================================================================================
 """
 from __future__ import annotations
@@ -35,15 +35,15 @@ from .data import FEATURES, normalize, to_vector
 
 ART = os.path.join(os.path.dirname(__file__), "..", "artifacts")
 CLASSES = ["none", "pre", "diabetes"]  # thứ tự 3 đầu ra của MLP: không bệnh / tiền tiểu đường / tiểu đường
-# Tên tiếng Việt của 21 chỉ số BRFSS (dùng khi giải thích "yếu tố nào ảnh hưởng"). Khóa phải trùng FEATURES trong data.py.
-VI_FEATURE = {"HighBP": "huyết áp cao", "HighChol": "mỡ máu cao", "CholCheck": "đã đo mỡ máu", "BMI": "chỉ số BMI", "Smoker": "hút thuốc",
-              "Stroke": "từng đột quỵ", "HeartDiseaseorAttack": "bệnh tim", "PhysActivity": "có vận động", "Fruits": "ăn trái cây",
-              "Veggies": "ăn rau", "HvyAlcoholConsump": "uống nhiều rượu bia", "AnyHealthcare": "có chăm sóc y tế", "NoDocbcCost": "ngại đi khám vì chi phí",
-              "GenHlth": "tự đánh giá sức khỏe", "MentHlth": "ngày tinh thần kém", "PhysHlth": "ngày thể chất kém", "DiffWalk": "đi lại khó khăn",
-              "Sex": "giới tính", "Age": "tuổi", "Education": "học vấn", "Income": "thu nhập"}
+# Tên tiếng Việt của 17 chỉ số BRFSS (dùng khi giải thích "yếu tố nào ảnh hưởng"). Khóa phải trùng FEATURES trong data.py.
+VI_FEATURE = {"HighBP": "huyết áp cao", "HighChol": "mỡ máu cao", "BMI": "chỉ số BMI", "Smoker": "hút thuốc", "Stroke": "từng đột quỵ",
+              "HeartDiseaseorAttack": "bệnh tim", "KidneyDisease": "bệnh thận", "PhysActivity": "có vận động",
+              "HvyAlcoholConsump": "uống nhiều rượu bia", "GenHlth": "tự đánh giá sức khỏe", "MentHlth": "ngày tinh thần kém",
+              "PhysHlth": "ngày thể chất kém", "DiffWalk": "đi lại khó khăn", "Sex": "giới tính", "Age": "tuổi", "Education": "học vấn",
+              "Income": "thu nhập"}
 # yếu tố có thể thay đổi -> (chỉ số BRFSS, giá trị lành mạnh, nhãn hành động)
 MODIFIABLE = [("BMI", 24.5, "đưa BMI về khoảng 24,5"), ("PhysActivity", 1.0, "duy trì vận động đều đặn"), ("Smoker", 0.0, "bỏ thuốc lá"),
-              ("HvyAlcoholConsump", 0.0, "hạn chế rượu bia"), ("Fruits", 1.0, "ăn trái cây mỗi ngày"), ("Veggies", 1.0, "ăn rau mỗi ngày")]
+              ("HvyAlcoholConsump", 0.0, "hạn chế rượu bia")]
 
 
 class DLAgent:
@@ -51,7 +51,7 @@ class DLAgent:
 
     def __init__(self):
         """Nạp trọng số từ dl_model.npz: mean/std (chuẩn hóa), scale (hệ số quyết định), các cặp (w_i, b_i) của từng lớp;
-        nạp dl_metrics.json; pop_mean = trung bình dân số của 21 chỉ số (dùng để "gỡ" từng yếu tố khi giải thích)."""
+        nạp dl_metrics.json; pop_mean = trung bình dân số của 17 chỉ số (dùng để "gỡ" từng yếu tố khi giải thích)."""
         z = np.load(os.path.join(ART, "dl_model.npz"))
         self.mean, self.std, self.scale = z["mean"], z["std"], z["scale"]
         self.layers = [(z[f"w{i}"], z[f"b{i}"]) for i in range(int(z["n_layers"]))]
@@ -60,7 +60,7 @@ class DLAgent:
         self.pop_mean = np.array([self.metrics["feature_stats"][n]["mean"] for n in FEATURES], dtype="float32")
 
     def _forward(self, x: np.ndarray) -> np.ndarray:
-        """Forward pass. Đầu vào x: mảng (B, 21) giá trị thô. Đầu ra: mảng (B, 3) xác suất [none, pre, diabetes].
+        """Forward pass. Đầu vào x: mảng (B, 17) giá trị thô. Đầu ra: mảng (B, 3) xác suất [none, pre, diabetes].
         Các bước: chuẩn hóa z-score → với mỗi lớp h = h·W + b → ReLU ở mọi lớp trừ lớp cuối → softmax (trừ max trước khi exp để ổn định số học)."""
         h = (x - self.mean) / self.std
         for i, (w, b) in enumerate(self.layers):
@@ -88,7 +88,7 @@ class DLAgent:
         base = float(self.index(self._forward(x))[0])
         drivers = []
         for j, name in enumerate(FEATURES):
-            if name in ("CholCheck", "AnyHealthcare", "Education", "Income", "NoDocbcCost"):
+            if name in ("Education", "Income"):
                 continue
             x2 = x.copy()
             x2[0, j] = self.pop_mean[j]
@@ -107,8 +107,8 @@ class DLAgent:
             what_if.append(dict(feature=name, action=text, from_value=float(x[0, j]), to_value=healthy, gain=round(gain, 4)))
         what_if.sort(key=lambda d: -d["gain"])
         return dict(risk=dict(none=float(p[0]), pre=float(p[1]), diabetes=float(p[2])), label=label, risk_index=risk_index,
-                    bmi=float(x[0, 3]), drivers=drivers[:6], what_if=what_if)
+                    bmi=float(x[0, FEATURES.index("BMI")]), drivers=drivers[:6], what_if=what_if)
 
     def population_risk_index(self) -> float:
-        """risk_index của "người trung bình" (mọi chỉ số bằng trung bình dân số BRFSS) — mốc để so với từng bệnh nhân."""
+        """risk_index của "người trung bình" (mọi chỉ số bằng trung bình dân số BRFSS 2025) — mốc để so với từng bệnh nhân."""
         return float(self.index(self._forward(self.pop_mean[None]))[0])

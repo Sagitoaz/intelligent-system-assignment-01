@@ -1,0 +1,109 @@
+{
+ "host": "local",
+ "schema": "core",
+ "examples": {
+  "neighbors": {
+   "title": "Láng giềng một bước của «Tiền tiểu đường» (bước mở rộng của Graph-RAG)",
+   "cypher": "MATCH (n:Concept {id:'disease:prediabetes'})-[r]-(m:Concept) WHERE NOT m:Measurement RETURN type(r) AS quan_he, m.name_vi AS khai_niem ORDER BY quan_he, khai_niem",
+   "ms": 34.1,
+   "rows": [
+    {
+     "quan_he": "DIAGNOSED_BY",
+     "khai_niem": "Xét nghiệm A1C"
+    },
+    {
+     "quan_he": "DIAGNOSED_BY",
+     "khai_niem": "Đường huyết lúc đói (FPG)"
+    },
+    {
+     "quan_he": "INCREASES_RISK_OF",
+     "khai_niem": "Tiểu đường típ 2"
+    },
+    {
+     "quan_he": "PREVENTED_BY",
+     "khai_niem": "Vận động đều đặn"
+    },
+    {
+     "quan_he": "PREVENTED_BY",
+     "khai_niem": "Ăn uống lành mạnh"
+    }
+   ]
+  },
+  "evidence": {
+   "title": "Đoạn tài liệu làm bằng chứng cho «Xét nghiệm A1C» và nguồn của chúng",
+   "cypher": "MATCH (c:Concept {id:'test:a1c'})-[:SUPPORTED_BY]->(p:Passage)<-[:HAS_PASSAGE]-(s:Source) RETURN p.doc_id AS doan, s.publisher AS to_chuc, s.url AS url ORDER BY doan",
+   "ms": 25.8,
+   "rows": [
+    {
+     "doan": "a1c-test:0",
+     "to_chuc": "NIDDK",
+     "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis/a1c-test"
+    },
+    {
+     "doan": "a1c-test:19",
+     "to_chuc": "NIDDK",
+     "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis/a1c-test"
+    },
+    {
+     "doan": "a1c-test:20",
+     "to_chuc": "NIDDK",
+     "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis/a1c-test"
+    }
+   ]
+  },
+  "multihop": {
+   "title": "Suy luận nhiều bước: yếu tố nguy cơ của hồ sơ → bệnh → biến chứng → khuyến nghị quản lý",
+   "cypher": "MATCH (r:RiskFactor)-[:INCREASES_RISK_OF]->(d:Disease)-[:IS_A*0..1]->(p:Disease)-[:HAS_COMPLICATION]->(c:Complication) WHERE r.id IN ['risk:overweight','risk:high_bp','risk:inactivity'] OPTIONAL MATCH (d)-[:IS_A*0..1]->(:Disease)-[:MANAGED_BY]->(m:Recommendation) RETURN r.name_vi AS yeu_to, d.name_vi AS benh, collect(DISTINCT c.name_vi)[..4] AS bien_chung, collect(DISTINCT m.name_vi)[..3] AS quan_ly ORDER BY yeu_to, benh",
+   "ms": 30.1,
+   "rows": [
+    {
+     "yeu_to": "Huyết áp cao",
+     "benh": "Tiểu đường típ 2",
+     "bien_chung": [
+      "Tăng đường huyết",
+      "Bệnh tim mạch",
+      "Bệnh thận",
+      "Tổn thương mắt"
+     ],
+     "quan_ly": [
+      "Thuốc điều trị tiểu đường",
+      "Vận động đều đặn",
+      "Ăn uống lành mạnh"
+     ]
+    },
+    {
+     "yeu_to": "Thừa cân, béo phì",
+     "benh": "Tiểu đường típ 2",
+     "bien_chung": [
+      "Tăng đường huyết",
+      "Bệnh tim mạch",
+      "Bệnh thận",
+      "Tổn thương mắt"
+     ],
+     "quan_ly": [
+      "Thuốc điều trị tiểu đường",
+      "Vận động đều đặn",
+      "Ăn uống lành mạnh"
+     ]
+    },
+    {
+     "yeu_to": "Ít vận động",
+     "benh": "Tiểu đường típ 2",
+     "bien_chung": [
+      "Tăng đường huyết",
+      "Bệnh tim mạch",
+      "Bệnh thận",
+      "Tổn thương mắt"
+     ],
+     "quan_ly": [
+      "Thuốc điều trị tiểu đường",
+      "Vận động đều đặn",
+      "Ăn uống lành mạnh"
+     ]
+    }
+   ]
+  }
+ },
+ "total_nodes": 121056,
+ "total_rels": 1066611
+}

@@ -1,0 +1,22 @@
+{
+ "fuzz": {
+  "requests": 300,
+  "ok": 42,
+  "rejected_400": 258,
+  "server_error_500": 0,
+  "crash_types": {}
+ },
+ "neo4j_down_at_start": {
+  "backend": "file",
+  "startup_s": 4.28,
+  "same_results": true,
+  "forced_neo4j": "ServiceUnavailable"
+ },
+ "neo4j_lost_mid_run": {
+  "available": true,
+  "backend_after": "file",
+  "note": "Neo4j lỗi giữa chừng (DriverError), dùng đồ thị trong bộ nhớ",
+  "same_results": true
+ },
+ "questions": 10
+}
