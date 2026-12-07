@@ -34,7 +34,7 @@ MATCH p = (:RiskFactor {id:'risk:smoking'})-[*1..3]->() RETURN p LIMIT 25   // �
 
 Các truy vấn mẫu của báo cáo nằm ở `neo4j_db/cypher_exam/*.cypher` (Q19–Q28, mỗi khối có tiêu đề và giải thích); kết quả đã lưu ở `neo4j_db/cypher_exam/results/`. Chạy lại tất cả: `python -m neo4j_db.exam_queries`.
 
-**Nếu Docker đã được dọn sạch** (container, dữ liệu và image đã xóa), dựng lại từ dữ liệu có sẵn trong `data/graph/` (khoảng 5–10 phút, cần mạng để tải image Neo4j một lần):
+**Nếu Docker đã được dọn sạch** (container, dữ liệu và image đã xóa), dựng lại từ dữ liệu có sẵn trong `data/graph/` (đã kiểm chứng: bước nạp mất khoảng 2 phút; cần mạng để tải image Neo4j khoảng 1 GB một lần, và chờ Neo4j khởi động khoảng 1 phút trước khi nạp):
 
 ```powershell
 docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d
