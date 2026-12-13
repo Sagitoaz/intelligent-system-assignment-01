@@ -4,29 +4,29 @@
 
 Theo Wooldridge và Jennings, một **agent** là hệ thống tính toán đặt trong một môi trường, có khả năng hành động **tự chủ** để đạt mục tiêu, với bốn tính chất: tự chủ, phản ứng với môi trường, chủ động theo mục tiêu và có khả năng giao tiếp xã hội [@wooldridge1995agents]. Một **hệ đa agent** gồm nhiều agent như vậy cùng giải quyết một vấn đề mà từng agent riêng lẻ không làm trọn được; các agent trao đổi thông điệp và được tổ chức theo một cấu trúc vai trò nhất định [@wooldridge2009mas; @horling2004org].
 
-Trong Phòng khám AI, mỗi agent bọc **một kỹ thuật AI** và **một trách nhiệm**: học sâu ước lượng nguy cơ, đồ thị tri thức và RAG cung cấp bằng chứng, luật cố định canh giữ an toàn, học tăng cường gợi ý hành động, và một agent phản biện kiểm tra chéo. Tổ chức được chọn là **điều phối tập trung** (một agent điều phối – nhiều agent chuyên môn), tương ứng mô hình phân cấp trong khảo sát của Horling và Lesser [@horling2004org]. Lựa chọn này phù hợp vì lời tư vấn y tế cần **một điểm chịu trách nhiệm cuối cùng** áp được quy tắc ưu tiên an toàn, và vì thứ tự xử lý có phụ thuộc rõ ràng: phải có dự đoán thì mới phản biện được, phải có mức nguy cơ thì huấn luyện viên mới dựng được bệnh nhân ảo.
+Trong Phòng khám AI, mỗi agent bọc **một kỹ thuật AI** và **một trách nhiệm**: học sâu ước lượng nguy cơ, Knowledge Graph và RAG cung cấp bằng chứng, luật cố định canh giữ an toàn, học tăng cường gợi ý hành động, và một agent phản biện kiểm tra chéo. Tổ chức được chọn là **điều phối tập trung** (một agent điều phối – nhiều agent chuyên môn), tương ứng mô hình phân cấp trong khảo sát của Horling và Lesser [@horling2004org]. Lựa chọn này phù hợp vì lời tư vấn y tế cần **một điểm chịu trách nhiệm cuối cùng** áp được quy tắc ưu tiên an toàn, và vì thứ tự xử lý có phụ thuộc rõ ràng: phải có dự đoán thì mới phản biện được, phải có mức nguy cơ thì huấn luyện viên mới dựng được bệnh nhân ảo.
 
 ## 3.2. Kiến trúc tổng thể
 
 Hình 3.1 trình bày bốn tầng của hệ thống.
 
-![Hình 3.1. Kiến trúc tổng thể của Phòng khám AI: giao diện web, máy chủ HTTP, hai bộ điều phối (hội chẩn và hỏi đáp), các agent chuyên môn và tầng dữ liệu, mô hình.](../../../figures/project01/architecture.png){w=16}
+![Hình 3.1. Kiến trúc tổng thể của Phòng khám AI: giao diện web, máy chủ HTTP, hai coordinator (hội chẩn và hỏi đáp), các agent chuyên môn và tầng dữ liệu, mô hình.](../../../figures/project01/architecture.png){w=16}
 
 - **Tầng giao diện** (`project01/static/`, HTML + JavaScript + Three.js): sáu chế độ Khám bệnh (phòng khám 3D, các agent là nhân vật lần lượt phát biểu), Sống 24 giờ, Bản đồ tri thức, Hỏi bác sĩ, Độ tin cậy, Hàng đợi. Giao diện không chứa thuật toán AI; nó gửi JSON và phát lại kết quả.
 - **Tầng máy chủ** (`project01/server.py`): máy chủ HTTP của thư viện chuẩn Python nhận JSON, gọi hàm trong `project01/mas/`, trả JSON hoặc PDF.
-- **Tầng điều phối**: `Clinic.consult()` (bộ điều phối hội chẩn, agent Bác sĩ trưởng) cho luồng có hồ sơ; `AskEngine.ask()` cho luồng câu hỏi tự do.
+- **Tầng điều phối**: `Clinic.consult()` (coordinator hội chẩn, agent Bác sĩ trưởng) cho luồng có hồ sơ; `AskEngine.ask()` cho luồng câu hỏi tự do.
 - **Tầng agent chuyên môn** (`project01/mas/*.py`) và **tầng dữ liệu**: mô hình MLP (`dl_model.npz`), KG tiểu đường trên Neo4j (dự phòng `kg.json`), kho {{v:p.corpus}} đoạn tài liệu, bảng Q, vector MiniLM, mô hình ngôn ngữ Qwen2.5-1.5B.
 
-**Cơ chế giao tiếp.** Các agent chạy trong cùng một tiến trình; bộ điều phối gọi từng agent bằng lời gọi hàm đồng bộ, truyền và nhận **từ điển dữ liệu có cấu trúc** (hồ sơ đã chuẩn hóa, kết quả dự đoán, danh sách luật đã kích hoạt...). Mỗi lượt trao đổi được ghi thành một **sự kiện** `{agent, type, text, payload, to, round}`, với loại sự kiện đóng vai trò như "hành vi giao tiếp" (performative) trong FIPA ACL [@fipa2002acl]: `handoff` (giao việc), `tool` (báo kết quả công cụ), `cite` (trích dẫn), `alert` (cảnh báo), `debate` và `verdict` (tranh luận, phán quyết), `final` (kết luận). Danh sách sự kiện vừa là nhật ký kiểm toán (ai nói gì, dựa vào đâu), vừa là kịch bản để giao diện phát lại.
+**Cơ chế giao tiếp.** Các agent chạy trong cùng một tiến trình; coordinator gọi từng agent bằng lời gọi hàm đồng bộ, truyền và nhận **từ điển dữ liệu có cấu trúc** (hồ sơ đã chuẩn hóa, kết quả dự đoán, danh sách luật đã kích hoạt...). Mỗi lượt trao đổi được ghi thành một **sự kiện** `{agent, type, text, payload, to, round}`, với loại sự kiện đóng vai trò như "hành vi giao tiếp" (performative) trong FIPA ACL [@fipa2002acl]: `handoff` (giao việc), `tool` (báo kết quả công cụ), `cite` (trích dẫn), `alert` (cảnh báo), `debate` và `verdict` (tranh luận, phán quyết), `final` (kết luận). Danh sách sự kiện vừa là nhật ký kiểm toán (ai nói gì, dựa vào đâu), vừa là kịch bản để giao diện phát lại.
 
-**Vì sao không dùng một agent duy nhất?** Một agent "làm tất cả" (ví dụ một mô hình ngôn ngữ lớn nhận hồ sơ và trả lời) gộp dự đoán, tri thức và an toàn vào một hộp đen: không biết con số đến từ đâu, không kiểm thử riêng từng phần được, và không có cơ chế nào ngăn nó bỏ qua dấu hiệu nguy hiểm. Kiến trúc đa agent cho bốn lợi ích có thể kiểm chứng: (1) mỗi kỹ thuật được dùng đúng chỗ mạnh của nó; (2) luật an toàn và số đo trực tiếp có quyền **ghi đè** mô hình thống kê; (3) agent phản biện tạo ra kiểm tra chéo thật giữa các nguồn bằng chứng độc lập; (4) thay được từng thành phần mà không động tới phần khác, ví dụ đồ thị tri thức tự chuyển từ Neo4j sang tệp khi cơ sở dữ liệu tắt (Mục 6.6). Chi phí điều phối là rất nhỏ: phần việc của Bác sĩ trưởng chỉ mất khoảng {{v:p.lat.doctor.p50}} ms mỗi lượt hội chẩn (Bảng 6.3).
+**Vì sao không dùng một agent duy nhất?** Một agent "làm tất cả" (ví dụ một mô hình ngôn ngữ lớn nhận hồ sơ và trả lời) gộp dự đoán, tri thức và an toàn vào một hộp đen: không biết con số đến từ đâu, không kiểm thử riêng từng phần được, và không có cơ chế nào ngăn nó bỏ qua dấu hiệu nguy hiểm. Kiến trúc đa agent cho bốn lợi ích có thể kiểm chứng: (1) mỗi kỹ thuật được dùng đúng chỗ mạnh của nó; (2) luật an toàn và số đo trực tiếp có quyền **ghi đè** mô hình thống kê; (3) agent phản biện tạo ra kiểm tra chéo thật giữa các nguồn bằng chứng độc lập; (4) thay được từng thành phần mà không động tới phần khác, ví dụ Knowledge Graph tự chuyển từ Neo4j sang tệp khi cơ sở dữ liệu tắt (Mục 6.6). Chi phí điều phối là rất nhỏ: phần việc của Bác sĩ trưởng chỉ mất khoảng {{v:p.lat.doctor.p50}} ms mỗi lượt hội chẩn (Bảng 6.3).
 
 :::question 43
 Present the overall architecture of your Multi-Agent Development for Diabetes project. Explain the main components and their relationships. Why did you choose a Multi-Agent System instead of a single-agent architecture? (Trình bày kiến trúc tổng thể của project, các thành phần chính, quan hệ giữa chúng và lý do chọn hệ đa agent thay vì một agent.)
 :::
 
 :::answer
-**Trả lời ngắn.** Phòng khám AI có bốn tầng (Hình 3.1): giao diện web 3D → máy chủ HTTP `server.py` → hai bộ điều phối (`Clinic.consult` cho hội chẩn, `AskEngine.ask` cho hỏi đáp) → các agent chuyên môn và tầng dữ liệu (mô hình MLP, KG tiểu đường trên Neo4j, kho {{v:p.corpus}} đoạn tài liệu, bảng Q, Qwen2.5).
+**Trả lời ngắn.** Phòng khám AI có bốn tầng (Hình 3.1): giao diện web 3D → máy chủ HTTP `server.py` → hai coordinator (`Clinic.consult` cho hội chẩn, `AskEngine.ask` cho hỏi đáp) → các agent chuyên môn và tầng dữ liệu (mô hình MLP, KG tiểu đường trên Neo4j, kho {{v:p.corpus}} đoạn tài liệu, bảng Q, Qwen2.5).
 
 **Thành phần và quan hệ.** Bác sĩ trưởng (điều phối) lần lượt giao việc cho sáu agent: Bác sĩ dữ liệu (MLP dự đoán nguy cơ), Thủ thư tri thức (KG + Graph-RAG), Hộ lý an toàn (10 luật), Bác sĩ phản biện (kiểm tra chéo, tối đa 2 vòng), Huấn luyện viên (Q-learning), Thư ký báo cáo (hình, bảng). Agent trao đổi qua từ điển dữ liệu; mỗi lượt được ghi thành sự kiện có loại `handoff`, `tool`, `cite`, `alert`, `debate`, `verdict`, `final`, giao diện phát lại thành cuộc hội chẩn. Kết quả dự đoán là đầu vào của luật, phản biện, tri thức và huấn luyện viên (Hình 3.2).
 
@@ -102,7 +102,7 @@ Kết quả `dl` là một từ điển được chuyển tiếp cho các agent 
 
 Mô hình còn được gọi lại ở các chức năng khác: `POST /api/whatif` chạy mô hình hai lần (hồ sơ gốc và hồ sơ đã sửa) để cho biết "giảm cân, bỏ thuốc thì nguy cơ đổi bao nhiêu"; agent phân loại dùng r để xếp hàng đợi.
 
-![Hình 3.2. Trình tự trao đổi giữa các agent trong một lượt hội chẩn: mũi tên liền là lời mời của bộ điều phối, mũi tên đứt là kết quả trả về.](../../../figures/project01/consult_sequence.png){w=16}
+![Hình 3.2. Trình tự trao đổi giữa các agent trong một lượt hội chẩn: mũi tên liền là lời mời của coordinator, mũi tên đứt là kết quả trả về.](../../../figures/project01/consult_sequence.png){w=16}
 
 :::question 45
 Explain how your Deep Learning diabetes prediction model is integrated into the Multi-Agent System. Which agent invokes the prediction model? How is the prediction result communicated to other agents? (Mô hình học sâu được tích hợp vào hệ đa agent thế nào? Agent nào gọi mô hình? Kết quả được truyền cho các agent khác ra sao?)
@@ -132,7 +132,7 @@ Hệ thống có hai luồng phục vụ hai kiểu tương tác.
 
 **Luồng hội chẩn** (người dùng gửi hồ sơ, `POST /api/consult`) đã mô tả ở Hình 3.2: điều phối → dự đoán → tra tri thức → luật → phản biện → huấn luyện viên → báo cáo → kết luận.
 
-**Luồng hỏi đáp** (người dùng gõ câu hỏi tự do ở tab Hỏi bác sĩ, `POST /api/ask`) đi qua các bước trong Hình 3.3. Ở luồng này, hàm `AskEngine.ask()` đóng vai bộ điều phối; không có lớp "agent điều phối" riêng.
+**Luồng hỏi đáp** (người dùng gõ câu hỏi tự do ở tab Hỏi bác sĩ, `POST /api/ask`) đi qua các bước trong Hình 3.3. Ở luồng này, hàm `AskEngine.ask()` đóng vai coordinator; không có lớp "agent điều phối" riêng.
 
 ![Hình 3.3. Luồng xử lý một câu hỏi tự do: các chốt chặn (đỏ), truy hồi tri thức từ KG và kho tài liệu (xanh lục), sinh câu trả lời (tím).](../../../figures/project01/ask_flow.png){w=16}
 

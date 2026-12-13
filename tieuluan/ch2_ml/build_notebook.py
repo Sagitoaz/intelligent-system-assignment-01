@@ -136,7 +136,7 @@ với gradient số (sai phân trung tâm). Sai số tương đối cỡ 1e-7 tr
 x, w, b, y = 2.0, 0.5, -0.5, 1.0
 z = w * x + b; p = 1 / (1 + np.exp(-z)); loss = -np.log(p)
 delta = p - y                                  # ∂L/∂z với sigmoid + BCE
-w2, b2 = w - 0.1 * delta * x, b - 0.1 * delta  # một bước hạ gradient, η = 0,1
+w2, b2 = w - 0.1 * delta * x, b - 0.1 * delta  # một bước gradient descent, η = 0,1
 p2 = 1 / (1 + np.exp(-(w2 * x + b2)))
 print(f"p = {p:.3f}, L = {loss:.3f}, dL/dw = {delta * x:.3f} -> w = {w2:.4f}, L mới = {-np.log(p2):.3f}")
 print("Kiểm tra gradient:", gradient_check())

@@ -233,7 +233,7 @@
   "test": 148312
  },
  "models": {
-  "Trung vị toàn bộ (đường cơ sở)": {
+  "Trung vị toàn bộ (baseline)": {
    "val": {
     "rmse_usd": 573298.658233157,
     "mae_usd": 291537.08415143477,
@@ -12534,7 +12534,7 @@
    "test": 203570
   },
   "models": {
-   "Trung vị toàn bộ (đường cơ sở)": {
+   "Trung vị toàn bộ (baseline)": {
     "val": {
      "rmse_usd": 503398.1779642763,
      "mae_usd": 261832.91256538796,

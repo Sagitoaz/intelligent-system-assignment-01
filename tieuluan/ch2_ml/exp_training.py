@@ -18,7 +18,7 @@ import numpy as np
 from tieuluan.ch2_ml.data import OUT, SEED, diabetes_matrices, split_diabetes
 from tieuluan.ch2_ml.models import NumpyMLP, bce, classification_metrics, he_init, set_threads, torch_fit, torch_mlp, torch_predict
 
-N_GD = 20_000            # mẫu con cho thí nghiệm hạ gradient (vòng lặp Python của SGD lô 1 mẫu khá chậm)
+N_GD = 20_000            # mẫu con cho thí nghiệm gradient descent (vòng lặp Python của SGD lô 1 mẫu khá chậm)
 N_SMALL = 3_000          # tập train nhỏ để mạng lớn dễ quá khớp
 
 

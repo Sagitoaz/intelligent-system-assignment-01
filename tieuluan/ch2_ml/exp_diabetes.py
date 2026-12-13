@@ -70,7 +70,7 @@ def score_models(M: dict, split, test_sets: list[str]) -> tuple[dict, dict]:
         print(name, round(results[name][test_sets[0]]["at_val_threshold"]["f1"], 3),
               round(results[name][test_sets[0]]["at_0.5"]["auc"], 3), flush=True)
 
-    record("Luôn đoán \"không\" (đường cơ sở)", lambda X: np.zeros(len(X)), 0.0)
+    record("Luôn đoán \"không\" (baseline)", lambda X: np.zeros(len(X)), 0.0)
     for name, model in sklearn_models().items():
         t = time.perf_counter()
         model.fit(M["train"], y["train"])
@@ -80,10 +80,10 @@ def score_models(M: dict, split, test_sets: list[str]) -> tuple[dict, dict]:
         t = time.perf_counter()
         mlp = fit_mlp(M, y["train"], y["val"], pw)
         record(name, lambda X, m=mlp: torch_predict(m, X), time.perf_counter() - t)
-    # Đường cơ sở có ngưỡng 0,5 cố định (không chọn ngưỡng) để minh họa "nghịch lý accuracy"
-    results["Luôn đoán \"không\" (đường cơ sở)"]["threshold"] = 0.5
+    # Baseline có ngưỡng 0,5 cố định (không chọn ngưỡng) để minh họa "nghịch lý accuracy"
+    results["Luôn đoán \"không\" (baseline)"]["threshold"] = 0.5
     for s in test_sets:
-        base = results["Luôn đoán \"không\" (đường cơ sở)"][s]
+        base = results["Luôn đoán \"không\" (baseline)"][s]
         base["at_val_threshold"] = base["at_0.5"]
     return results, probs
 

@@ -19,7 +19,7 @@ Mục tiêu kỹ thuật cụ thể:
 
 1. Huấn luyện mô hình học sâu dự đoán nguy cơ tiểu đường trên dữ liệu **mới nhất** (khảo sát CDC BRFSS 2025) và kiểm định trên một năm khác (BRFSS 2024).
 2. Xây dựng tri thức tiểu đường dạng **Knowledge Graph trên Neo4j** và cơ chế **RAG** truy hồi tài liệu có trích dẫn.
-3. Thiết kế hệ đa agent có bộ điều phối, cơ chế ưu tiên an toàn và agent phản biện kiểm tra chéo kết luận của mô hình.
+3. Thiết kế hệ đa agent có coordinator, cơ chế ưu tiên an toàn và agent phản biện kiểm tra chéo kết luận của mô hình.
 4. Triển khai thành ứng dụng chạy được (máy chủ HTTP, giao diện web 3D) và **đánh giá định lượng** từng thành phần lẫn toàn hệ thống: chất lượng mô hình, truy hồi, câu trả lời, phối hợp agent, độ trễ và độ tin cậy.
 
 ## 1.3. Phạm vi và nguyên tắc

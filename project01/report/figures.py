@@ -69,8 +69,8 @@ def architecture() -> None:
     box(ax, 0.3, 6.35, 15.4, 0.9, "Máy chủ HTTP project01/server.py (ThreadingHTTPServer, JSON): /api/consult, /api/ask, /api/kg/search, /api/whatif, /api/trust, "
         "/api/life/*, /api/report/pdf ...", c_srv, size=8.5)
     arrow(ax, (8, 7.6), (8, 7.27), text="yêu cầu JSON / phản hồi JSON", text_offset=(1.6, 0.0), style="<|-|>")
-    # bộ điều phối hội chẩn
-    box(ax, 0.3, 4.75, 9.6, 1.2, "Bác sĩ trưởng – bộ điều phối Clinic.consult() (mas/orchestrator.py)\n"
+    # coordinator hội chẩn
+    box(ax, 0.3, 4.75, 9.6, 1.2, "Bác sĩ trưởng – coordinator Clinic.consult() (mas/orchestrator.py)\n"
         "mời lần lượt từng agent, gom kết quả, áp quy tắc ưu tiên an toàn, sinh danh sách sự kiện cho giao diện", c_ag, size=8.8, bold=True)
     box(ax, 10.3, 4.75, 5.4, 1.2, "Bộ hỏi đáp AskEngine.ask() (mas/ask.py)\nchặn câu nguy hiểm → truy hồi lai → sinh (Qwen)\n→ kiểm tra bám nguồn → trích dẫn",
         c_ag, size=8.5, bold=True)
@@ -138,7 +138,7 @@ def consult_sequence() -> None:
         arrow(ax, (xs[a], y), (xs[b], y), color=col, lw=1.3, ls="--" if b == 1 and a != 0 else "-")
         ax.text((xs[a] + xs[b]) / 2, y + 0.13, t, ha="center", va="bottom", fontsize=7.4, color=INK, bbox=dict(fc="white", ec="none", pad=0.3))
     ax.plot([], [], color=SERIES[0], label="lời mời / yêu cầu")
-    ax.plot([], [], color=SERIES[1], ls="--", label="kết quả trả về bộ điều phối")
+    ax.plot([], [], color=SERIES[1], ls="--", label="kết quả trả về coordinator")
     ax.legend(loc="lower right", fontsize=8.5)
     save(fig, "consult_sequence")
 

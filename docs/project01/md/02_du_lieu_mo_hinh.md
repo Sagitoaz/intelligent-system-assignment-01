@@ -55,11 +55,11 @@ Hệ số chọn được là s_tiền = {{v:p.dl.scale_pre}} và s_TĐ = {{v:p.
 
 $$ r = p_{\text{TĐ}} + 0{,}5 \, p_{\text{tiền}} $$ (2.5)
 
-Bộ điều phối chia r thành ba mức: dưới 0,10 là *thấp*, dưới 0,25 là *trung bình*, còn lại là *cao*. Sau khi huấn luyện, trọng số được xuất sang tệp `project01/artifacts/dl_model.npz` cùng μ, σ, s; mã kiểm tra bản suy luận NumPy cho xác suất trùng PyTorch với sai số dưới 10⁻⁴.
+Coordinator chia r thành ba mức: dưới 0,10 là *thấp*, dưới 0,25 là *trung bình*, còn lại là *cao*. Sau khi huấn luyện, trọng số được xuất sang tệp `project01/artifacts/dl_model.npz` cùng μ, σ, s; mã kiểm tra bản suy luận NumPy cho xác suất trùng PyTorch với sai số dưới 10⁻⁴.
 
 ## 2.4. Kết quả trên tập kiểm tra
 
-Bảng 2.3 so sánh MLP với hai đường cơ sở trên cùng tập kiểm tra {{v:p.dl.test_rows}} hồ sơ.
+Bảng 2.3 so sánh MLP với hai baseline trên cùng tập kiểm tra {{v:p.dl.test_rows}} hồ sơ.
 
 Bảng 2.3. Kết quả trên tập kiểm tra BRFSS 2025 (20% dữ liệu, mô hình chưa từng thấy).
 {{t:p.dl_results}}
@@ -69,7 +69,7 @@ Bảng 2.4. Chất lượng từng lớp của mô hình đang triển khai.
 
 ![Hình 2.3. Ma trận nhầm lẫn trên tập kiểm tra (số ca và tỉ lệ theo hàng). Phần lớn ca tiền tiểu đường bị xếp vào "không tiểu đường" hoặc "tiểu đường".](../../../figures/project01/dl_confusion.png){w=10}
 
-Ba nhận xét chính. (1) MLP có AUC {{v:p.dl.auc}}, cao hơn hồi quy logistic cân bằng lớp ({{v:p.dl.lr_auc}}), nghĩa là xếp hạng nguy cơ tốt hơn mô hình tuyến tính; khoảng cách không lớn vì dữ liệu dạng bảng với ít đặc trưng là vùng mà mô hình tuyến tính và cây quyết định thường rất cạnh tranh [@grinsztajn2022]. (2) Accuracy {{v:p.dl.acc}} **thấp hơn** đường cơ sở "luôn đoán không" ({{v:p.dl.always_none}}): đây là cái giá có chủ đích để phát hiện được người bệnh, vì đường cơ sở ấy có recall bằng 0 ở hai lớp bệnh. (3) Lớp tiền tiểu đường là điểm yếu lớn nhất: recall chỉ {{v:p.dl.recall_pre}}, precision {{v:p.dl.prec_pre}}. Hai câu hỏi khảo sát không phân biệt được người có đường huyết hơi cao với người bình thường; đây là giới hạn của dữ liệu chứ không chỉ của mô hình.
+Ba nhận xét chính. (1) MLP có AUC {{v:p.dl.auc}}, cao hơn hồi quy logistic cân bằng lớp ({{v:p.dl.lr_auc}}), nghĩa là xếp hạng nguy cơ tốt hơn mô hình tuyến tính; khoảng cách không lớn vì dữ liệu dạng bảng với ít đặc trưng là vùng mà mô hình tuyến tính và cây quyết định thường rất cạnh tranh [@grinsztajn2022]. (2) Accuracy {{v:p.dl.acc}} **thấp hơn** baseline "luôn đoán không" ({{v:p.dl.always_none}}): đây là cái giá có chủ đích để phát hiện được người bệnh, vì baseline ấy có recall bằng 0 ở hai lớp bệnh. (3) Lớp tiền tiểu đường là điểm yếu lớn nhất: recall chỉ {{v:p.dl.recall_pre}}, precision {{v:p.dl.prec_pre}}. Hai câu hỏi khảo sát không phân biệt được người có đường huyết hơi cao với người bình thường; đây là giới hạn của dữ liệu chứ không chỉ của mô hình.
 
 Độ quan trọng hoán vị (xáo trộn một cột, đo AUC giảm) cho thấy mô hình dựa nhiều nhất vào {{v:p.dl.top3}} (Hình 2.4), phù hợp với các yếu tố nguy cơ đã biết của tiểu đường típ 2. Đây là mô tả hành vi của mô hình, không phải quan hệ nhân quả.
 
@@ -147,7 +147,7 @@ Trong quá trình học môn, ngoài ứng dụng tiểu đường còn hai ứn
 Bảng 2.8. So sánh ba ứng dụng dự đoán trong kho mã (số liệu đọc từ kết quả đã lưu của từng ứng dụng).
 {{t:p.compare}}
 
-Khác biệt cốt lõi nằm ở **cấu trúc dữ liệu**. Hồ sơ sức khỏe và căn nhà là các dòng độc lập, thứ tự không mang thông tin, nên mô hình nhận một vectơ cố định (MLP, cây tăng cường). Giá cổ phiếu là chuỗi thời gian: giá trị hôm nay phụ thuộc các phiên trước, nên dùng RNN/LSTM/GRU [@hochreiter1997; @cho2014] với cửa sổ trượt và **phải chia kiểm tra theo thời gian**, không được xáo trộn như hai bài toán còn lại. Kéo theo đó là khác biệt về **thước đo**: phân loại mất cân bằng cần recall từng lớp, AUC, hiệu chuẩn; hồi quy giá nhà dùng MAE, RMSE, MAPE theo đơn vị tiền; dự báo lợi suất phải so với đường cơ sở ngây thơ "lợi suất bằng 0" và kiểm định ý nghĩa thống kê, vì thị trường gần hiệu quả khiến đường cơ sở rất khó vượt [@fama1970]. Kết quả Chương 4 minh họa đúng điều này: mô hình tốt nhất ({{v:p.cmp.stock_best}}) có RMSE {{v:p.cmp.stock_rmse}}% so với {{v:p.cmp.stock_naive}}% của đường cơ sở (p = {{v:p.cmp.stock_p}}), và đoán hướng đúng {{v:p.cmp.stock_dir}} so với {{v:p.cmp.stock_major}} của lớp đa số.
+Khác biệt cốt lõi nằm ở **cấu trúc dữ liệu**. Hồ sơ sức khỏe và căn nhà là các dòng độc lập, thứ tự không mang thông tin, nên mô hình nhận một vectơ cố định (MLP, cây tăng cường). Giá cổ phiếu là chuỗi thời gian: giá trị hôm nay phụ thuộc các phiên trước, nên dùng RNN/LSTM/GRU [@hochreiter1997; @cho2014] với cửa sổ trượt và **phải chia kiểm tra theo thời gian**, không được xáo trộn như hai bài toán còn lại. Kéo theo đó là khác biệt về **thước đo**: phân loại mất cân bằng cần recall từng lớp, AUC, hiệu chuẩn; hồi quy giá nhà dùng MAE, RMSE, MAPE theo đơn vị tiền; dự báo lợi suất phải so với baseline ngây thơ "lợi suất bằng 0" và kiểm định ý nghĩa thống kê, vì thị trường gần hiệu quả khiến baseline rất khó vượt [@fama1970]. Kết quả Chương 4 minh họa đúng điều này: mô hình tốt nhất ({{v:p.cmp.stock_best}}) có RMSE {{v:p.cmp.stock_rmse}}% so với {{v:p.cmp.stock_naive}}% của baseline (p = {{v:p.cmp.stock_p}}), và đoán hướng đúng {{v:p.cmp.stock_dir}} so với {{v:p.cmp.stock_major}} của lớp đa số.
 
 :::question 41
 Compare your diabetes prediction application with your stock price prediction and house price prediction applications. Explain the differences in input data, prediction objectives, model outputs, and evaluation metrics. (So sánh ứng dụng dự đoán tiểu đường với ứng dụng dự báo giá cổ phiếu và giá nhà: khác biệt về dữ liệu vào, mục tiêu, đầu ra và thước đo đánh giá.)
@@ -160,9 +160,9 @@ Compare your diabetes prediction application with your stock price prediction an
 
 **Mục tiêu và đầu ra.** Tiểu đường là phân loại ba lớp, đầu ra là ba xác suất cộng chỉ số nguy cơ và giải thích, được các agent khác dùng tiếp. Giá nhà là hồi quy, đầu ra một số tiền. Cổ phiếu là hồi quy lợi suất ngày kế tiếp (một số) và phân loại hướng tăng/giảm (một xác suất).
 
-**Thước đo.** Tiểu đường: AUC {{v:p.dl.auc}}, macro-F1 {{v:p.dl.f1}}, recall từng lớp (tiền tiểu đường {{v:p.dl.recall_pre}}), vì accuracy bị lớp đa số làm sai lệch. Giá nhà: MAE {{v:p.cmp.house_mae}} USD, MAPE {{v:p.cmp.house_mape}} (sai số theo đơn vị tiền và phần trăm). Cổ phiếu: RMSE so với đường cơ sở "lợi suất 0" ({{v:p.cmp.stock_rmse}}% so với {{v:p.cmp.stock_naive}}%) và độ chính xác hướng so với lớp đa số ({{v:p.cmp.stock_dir}} so với {{v:p.cmp.stock_major}}), kèm kiểm định ý nghĩa.
+**Thước đo.** Tiểu đường: AUC {{v:p.dl.auc}}, macro-F1 {{v:p.dl.f1}}, recall từng lớp (tiền tiểu đường {{v:p.dl.recall_pre}}), vì accuracy bị lớp đa số làm sai lệch. Giá nhà: MAE {{v:p.cmp.house_mae}} USD, MAPE {{v:p.cmp.house_mape}} (sai số theo đơn vị tiền và phần trăm). Cổ phiếu: RMSE so với baseline "lợi suất 0" ({{v:p.cmp.stock_rmse}}% so với {{v:p.cmp.stock_naive}}%) và độ chính xác hướng so với lớp đa số ({{v:p.cmp.stock_dir}} so với {{v:p.cmp.stock_major}}), kèm kiểm định ý nghĩa.
 
 **Cách kiểm tra.** Tiểu đường và giá nhà chia ngẫu nhiên có giữ lại tập kiểm tra (tiểu đường thêm kiểm định trên BRFSS 2024); cổ phiếu bắt buộc chia theo thời gian để không dùng tương lai dự báo quá khứ.
 
-**Kết luận.** Hai bài toán bảng cho dự đoán tốt hơn đường cơ sở nhưng sai số còn đáng kể (MAPE giá nhà {{v:p.cmp.house_mape}}; recall tiền tiểu đường {{v:p.dl.recall_pre}}); bài toán cổ phiếu gần như không vượt đường cơ sở, phù hợp giả thuyết thị trường hiệu quả. Riêng ứng dụng tiểu đường là quyết định liên quan sức khỏe nên phải có luật an toàn và lời khuyên gặp bác sĩ đi kèm.
+**Kết luận.** Hai bài toán bảng cho dự đoán tốt hơn baseline nhưng sai số còn đáng kể (MAPE giá nhà {{v:p.cmp.house_mape}}; recall tiền tiểu đường {{v:p.dl.recall_pre}}); bài toán cổ phiếu gần như không vượt baseline, phù hợp giả thuyết thị trường hiệu quả. Riêng ứng dụng tiểu đường là quyết định liên quan sức khỏe nên phải có luật an toàn và lời khuyên gặp bác sĩ đi kèm.
 :::

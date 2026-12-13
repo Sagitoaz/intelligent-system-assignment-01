@@ -57,7 +57,7 @@
    "agent": "Thủ thư tri thức",
    "type": "cite",
    "round": null,
-   "text": "Mình đối chiếu 6 khái niệm trong đồ thị tri thức. Tài liệu NIDDK nói: “Insulin Resistance & Prediabetes — How do health care professionals diagnose insulin resistance and prediabetes? — Blood tests. Health care professionals can diagnose pre…”"
+   "text": "Mình đối chiếu 6 khái niệm trong Knowledge Graph. Tài liệu NIDDK nói: “Insulin Resistance & Prediabetes — How do health care professionals diagnose insulin resistance and prediabetes? — Blood tests. Health care professionals can diagnose pre…”"
   },
   {
    "agent": "Bác sĩ trưởng",
@@ -275,7 +275,7 @@
   ],
   "notes": [
    "Đang dùng chế độ trích đoạn: các câu liên quan nhất được trích nguyên văn (tiếng Anh) từ tài liệu, không qua mô hình sinh.",
-   "Đồ thị tri thức được truy vấn từ Neo4j bằng Cypher để mở rộng truy vấn và cộng điểm cho đoạn bằng chứng."
+   "Knowledge Graph được truy vấn từ Neo4j bằng Cypher để mở rộng truy vấn và cộng điểm cho đoạn bằng chứng."
   ]
  }
 }

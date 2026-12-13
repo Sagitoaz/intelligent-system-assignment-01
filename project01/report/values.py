@@ -281,7 +281,7 @@ def compare_values(v: dict, t: dict) -> None:
     house_metric = (f"MAE {vn_int(round(h['mae_usd']))} USD; RMSE {vn_int(round(h['rmse_usd']))} USD; MAPE {vn_pct(h['mape'])}; "
                     f"R² (thang log) {vn(h['r2'])}") if h else "chưa có kết quả"
     house_rows = vn_int(h["n_rows"]) if h else "–"
-    stock_metric = (f"{ch4['best_model_regression']}: RMSE {vn(ch4['rmse'], 3)}%, MAE {vn(ch4['mae'], 3)}% (đường cơ sở «lợi suất 0»: RMSE "
+    stock_metric = (f"{ch4['best_model_regression']}: RMSE {vn(ch4['rmse'], 3)}%, MAE {vn(ch4['mae'], 3)}% (baseline «lợi suất 0»: RMSE "
                     f"{vn(ch4['naive_rmse'], 3)}%); đoán hướng: {ch4['best_model_direction']} {vn_pct(ch4['direction_accuracy'])} so với lớp đa số "
                     f"{vn_pct(ch4['majority_accuracy'])}") if ch4 else "chưa có kết quả"
     stock_data = (f"Giá đóng cửa ngày của {len(ch4['tickers'])} mã (Mỹ và Việt Nam), {ch4['period'].replace('..', ' – ')}, "
@@ -302,7 +302,7 @@ def compare_values(v: dict, t: dict) -> None:
           "Mỗi căn nhà một dòng độc lập; nhiều biến phân loại (bang, mã bưu chính)"],
          ["Mục tiêu dự đoán", "Phân loại 3 lớp: không / tiền / tiểu đường (nhãn tự khai)", "Hồi quy lợi suất log ngày kế tiếp và phân loại hướng tăng/giảm",
           "Hồi quy giá bán (USD, học trên log giá)"],
-         ["Mô hình", "MLP 17→128→64→32→3 (PyTorch, suy luận NumPy)", "RNN, LSTM, GRU, Transformer so với đường cơ sở ngây thơ",
+         ["Mô hình", "MLP 17→128→64→32→3 (PyTorch, suy luận NumPy)", "RNN, LSTM, GRU, Transformer so với baseline ngây thơ",
           f"{h['best_model'] if h else 'HistGradientBoosting'} (cây tăng cường) so với hồi quy tuyến tính, MLP"],
          ["Đầu ra", "3 xác suất + chỉ số nguy cơ + yếu tố tác động + what-if; agent khác dùng tiếp", "Một số (lợi suất dự báo) hoặc xác suất tăng",
           "Một số (giá dự báo, USD)"],

@@ -1,1 +1,1 @@
-"""Chương 7: Tác tử thông minh và hệ đa tác tử (MDP và Q-learning, ba kiến trúc MAS, mô hình tin cậy, FIPA-ACL)."""
+"""Chương 7: Agent thông minh và hệ đa agent (MDP và Q-learning, ba kiến trúc MAS, mô hình tin cậy, FIPA-ACL)."""

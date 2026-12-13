@@ -1,6 +1,6 @@
 """Dựng file Word báo cáo Project 01: docs/project01/projectThi_CT_07_TrungNT.docx
 
-Thứ tự: bìa PTIT (khung hoa văn) -> mục lục, danh mục hình, bảng, từ viết tắt (trang số La Mã)
+Thứ tự: bìa PTIT (khung hoa văn) -> mục lục (trang số La Mã)
         -> các chương trong docs/project01/md/*.md (trang số Ả Rập) -> tài liệu tham khảo -> phụ lục.
 Mọi {{v:p....}} / {{t:p....}} trong Markdown được thay bằng số liệu đọc từ project01/report/values.py.
 
@@ -37,26 +37,6 @@ COVER = {
 META = {"title": "Multi-Agent Development for Diabetes", "author": "Nguyễn Thành Trung",
         "subject": "Báo cáo Project môn Phát triển Hệ thống Thông minh",
         "keywords": "hệ đa agent, học sâu, Knowledge Graph, Neo4j, RAG, bệnh tiểu đường"}
-EXTRA_ABBREVIATIONS = [
-    ["MLP", "Multi-Layer Perceptron", "Mạng nơ-ron nhiều lớp"],
-    ["AUC", "Area Under the ROC Curve", "Diện tích dưới đường cong ROC"],
-    ["ROC", "Receiver Operating Characteristic", "Đường cong đặc trưng hoạt động của bộ phân loại"],
-    ["ECE", "Expected Calibration Error", "Sai số hiệu chuẩn kỳ vọng"],
-    ["HbA1c", "Glycated hemoglobin A1c", "Huyết sắc tố glycat hóa (đường huyết trung bình 2–3 tháng)"],
-    ["NIDDK", "National Institute of Diabetes and Digestive and Kidney Diseases", "Viện Quốc gia về Đái tháo đường, Tiêu hóa và Thận (Hoa Kỳ)"],
-    ["API", "Application Programming Interface", "Giao diện lập trình ứng dụng"],
-    ["PDF", "Portable Document Format", "Định dạng tài liệu di động"],
-]
-BASE_ABBREVIATIONS = [
-    ["AI", "Artificial Intelligence", "Trí tuệ nhân tạo"], ["DL", "Deep Learning", "Học sâu"],
-    ["KG", "Knowledge Graph", "Đồ thị tri thức"], ["KB", "Knowledge Base", "Cơ sở tri thức"],
-    ["RAG", "Retrieval-Augmented Generation", "Sinh có truy hồi"], ["LLM", "Large Language Model", "Mô hình ngôn ngữ lớn"],
-    ["BM25", "Best Matching 25", "Hàm xếp hạng theo từ khóa"], ["RRF", "Reciprocal Rank Fusion", "Hợp nhất thứ hạng nghịch đảo"],
-    ["BRFSS", "Behavioral Risk Factor Surveillance System", "Hệ thống giám sát yếu tố nguy cơ hành vi (CDC)"],
-    ["NHANES", "National Health and Nutrition Examination Survey", "Khảo sát khám sức khỏe và dinh dưỡng quốc gia (CDC)"],
-    ["MAS", "Multi-Agent System", "Hệ đa agent"], ["RL", "Reinforcement Learning", "Học tăng cường"],
-]
-ABBREVIATIONS = BASE_ABBREVIATIONS + EXTRA_ABBREVIATIONS
 
 
 def substitute(text: str, values: dict, tables: dict) -> str:
@@ -92,7 +72,7 @@ def build() -> None:
     files = sorted(CHAPTERS.glob("*.md"))
     w = Writer(references, base_dir=CHAPTERS, meta=META, template=TEMPLATE)
     w.cover(COVER)
-    w.front_matter(ABBREVIATIONS)
+    w.front_matter()
     main = w.doc.add_section(WD_SECTION.NEW_PAGE)
     footer_page_number(w.doc.sections[0])
     page_number_format(w.doc.sections[0], "lowerRoman", 1)

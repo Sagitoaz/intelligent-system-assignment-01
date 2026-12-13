@@ -14,7 +14,7 @@
  "n_features_full": 52,
  "n_features_common": 46,
  "full": {
-  "Luôn đoán \"không\" (đường cơ sở)": {
+  "Luôn đoán \"không\" (baseline)": {
    "fit_seconds": 0.0,
    "threshold": 0.5,
    "val": {
@@ -415,7 +415,7 @@
   }
  },
  "common": {
-  "Luôn đoán \"không\" (đường cơ sở)": {
+  "Luôn đoán \"không\" (baseline)": {
    "fit_seconds": 0.0,
    "threshold": 0.5,
    "val": {

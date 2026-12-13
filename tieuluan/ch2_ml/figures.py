@@ -194,7 +194,7 @@ def heat(ax, cm, labels, title):
 
 
 def fig_confusion(d):
-    base = d["full"]["Luôn đoán \"không\" (đường cơ sở)"]["test"]["at_0.5"]
+    base = d["full"]["Luôn đoán \"không\" (baseline)"]["test"]["at_0.5"]
     best = d["full"][d["deployed"]]["test"]["at_val_threshold"]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
     for ax, m, t in ((axes[0], base, "(a) Luôn đoán \"không\""),

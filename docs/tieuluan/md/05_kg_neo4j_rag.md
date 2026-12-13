@@ -4,7 +4,7 @@
 
 Các chương trước dạy máy học từ **số liệu**: bảng khảo sát, ảnh, chuỗi giá. Nhưng rất nhiều hiểu biết của con người không nằm ở dạng bảng mà ở dạng **tri thức**: "thừa cân làm tăng nguy cơ tiểu đường típ 2", "tiểu đường được chẩn đoán khi A1C từ 6,5% trở lên", "metformin điều trị tiểu đường típ 2". Chương này trình bày hai công cụ để máy dùng được loại tri thức đó:
 
-- **Knowledge Graph (KG, đồ thị tri thức)**: lưu tri thức thành các nút (thực thể) nối với nhau bằng cạnh (quan hệ), lưu trong cơ sở dữ liệu đồ thị **Neo4j** và truy vấn bằng ngôn ngữ **Cypher**.
+- **Knowledge Graph (KG)**: lưu tri thức thành các nút (thực thể) nối với nhau bằng cạnh (quan hệ), lưu trong cơ sở dữ liệu đồ thị **Neo4j** và truy vấn bằng ngôn ngữ **Cypher**.
 - **Retrieval-Augmented Generation (RAG, sinh có truy hồi)**: trước khi mô hình ngôn ngữ trả lời, hệ thống đi tìm các đoạn tài liệu liên quan rồi đưa cho mô hình đọc, để câu trả lời bám vào nguồn thay vì dựa vào trí nhớ.
 
 Toàn bộ chương dùng **một bài toán xuyên suốt**: trợ lý tri thức về bệnh tiểu đường, cũng là nền tảng tri thức của Project 01. Đặc điểm của KG là quy mô và độ mới của dữ liệu: KG gồm {{v:kg.nodes}} nút và {{v:kg.edges}} cạnh, dựng từ sáu nguồn công khai, trong đó có khảo sát CDC BRFSS 2025, khám và xét nghiệm NHANES 2021–2023 và {{v:kg.Article}} bài báo PubMed xuất bản 2024–2026.

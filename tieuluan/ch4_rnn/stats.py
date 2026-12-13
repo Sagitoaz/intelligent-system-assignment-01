@@ -69,7 +69,7 @@ def block_bootstrap(per_date: pd.DataFrame, statistic, block: int = 20, n_boot: 
 
 
 def accuracy_test(correct: np.ndarray, baseline_correct: np.ndarray, dates: pd.Series, seed: int = 0) -> dict:
-    """Khoảng tin cậy 95% cho độ chính xác và cho chênh lệch so với đường cơ sở; p-value một phía (mô hình > cơ sở)."""
+    """Khoảng tin cậy 95% cho độ chính xác và cho chênh lệch so với baseline; p-value một phía (mô hình > cơ sở)."""
     frame = pd.DataFrame({"n": 1.0, "c": correct.astype(float), "b": baseline_correct.astype(float)})
     per_date = frame.groupby(dates.to_numpy()).sum()[["n", "c", "b"]]
     acc = lambda v: v[:, 1].sum() / v[:, 0].sum()                        # noqa: E731

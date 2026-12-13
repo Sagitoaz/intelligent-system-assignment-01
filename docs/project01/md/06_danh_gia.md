@@ -12,7 +12,7 @@ Bảng 6.1. Các khía cạnh đánh giá và phép đo.
 | Truy hồi tri thức | Có tìm đúng đoạn tài liệu chứa đáp án? | hit@1, hit@3, hit@5, MRR trên {{v:p.qa}} câu tiếng Anh và {{v:p.ret.hy.n_vi}} câu tiếng Việt |
 | Câu trả lời | Câu trả lời có đúng, có trích nguồn, có từ chối khi cần? | Tỉ lệ chứa đáp án, trích đúng đoạn, từ chối đúng với ba bộ câu kiểm tra an toàn |
 | Phối hợp agent | Các agent có phối hợp đúng giao thức, phản biện có tác dụng? | Kiểm tra hợp đồng kịch bản, thống kê tranh luận và nâng mức trên {{v:p.co.n}} lượt hội chẩn |
-| Thời gian phản hồi | Mỗi agent và toàn luồng mất bao lâu? | p50, p95 theo agent (đồng hồ trong bộ điều phối) và qua HTTP |
+| Thời gian phản hồi | Mỗi agent và toàn luồng mất bao lâu? | p50, p95 theo agent (đồng hồ trong coordinator) và qua HTTP |
 | Độ tin cậy | Hệ có chịu được dữ liệu xấu, mất cơ sở dữ liệu? | Tỉ lệ lỗi với {{v:p.rel.n}} hồ sơ hỏng, dự phòng khi Neo4j tắt và rớt giữa chừng |
 
 Mọi phép đo chạy trên laptop CPU 12 luồng, không GPU; thời gian vì thế phản ánh máy cá nhân chứ không phải máy chủ chuyên dụng.
@@ -27,7 +27,7 @@ Kết quả chính đã trình bày ở Mục 2.4: AUC {{v:p.dl.auc}}, macro-F1 
 
 **Công bằng giữa các nhóm.** Recall tiểu đường thấp nhất ở nhóm «{{v:p.dl.age_low}}» ({{v:p.dl.age_low_v}}) và cao nhất ở nhóm «{{v:p.dl.age_high}}» ({{v:p.dl.age_high_v}}); giữa nam và nữ chênh {{v:p.dl.sex_gap}} điểm phần trăm. Một phần chênh lệch phản ánh tỉ lệ bệnh thật khác nhau giữa các nhóm, nhưng người trẻ mắc bệnh dễ bị bỏ sót hơn, cần được nói rõ với người dùng.
 
-![Hình 6.1. Tab Độ tin cậy của ứng dụng: accuracy so với đường cơ sở "luôn đoán không bệnh", recall và precision từng lớp, cảnh báo về lớp tiền tiểu đường.](../../../figures/project01/ui_05_trust.png){w=16}
+![Hình 6.1. Tab Độ tin cậy của ứng dụng: accuracy so với baseline "luôn đoán không bệnh", recall và precision từng lớp, cảnh báo về lớp tiền tiểu đường.](../../../figures/project01/ui_05_trust.png){w=16}
 
 ## 6.3. Truy hồi tri thức và chất lượng câu trả lời
 
@@ -42,7 +42,7 @@ Với mô hình sinh Qwen2.5-1.5B chạy trên CPU, thử trên {{v:p.qwen.n}} c
 
 ## 6.4. Phối hợp giữa các agent
 
-Bộ điều phối được chạy trên {{v:p.co.n}} hồ sơ: 5 hồ sơ mẫu, {{v:p.co.n_brfss}} hồ sơ lấy ngẫu nhiên từ BRFSS 2024 (năm mô hình chưa học) và {{v:p.co.n_syn}} hồ sơ tổng hợp có đường huyết, triệu chứng (để luật và phản biện có việc làm). Kết quả:
+Coordinator được chạy trên {{v:p.co.n}} hồ sơ: 5 hồ sơ mẫu, {{v:p.co.n_brfss}} hồ sơ lấy ngẫu nhiên từ BRFSS 2024 (năm mô hình chưa học) và {{v:p.co.n_syn}} hồ sơ tổng hợp có đường huyết, triệu chứng (để luật và phản biện có việc làm). Kết quả:
 
 - **Đúng giao thức**: {{v:p.co.fail}} lượt vi phạm hợp đồng kịch bản (mở đầu bằng Bác sĩ trưởng, giao việc đúng thứ tự sáu agent, kết thúc bằng sự kiện `final`, đánh số liên tục); trung bình {{v:p.co.events}} sự kiện mỗi lượt (từ {{v:p.co.ev_min}} đến {{v:p.co.ev_max}}).
 - **Luật an toàn có tác dụng**: mức cơ sở bị luật nâng so với mức của mô hình ở {{v:p.co.rules_raised}} lượt.
@@ -51,7 +51,7 @@ Bộ điều phối được chạy trên {{v:p.co.n}} hồ sơ: 5 hồ sơ mẫ
 
 ## 6.5. Thời gian phản hồi
 
-Bộ điều phối ghi thời gian xử lý của từng agent bằng đồng hồ `perf_counter` trong mỗi lượt hội chẩn. Bảng 6.3 và Hình 6.2 tổng hợp trên {{v:p.co.n}} lượt.
+Coordinator ghi thời gian xử lý của từng agent bằng đồng hồ `perf_counter` trong mỗi lượt hội chẩn. Bảng 6.3 và Hình 6.2 tổng hợp trên {{v:p.co.n}} lượt.
 
 Bảng 6.3. Thời gian xử lý của từng agent và toàn luồng hội chẩn (phía máy chủ, {{v:p.co.n}} lượt).
 {{t:p.latency}}
@@ -88,11 +88,11 @@ How do you evaluate your Multi-Agent System? Discuss the evaluation of the Deep 
 :::answer
 **Trả lời ngắn.** Đánh giá theo sáu khía cạnh, mỗi khía cạnh một phép đo tự động (`project01/report/measure.py`, kết quả ở `results/project01/`), tổng hợp trong Bảng 6.4.
 
-1. **Mô hình học sâu** – tập kiểm tra BRFSS 2025 ({{v:p.dl.test_rows}} hồ sơ): AUC {{v:p.dl.auc}}, macro-F1 {{v:p.dl.f1}}, accuracy {{v:p.dl.acc}} (thấp hơn đường cơ sở "luôn không bệnh" {{v:p.dl.always_none}} nhưng đường cơ sở đó bỏ sót mọi ca); recall tiểu đường {{v:p.dl.recall_diabetes}}, tiền tiểu đường {{v:p.dl.recall_pre}}; kiểm định năm 2024 AUC {{v:p.dl.t_auc24}}; ECE {{v:p.dl.ece_dia}}; chênh lệch recall theo nhóm tuổi, giới.
+1. **Mô hình học sâu** – tập kiểm tra BRFSS 2025 ({{v:p.dl.test_rows}} hồ sơ): AUC {{v:p.dl.auc}}, macro-F1 {{v:p.dl.f1}}, accuracy {{v:p.dl.acc}} (thấp hơn baseline "luôn không bệnh" {{v:p.dl.always_none}} nhưng baseline đó bỏ sót mọi ca); recall tiểu đường {{v:p.dl.recall_diabetes}}, tiền tiểu đường {{v:p.dl.recall_pre}}; kiểm định năm 2024 AUC {{v:p.dl.t_auc24}}; ECE {{v:p.dl.ece_dia}}; chênh lệch recall theo nhóm tuổi, giới.
 2. **Truy hồi** – hit@k, MRR trên {{v:p.qa}} câu có đoạn đáp án gắn tay: truy hồi lai hit@3 {{v:p.ret.hy.en_h3}} so với BM25 {{v:p.ret.bm25.h3}}; câu tiếng Việt {{v:p.ret.hy.vi_h3}}. Điểm cộng KG không cải thiện thứ hạng (MRR {{v:p.ret.grag.mrr}} so với {{v:p.ret.bm25.mrr}}).
 3. **Câu trả lời** – {{v:p.ans.ref}} câu trả lời chứa cụm đáp án, {{v:p.ans.cite}} có trích dẫn URL; bộ câu an toàn: từ chối đúng {{v:p.safe.nohit}} câu ngoài phạm vi, {{v:p.safe.personal}} câu hỏi cá nhân, {{v:p.safe.emergency}} câu cấp cứu.
 4. **Phối hợp agent** – {{v:p.co.n}} lượt hội chẩn (hồ sơ mẫu, BRFSS 2024, hồ sơ tổng hợp): {{v:p.co.fail}} vi phạm giao thức; luật nâng mức {{v:p.co.rules_raised}} lượt; phản biện tranh luận hai vòng {{v:p.co.rounds2}} lượt và nâng mức {{v:p.co.escalated}} lượt.
-5. **Thời gian** – đồng hồ trong bộ điều phối: dự đoán {{v:p.lat.predictor.p50}} ms, tri thức {{v:p.lat.knowledge.p50}} ms, phản biện {{v:p.lat.critic.p50}} ms, RL {{v:p.lat.coach.p50}} ms, toàn luồng p50 {{v:p.lat.total.p50}} ms / p95 {{v:p.lat.total.p95}} ms (vẽ hình chiếm {{v:p.lat.report_share}}); qua HTTP hội chẩn {{v:p.e2e.consult50}} ms, hỏi đáp {{v:p.e2e.ask50}} ms.
+5. **Thời gian** – đồng hồ trong coordinator: dự đoán {{v:p.lat.predictor.p50}} ms, tri thức {{v:p.lat.knowledge.p50}} ms, phản biện {{v:p.lat.critic.p50}} ms, RL {{v:p.lat.coach.p50}} ms, toàn luồng p50 {{v:p.lat.total.p50}} ms / p95 {{v:p.lat.total.p95}} ms (vẽ hình chiếm {{v:p.lat.report_share}}); qua HTTP hội chẩn {{v:p.e2e.consult50}} ms, hỏi đáp {{v:p.e2e.ask50}} ms.
 6. **Độ tin cậy** – {{v:p.rel.n}} hồ sơ hỏng: {{v:p.rel.400}} bị từ chối có kiểm soát (400), {{v:p.rel.500}} lỗi 500; Neo4j tắt hoặc rớt giữa chừng → tự chuyển sang `kg.json`, kết quả giống hệt; kiểm thử pytest đều qua.
 
 **Hạn chế của chính việc đánh giá.** Bộ câu hỏi nhỏ và do người viết gắn đáp án; chưa có đánh giá của bác sĩ hay thử nghiệm với người dùng thật; nhãn BRFSS là tự khai. Đây là các bước cần làm trước khi dùng thực tế (Chương 7).

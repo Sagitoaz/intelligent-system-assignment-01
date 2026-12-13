@@ -1,7 +1,7 @@
 """Thí nghiệm chính của Chương 4: dự báo lợi suất ngày kế tiếp (hồi quy) và hướng tăng/giảm (phân loại) của 19 mã.
 
 So sánh trên CÙNG dữ liệu, cùng cách chia theo thời gian:
-- đường cơ sở ngây thơ: lợi suất 0 (giá đi ngẫu nhiên), trung bình lịch sử, lớp đa số, lặp lại hướng hôm nay;
+- baseline ngây thơ: lợi suất 0 (giá đi ngẫu nhiên), trung bình lịch sử, lớp đa số, lặp lại hướng hôm nay;
 - mô hình tuyến tính: Ridge (hồi quy), Logistic (phân loại) trên cửa sổ đã duỗi phẳng;
 - mạng sâu PyTorch: SimpleRNN, LSTM, GRU, CNN-1D, Transformer nhỏ (3 hạt giống, dự báo = trung bình 3 hạt giống);
 - LSTM viết bằng Keras để đối chiếu với LSTM PyTorch;
@@ -45,9 +45,9 @@ def to_return(z: np.ndarray, split: D.Split) -> np.ndarray:
     return split.meta.mu.to_numpy() + split.meta.sd.to_numpy() * z
 
 
-# ------------------------------------------------------------------------------------------------ đường cơ sở
+# ------------------------------------------------------------------------------------------------ baseline
 def baseline_predictions(s: dict[str, D.Split]) -> tuple[dict, dict]:
-    """Dự báo của các đường cơ sở và mô hình tuyến tính trên val và test. Siêu tham số chọn trên val."""
+    """Dự báo của các baseline và mô hình tuyến tính trên val và test. Siêu tham số chọn trên val."""
     reg, cls = {}, {}
     for part in ("val", "test"):
         sp = s[part]
@@ -237,7 +237,7 @@ def main() -> None:
 
 
 def write_summary(prices: pd.DataFrame, s: dict, regression: dict, direction: dict) -> None:
-    """Tóm tắt cho báo cáo Project: mô hình tốt nhất (chọn trên validation) và đường cơ sở, đo trên test."""
+    """Tóm tắt cho báo cáo Project: mô hình tốt nhất (chọn trên validation) và baseline, đo trên test."""
     naive = {"Lợi suất 0 (ngây thơ)", "Trung bình lịch sử"}
     best_reg = pick_best(regression, naive, "rmse", lower=True)
     best_dir = pick_best(direction, {"Lớp đa số", "Lặp lại hướng hôm nay"}, "accuracy", lower=False)

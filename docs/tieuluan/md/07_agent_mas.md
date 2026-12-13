@@ -1,8 +1,8 @@
-# CHƯƠNG 7. TÁC TỬ THÔNG MINH VÀ HỆ ĐA TÁC TỬ
+# CHƯƠNG 7. AGENT THÔNG MINH VÀ HỆ ĐA AGENT
 
 ## 7.1. Mở đầu
 
-Các chương trước xây dựng từng "năng lực" riêng lẻ: mô hình học máy dự đoán nguy cơ tiểu đường (Chương 2–4), đồ thị tri thức và RAG để tra cứu có căn cứ (Chương 5). Một hệ thống thông minh hoàn chỉnh còn cần một thành phần biết **khi nào** dùng năng lực nào, **phối hợp** chúng ra sao và **tự điều chỉnh** theo kết quả. Thành phần đó là **tác tử thông minh** (intelligent agent, gọi tắt là agent); khi nhiều agent cùng làm việc, ta có **hệ đa tác tử** (Multi-Agent System, MAS).
+Các chương trước xây dựng từng "năng lực" riêng lẻ: mô hình học máy dự đoán nguy cơ tiểu đường (Chương 2–4), Knowledge Graph và RAG để tra cứu có căn cứ (Chương 5). Một hệ thống thông minh hoàn chỉnh còn cần một thành phần biết **khi nào** dùng năng lực nào, **phối hợp** chúng ra sao và **tự điều chỉnh** theo kết quả. Thành phần đó là **agent thông minh** (intelligent agent, gọi tắt là agent); khi nhiều agent cùng làm việc, ta có **hệ đa agent** (Multi-Agent System, MAS).
 
 Chương này trình bày lý thuyết agent và MAS từ định nghĩa cơ bản tới các giao thức mới nhất (MCP, A2A năm 2024–2025), học tăng cường và quá trình quyết định Markov, mô hình tin cậy trong MAS của Nguyễn Mạnh Hùng và Trần Đình Quế, rồi kiểm chứng bằng bốn thực nghiệm nhỏ, tái lập được, cùng xoay quanh bài toán tiểu đường:
 
@@ -95,7 +95,7 @@ Mọi agent, dù là bộ điều nhiệt hay trợ lý dùng mô hình ngôn ng
 
 1. **Đầu vào (input / perception)**: thu dữ liệu từ môi trường và chuẩn hóa (ví dụ hàm `normalize` chuẩn hóa hồ sơ trong Project 01, nhận dạng giọng nói).
 2. **Xử lý nội bộ (internal processing)**: cập nhật trạng thái/niềm tin từ cảm nhận mới; với môi trường quan sát một phần, bước này cần một **mô hình** về cách thế giới thay đổi.
-3. **Tri thức (knowledge)**: những gì agent biết sẵn hoặc học được: luật chuyên gia, đồ thị tri thức, mô hình học máy đã huấn luyện, bảng Q.
+3. **Tri thức (knowledge)**: những gì agent biết sẵn hoặc học được: luật chuyên gia, Knowledge Graph, mô hình học máy đã huấn luyện, bảng Q.
 4. **Cơ chế quyết định (decision mechanism)**: chọn hành động theo luật, theo kế hoạch đạt mục tiêu, theo tiện ích kỳ vọng hoặc theo chính sách đã học.
 5. **Đầu ra (output / actuation)**: thực thi hành động: trả lời, gọi công cụ, gửi thông điệp; kết quả lại trở thành cảm nhận ở vòng sau.
 
@@ -580,7 +580,7 @@ Explain the main challenges in developing a Multi-Agent System. Discuss coordina
 3. **Quyết định mâu thuẫn**: luật ưu tiên (luật an toàn của Project 01 luôn thắng), bỏ phiếu theo trọng số tin cậy, thương lượng, agent phản biện tranh luận có giới hạn vòng.
 4. **Độ tin cậy**: cần timeout, giao lại việc, dự phòng, cô lập lỗi; coordinator tập trung hỏng thì chỉ {{v:ch7.mas.cen.coord_done}} hồ sơ xong, phân cấp vẫn xong {{v:ch7.mas.hie.coord_done}}. MAST (NeurIPS 2025) phân loại 14 dạng lỗi của MAS dùng LLM thành ba nhóm: đặc tả/thiết kế, lệch pha giữa agent, kiểm chứng/kết thúc.
 5. **Bảo mật**: agent độc hại hoặc nói dối, **prompt injection** gián tiếp lan qua đầu ra của agent khác (OWASP LLM01:2025); biện pháp: coi đầu ra agent khác là dữ liệu, quyền tối thiểu, xác thực agent, mô hình tin cậy. Khi 3/5 người giới thiệu nói dối, tin cậy kết hợp có đánh giá người giới thiệu đạt {{v:ch7.trust.liars.combo_full.all}} độ chính xác, so với {{v:ch7.trust.liars.random.all}} khi không dùng tin cậy.
-6. **Đánh giá hiệu năng**: hành vi nổi, phải đo cả từng agent lẫn toàn hệ, nhiều kịch bản lỗi, nhiều seed, so với đường cơ sở.
+6. **Đánh giá hiệu năng**: hành vi nổi, phải đo cả từng agent lẫn toàn hệ, nhiều kịch bản lỗi, nhiều seed, so với baseline.
 :::
 
 ## 7.12. Giới hạn

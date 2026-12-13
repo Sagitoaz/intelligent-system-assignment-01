@@ -1,6 +1,6 @@
 # CHƯƠNG 4. KNOWLEDGE GRAPH TRÊN NEO4J VÀ RAG
 
-Mô hình học sâu trả lời câu hỏi "người này có nguy cơ bao nhiêu" nhưng không giải thích được "vì sao" và "nên làm gì". Phần tri thức của hệ thống do agent **Thủ thư tri thức** đảm nhận, dựa trên hai thành phần: một **Knowledge Graph** (KG, đồ thị tri thức) tiểu đường lưu trên cơ sở dữ liệu đồ thị Neo4j [@hogan2021kg; @robinson2015graphdb] và cơ chế **Retrieval-Augmented Generation** (RAG) truy hồi đoạn tài liệu có nguồn trước khi trả lời [@lewis2020rag].
+Mô hình học sâu trả lời câu hỏi "người này có nguy cơ bao nhiêu" nhưng không giải thích được "vì sao" và "nên làm gì". Phần tri thức của hệ thống do agent **Thủ thư tri thức** đảm nhận, dựa trên hai thành phần: một **Knowledge Graph** (KG) tiểu đường lưu trên cơ sở dữ liệu đồ thị Neo4j [@hogan2021kg; @robinson2015graphdb] và cơ chế **Retrieval-Augmented Generation** (RAG) truy hồi đoạn tài liệu có nguồn trước khi trả lời [@lewis2020rag].
 
 ## 4.1. Knowledge Graph tiểu đường trên Neo4j
 

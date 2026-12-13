@@ -26,10 +26,10 @@ Quy trình phát triển đi theo năm bước, mỗi bước có tệp kết qu
 1. **Dữ liệu**: `data_sources/brfss.py` tải tệp gốc BRFSS của CDC, làm sạch thành CSV; `project01/train/brfss.py` ánh xạ sang 17 đặc trưng.
 2. **Huấn luyện ngoại tuyến**: `train_dl.py` chia dữ liệu, huấn luyện MLP bằng PyTorch, chọn epoch và hệ số quyết định trên validation, đánh giá một lần trên tập kiểm tra, kiểm định trên BRFSS 2024.
 3. **Đóng gói mô hình**: trọng số, μ, σ và hệ số quyết định ghi vào `dl_model.npz` (vài chục KB); số liệu vào `dl_metrics.json`. Mã kiểm tra bản suy luận NumPy khớp PyTorch.
-4. **Dịch vụ dự đoán**: lớp `DLAgent` nạp `dl_model.npz` một lần, cung cấp `predict()`; bộ điều phối và các API khác gọi nó trong cùng tiến trình.
+4. **Dịch vụ dự đoán**: lớp `DLAgent` nạp `dl_model.npz` một lần, cung cấp `predict()`; coordinator và các API khác gọi nó trong cùng tiến trình.
 5. **Kiểm thử và đo**: pytest kiểm tra hợp đồng dữ liệu (độ dài vectơ, tổng xác suất bằng 1, hồ sơ nguy cơ cao có chỉ số lớn hơn hồ sơ khỏe), kịch bản hội chẩn và tranh luận; `project01/report/measure.py` đo chất lượng và độ trễ.
 
-Khi chạy, bốn thành phần tương tác như sau. **Giao diện** (trình duyệt) hiển thị biểu mẫu sinh tự động từ `GET /api/meta` (danh sách trường, nhãn, giới hạn), gửi `POST /api/consult` với hồ sơ JSON. **Backend** (`server.py`, `ThreadingHTTPServer` của thư viện chuẩn, lắng nghe 127.0.0.1 và ::1, cổng mặc định 8200) tra bảng định tuyến, gọi `Clinic.consult()`, bắt lỗi dữ liệu vào trả mã 400. **Dịch vụ dự đoán** là `DLAgent.predict()` bên trong bộ điều phối; **mô hình đã huấn luyện** là tệp `dl_model.npz` nạp sẵn trong bộ nhớ. Kết quả trả về là một JSON gồm danh sách sự kiện, tóm tắt và báo cáo (trung bình {{v:p.e2e.kb}} KB, phần lớn là ba ảnh PNG), giao diện phát lại từng lượt nói của các agent trong phòng khám 3D, rồi hiện thẻ kết quả và nút tải PDF (`POST /api/report/pdf`).
+Khi chạy, bốn thành phần tương tác như sau. **Giao diện** (trình duyệt) hiển thị biểu mẫu sinh tự động từ `GET /api/meta` (danh sách trường, nhãn, giới hạn), gửi `POST /api/consult` với hồ sơ JSON. **Backend** (`server.py`, `ThreadingHTTPServer` của thư viện chuẩn, lắng nghe 127.0.0.1 và ::1, cổng mặc định 8200) tra bảng định tuyến, gọi `Clinic.consult()`, bắt lỗi dữ liệu vào trả mã 400. **Dịch vụ dự đoán** là `DLAgent.predict()` bên trong coordinator; **mô hình đã huấn luyện** là tệp `dl_model.npz` nạp sẵn trong bộ nhớ. Kết quả trả về là một JSON gồm danh sách sự kiện, tóm tắt và báo cáo (trung bình {{v:p.e2e.kb}} KB, phần lớn là ba ảnh PNG), giao diện phát lại từng lượt nói của các agent trong phòng khám 3D, rồi hiện thẻ kết quả và nút tải PDF (`POST /api/report/pdf`).
 
 Bảng 5.2. Thời gian phản hồi đo qua HTTP (máy chủ khởi động bằng `server.py` như khi demo, máy khách cùng máy).
 {{t:p.e2e}}
@@ -43,9 +43,9 @@ Explain how you developed and deployed your diabetes prediction application. Des
 :::
 
 :::answer
-**Trả lời ngắn.** Mô hình được huấn luyện ngoại tuyến bằng PyTorch, đóng gói thành tệp trọng số `dl_model.npz`, nạp một lần vào agent `DLAgent` trong máy chủ Python `server.py`; giao diện web gọi API JSON, máy chủ chạy bộ điều phối đa agent và trả kết quả để giao diện phát lại.
+**Trả lời ngắn.** Mô hình được huấn luyện ngoại tuyến bằng PyTorch, đóng gói thành tệp trọng số `dl_model.npz`, nạp một lần vào agent `DLAgent` trong máy chủ Python `server.py`; giao diện web gọi API JSON, máy chủ chạy coordinator đa agent và trả kết quả để giao diện phát lại.
 
-**Phát triển.** (1) Tải và làm sạch BRFSS 2025 (`data_sources/brfss.py`), ánh xạ 17 đặc trưng (`train/brfss.py`). (2) `train_dl.py`: chia 80/20 phân tầng, chuẩn hóa theo tập huấn luyện, huấn luyện MLP, chọn epoch và hệ số quyết định trên validation, đánh giá trên tập kiểm tra và BRFSS 2024. (3) Xuất trọng số, μ, σ, hệ số sang `dl_model.npz`, kiểm tra suy luận NumPy khớp PyTorch. (4) Viết `DLAgent`, tích hợp vào bộ điều phối. (5) Kiểm thử pytest, đo bằng `measure.py`.
+**Phát triển.** (1) Tải và làm sạch BRFSS 2025 (`data_sources/brfss.py`), ánh xạ 17 đặc trưng (`train/brfss.py`). (2) `train_dl.py`: chia 80/20 phân tầng, chuẩn hóa theo tập huấn luyện, huấn luyện MLP, chọn epoch và hệ số quyết định trên validation, đánh giá trên tập kiểm tra và BRFSS 2024. (3) Xuất trọng số, μ, σ, hệ số sang `dl_model.npz`, kiểm tra suy luận NumPy khớp PyTorch. (4) Viết `DLAgent`, tích hợp vào coordinator. (5) Kiểm thử pytest, đo bằng `measure.py`.
 
 **Tương tác khi chạy** (Hình 3.1):
 - *Giao diện* (`static/`, Three.js): lấy cấu hình biểu mẫu từ `GET /api/meta`, gửi `POST /api/consult {profile}`.

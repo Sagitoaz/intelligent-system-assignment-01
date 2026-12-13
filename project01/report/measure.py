@@ -4,7 +4,7 @@ Nói đơn giản: báo cáo không gõ tay con số nào. File này chạy th�
     dl_model.json      chất lượng mô hình học sâu (đọc từ artifacts do train_dl.py, eval_trust.py ghi)
     retrieval.json     chất lượng và tốc độ truy hồi: BM25, Graph-RAG (Neo4j và tệp), truy hồi lai của tab "Hỏi bác sĩ"
     answers.json       chất lượng câu trả lời: chứa đáp án, trích đúng nguồn, từ chối đúng câu ngoài phạm vi/cá nhân/cấp cứu
-    coordination.json  phối hợp agent qua bộ điều phối: thứ tự lượt, phản biện, luật nâng mức, độ trễ từng agent (p50/p95)
+    coordination.json  phối hợp agent qua coordinator: thứ tự lượt, phản biện, luật nâng mức, độ trễ từng agent (p50/p95)
     reliability.json   độ tin cậy: tỉ lệ lỗi với dữ liệu xấu, cơ chế dự phòng khi Neo4j tắt hoặc rớt giữa chừng
     e2e.json           đo từ phía người dùng: gọi HTTP vào máy chủ thật (giao diện -> backend -> agent -> JSON)
     cypher.json        các câu Cypher mẫu chạy trên KG Neo4j và kết quả

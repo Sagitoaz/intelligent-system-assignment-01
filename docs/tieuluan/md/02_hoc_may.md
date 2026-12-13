@@ -27,7 +27,7 @@ trong đó L là hàm mất mát (mục 2.7), Ω là số hạng chính quy hóa
 
 **Học không giám sát (unsupervised learning).** Chỉ có **x**, không có đáp án. Máy tìm cấu trúc ẩn: gom cụm (k-means), giảm chiều (PCA), phát hiện bất thường. Ví dụ y tế: gom bệnh nhân tiểu đường típ 2 thành các nhóm có kiểu tiến triển khác nhau (kháng insulin nặng, thiếu insulin nặng, liên quan tuổi già...) để điều trị cá thể hóa; ví dụ tài chính: phát hiện giao dịch thẻ bất thường khi chưa có nhãn gian lận.
 
-**Học tăng cường (reinforcement learning).** Một tác tử (agent) quan sát trạng thái s, chọn hành động a, nhận phần thưởng r và trạng thái mới; mục tiêu là chính sách π(a|s) cực đại tổng phần thưởng chiết khấu kỳ vọng E[Σ γᵗ rₜ] [@sutton2018]. Không ai cho "đáp án đúng" cho từng bước; tác tử học qua thử – sai. Ví dụ tài chính: tác tử phân bổ danh mục được thưởng theo lợi nhuận đã điều chỉnh rủi ro; ví dụ y tế: chính sách điều chỉnh liều insulin theo đường huyết đo liên tục, phần thưởng là thời gian đường huyết nằm trong khoảng mục tiêu.
+**Học tăng cường (reinforcement learning).** Một agent (agent) quan sát trạng thái s, chọn hành động a, nhận phần thưởng r và trạng thái mới; mục tiêu là chính sách π(a|s) cực đại tổng phần thưởng chiết khấu kỳ vọng E[Σ γᵗ rₜ] [@sutton2018]. Không ai cho "đáp án đúng" cho từng bước; agent học qua thử – sai. Ví dụ tài chính: agent phân bổ danh mục được thưởng theo lợi nhuận đã điều chỉnh rủi ro; ví dụ y tế: chính sách điều chỉnh liều insulin theo đường huyết đo liên tục, phần thưởng là thời gian đường huyết nằm trong khoảng mục tiêu.
 
 Bảng 2.1. So sánh ba kiểu học máy.
 | Tiêu chí | Có giám sát | Không giám sát | Tăng cường |
@@ -36,7 +36,7 @@ Bảng 2.1. So sánh ba kiểu học máy.
 | Tín hiệu học | sai lệch giữa dự báo và nhãn | độ tương tự, cấu trúc của dữ liệu | phần thưởng, thường đến muộn |
 | Đầu ra | hàm dự báo f(x) | cụm, biểu diễn thu gọn, điểm bất thường | chính sách hành động π |
 | Ví dụ y tế | dự báo tiểu đường từ BRFSS (chương này) | gom nhóm kiểu hình bệnh nhân típ 2 | điều chỉnh liều insulin |
-| Ví dụ tài chính | dự báo giá nhà (chương này), chấm điểm tín dụng | phân khúc khách hàng, phát hiện giao dịch lạ | tác tử giao dịch, phân bổ danh mục |
+| Ví dụ tài chính | dự báo giá nhà (chương này), chấm điểm tín dụng | phân khúc khách hàng, phát hiện giao dịch lạ | agent giao dịch, phân bổ danh mục |
 | Thuật toán tiêu biểu | hồi quy tuyến tính/logistic, cây tăng cường, MLP | k-means, PCA, autoencoder | Q-learning, policy gradient |
 
 Giữa các kiểu học còn có **học bán giám sát** (ít nhãn, nhiều dữ liệu không nhãn) và **học tự giám sát** (tự tạo nhãn từ chính dữ liệu, ví dụ che một từ rồi đoán lại), là nền tảng của các mô hình ngôn ngữ lớn dùng ở Chương 5.
@@ -52,7 +52,7 @@ Explain the concept of Machine Learning. Distinguish supervised learning, unsupe
 
 - **Có giám sát:** dữ liệu có nhãn (x, y); học ánh xạ x → y. Nhãn là số → hồi quy; nhãn là nhóm → phân loại. *Ví dụ:* dự báo một người có mắc tiểu đường từ {{v:ch2.diab.n_feat_full}} đặc trưng khảo sát BRFSS 2025 (AUC {{v:ch2.diab.dep.auc}}, mục 2.10); dự báo giá nhà Hoa Kỳ từ {{v:ch2.house.n_rows}} tin đăng (R² trên log giá {{v:ch2.house.hgb.r2}}, mục 2.4).
 - **Không giám sát:** chỉ có x; máy tự tìm cấu trúc (gom cụm, giảm chiều, bất thường). *Ví dụ:* gom bệnh nhân tiểu đường típ 2 thành các phân nhóm có diễn tiến khác nhau; phân khúc khách hàng ngân hàng; phát hiện giao dịch thẻ bất thường khi chưa có nhãn gian lận.
-- **Tăng cường:** tác tử tương tác với môi trường, chọn hành động, nhận phần thưởng và học chính sách cực đại tổng phần thưởng dài hạn; không có đáp án cho từng bước. *Ví dụ:* tác tử phân bổ danh mục đầu tư được thưởng theo lợi nhuận điều chỉnh rủi ro; chính sách điều chỉnh liều insulin theo đường huyết đo liên tục.
+- **Tăng cường:** agent tương tác với môi trường, chọn hành động, nhận phần thưởng và học chính sách cực đại tổng phần thưởng dài hạn; không có đáp án cho từng bước. *Ví dụ:* agent phân bổ danh mục đầu tư được thưởng theo lợi nhuận điều chỉnh rủi ro; chính sách điều chỉnh liều insulin theo đường huyết đo liên tục.
 
 **Khác biệt cốt lõi** nằm ở tín hiệu học: có giám sát học từ sai lệch so với nhãn; không giám sát học từ cấu trúc của chính dữ liệu; tăng cường học từ phần thưởng, thường đến muộn và phụ thuộc chuỗi hành động.
 :::
@@ -104,7 +104,7 @@ Cách chia phải mô phỏng đúng tình huống sử dụng:
 
 ### 2.3.5. Huấn luyện, kiểm định và kiểm tra
 
-Huấn luyện là giải bài toán tối ưu (2.1) trên tập train, thường bằng hạ gradient (mục 2.8). Ở bước kiểm định, nhiều mô hình được so trên validation, luôn kèm một **đường cơ sở** đơn giản (đoán trung vị, đoán "không") để biết mô hình có thực sự học được gì. Cuối cùng mô hình được chọn chấm **một lần** trên test; kết quả này là con số báo cáo. Nếu chưa đạt, quay lại sửa đặc trưng hoặc mô hình (vòng lặp cam trên Hình 2.1); sau khi triển khai, giám sát dữ liệu mới và huấn luyện lại khi cần (vòng lặp xanh, mục 2.11).
+Huấn luyện là giải bài toán tối ưu (2.1) trên tập train, thường bằng gradient descent (mục 2.8). Ở bước kiểm định, nhiều mô hình được so trên validation, luôn kèm một **baseline** đơn giản (đoán trung vị, đoán "không") để biết mô hình có thực sự học được gì. Cuối cùng mô hình được chọn chấm **một lần** trên test; kết quả này là con số báo cáo. Nếu chưa đạt, quay lại sửa đặc trưng hoặc mô hình (vòng lặp cam trên Hình 2.1); sau khi triển khai, giám sát dữ liệu mới và huấn luyện lại khi cần (vòng lặp xanh, mục 2.11).
 
 :::question 2
 Describe the complete workflow for developing a Machine Learning prediction model. Explain data collection, preprocessing, feature engineering, model training, validation, and testing. (Mô tả quy trình đầy đủ phát triển mô hình dự báo: thu thập, tiền xử lý, đặc trưng, huấn luyện, kiểm định, kiểm tra.)
@@ -117,8 +117,8 @@ Quy trình gồm tám bước có vòng lặp (Hình 2.1):
 2. **Thu thập dữ liệu** đủ lớn, đại diện, đúng thời điểm: BRFSS 2025 ({{v:ch2.diab.n_train}} người để học) và BRFSS 2024 để kiểm định thời gian; {{v:ch2.house.raw_rows}} tin đăng nhà realtor.com.
 3. **Làm sạch, tiền xử lý:** bỏ trùng lặp, ngoại lai, dòng thiếu thông tin cốt lõi (từ {{v:ch2.house.raw_rows}} còn {{v:ch2.house.n_rows}} căn, Bảng 2.2); điền giá trị thiếu (trung vị + cờ thiếu), chuẩn hóa z-score, one-hot biến phân loại. Mọi tham số tiền xử lý chỉ tính trên train.
 4. **Xây dựng đặc trưng:** biến đổi log cho giá và diện tích; mã hóa mục tiêu cho {{v:ch2.house.n_zip}} mã bưu chính (công thức 2.2, tính chéo 5 phần để không rò rỉ nhãn). Riêng đặc trưng này đưa R² trên log giá từ 0 (đoán trung vị) lên {{v:ch2.house.zip.r2}}.
-5. **Huấn luyện** trên train: tìm tham số cực tiểu mất mát (2.1), thường bằng hạ gradient.
-6. **Kiểm định (validation):** so nhiều mô hình với đường cơ sở, chọn siêu tham số, ngưỡng quyết định, điểm dừng sớm.
+5. **Huấn luyện** trên train: tìm tham số cực tiểu mất mát (2.1), thường bằng gradient descent.
+6. **Kiểm định (validation):** so nhiều mô hình với baseline, chọn siêu tham số, ngưỡng quyết định, điểm dừng sớm.
 7. **Kiểm tra (test):** chấm một lần duy nhất mô hình đã chọn; đây là con số báo cáo.
 8. **Triển khai và giám sát:** đóng gói mô hình cùng bộ tiền xử lý thành API, theo dõi dữ liệu trôi, huấn luyện lại.
 
@@ -150,7 +150,7 @@ Bảng 2.3. So sánh phân loại và hồi quy.
 
 ### 2.4.3. Thực nghiệm hồi quy giá nhà
 
-Sáu mô hình được so sánh trên cùng bộ đặc trưng (Bảng 2.4): (1) đường cơ sở đoán trung vị toàn quốc; (2) trung bình log(giá) theo mã bưu chính, tức chỉ dùng vị trí; (3) hồi quy tuyến tính có phạt L2 nhẹ (Ridge); (4) rừng ngẫu nhiên [@breiman2001] trên mẫu con 200 nghìn căn để vừa thời gian CPU; (5) HistGradientBoosting, cây tăng cường gradient [@friedman2001] trên biểu đồ tần suất (histogram) theo ý tưởng của LightGBM [@ke2017lightgbm], học trên toàn bộ {{v:ch2.house.train}} căn train; (6) MLP hai lớp ẩn (128, 64) bằng PyTorch, mất mát MSE trên log(giá) đã chuẩn hóa, Adam, dừng sớm theo validation. Bốn thước đo trên tập test (đơn vị USD sau khi đổi log về giá):
+Sáu mô hình được so sánh trên cùng bộ đặc trưng (Bảng 2.4): (1) baseline đoán trung vị toàn quốc; (2) trung bình log(giá) theo mã bưu chính, tức chỉ dùng vị trí; (3) hồi quy tuyến tính có phạt L2 nhẹ (Ridge); (4) rừng ngẫu nhiên [@breiman2001] trên mẫu con 200 nghìn căn để vừa thời gian CPU; (5) HistGradientBoosting, cây tăng cường gradient [@friedman2001] trên biểu đồ tần suất (histogram) theo ý tưởng của LightGBM [@ke2017lightgbm], học trên toàn bộ {{v:ch2.house.train}} căn train; (6) MLP hai lớp ẩn (128, 64) bằng PyTorch, mất mát MSE trên log(giá) đã chuẩn hóa, Adam, dừng sớm theo validation. Bốn thước đo trên tập test (đơn vị USD sau khi đổi log về giá):
 
 $$ \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_i (y_i-\hat{y}_i)^2},\quad \mathrm{MAE}=\frac{1}{n}\sum_i |y_i-\hat{y}_i|,\quad \mathrm{MAPE}=\frac{1}{n}\sum_i \frac{|y_i-\hat{y}_i|}{y_i},\quad R^2=1-\frac{\sum_i (y_i-\hat{y}_i)^2}{\sum_i (y_i-\bar{y})^2} $$ (2.3)
 
@@ -179,7 +179,7 @@ What is the difference between classification and regression? Explain their diff
 
 - **Tiểu đường – phân loại.** Nhãn "đã được chẩn đoán tiểu đường" (có/không). Mô hình của chương cho xác suất, AUC {{v:ch2.diab.dep.auc}} trên BRFSS 2025; ngưỡng được chọn trên validation. Có thể mở rộng thành ba lớp (không / tiền tiểu đường / tiểu đường). Nếu đích là chỉ số HbA1c thì lại là hồi quy.
 - **Cổ phiếu – cả hai cách.** Hồi quy: dự báo tỉ suất sinh lời ngày mai, đo bằng RMSE. Phân loại: dự báo chiều tăng/giảm, đo bằng accuracy hoặc AUC; trong giao dịch, đúng chiều thường quan trọng hơn đúng độ lớn. Dữ liệu là chuỗi thời gian nên phải chia theo thời gian (Chương 4).
-- **Giá nhà – hồi quy.** Đầu ra là số tiền. Trên {{v:ch2.house.test}} căn test, HistGradientBoosting đạt MAE {{v:ch2.house.hgb.mae}}, MAPE {{v:ch2.house.hgb.mape}}, R² (log giá) {{v:ch2.house.hgb.r2}}, so với đường cơ sở đoán trung vị có MAPE {{v:ch2.house.base.mape}} (Bảng 2.4). Có thể chuyển thành phân loại theo khoảng giá nhưng mất thông tin độ lớn.
+- **Giá nhà – hồi quy.** Đầu ra là số tiền. Trên {{v:ch2.house.test}} căn test, HistGradientBoosting đạt MAE {{v:ch2.house.hgb.mae}}, MAPE {{v:ch2.house.hgb.mape}}, R² (log giá) {{v:ch2.house.hgb.r2}}, so với baseline đoán trung vị có MAPE {{v:ch2.house.base.mape}} (Bảng 2.4). Có thể chuyển thành phân loại theo khoảng giá nhưng mất thông tin độ lớn.
 
 **Điểm cần lưu ý:** cùng một lĩnh vực có thể đặt bài toán theo cả hai cách; lựa chọn phụ thuộc vào quyết định mà người dùng cần đưa ra (cần một con số hay cần một nhãn hành động).
 :::
@@ -281,7 +281,7 @@ Explain forward propagation and backpropagation in a neural network. How are gra
 
 Chi phí của lượt ngược chỉ cỡ một lượt tiến, nên tính được gradient cho hàng triệu tham số.
 
-**Cập nhật:** θ ← θ − η·∂L/∂θ (hạ gradient), hoặc biến thể như Adam dùng trung bình trượt của gradient và bình phương gradient để mỗi tham số có bước riêng. Lặp lại tiến → mất mát → ngược → cập nhật trên từng lô dữ liệu cho tới khi mất mát validation thôi giảm.
+**Cập nhật:** θ ← θ − η·∂L/∂θ (gradient descent), hoặc biến thể như Adam dùng trung bình trượt của gradient và bình phương gradient để mỗi tham số có bước riêng. Lặp lại tiến → mất mát → ngược → cập nhật trên từng lô dữ liệu cho tới khi mất mát validation thôi giảm.
 
 **Ví dụ tính tay:** nơ-ron sigmoid, x = 2, w = 0,5, b = −0,5, y = 1: p ≈ 0,622, L ≈ 0,474; δ = −0,378, ∂L/∂w = −0,756; sau một bước η = 0,1, w = 0,5756 và L giảm còn 0,407.
 
@@ -340,11 +340,11 @@ What is a loss function? Explain the differences between Mean Squared Error (MSE
 **Lưu ý với dữ liệu mất cân bằng:** CCE mặc định thiên về lớp đông; lớp tiền tiểu đường ({{v:ch2.cce.prior_pre}} dữ liệu) có recall {{v:ch2.cce.pre_recall}}, tăng lên {{v:ch2.cce.pre_recall_adj}} khi điều chỉnh theo tần suất lớp.
 :::
 
-## 2.8. Hạ gradient và các biến thể
+## 2.8. Gradient descent và các biến thể
 
-### 2.8.1. Hạ gradient
+### 2.8.1. Gradient descent
 
-Gradient ∇_θ L chỉ hướng làm mất mát tăng nhanh nhất; hạ gradient (gradient descent) bước một bước ngược hướng đó:
+Gradient ∇_θ L chỉ hướng làm mất mát tăng nhanh nhất; gradient descent bước một bước ngược hướng đó:
 
 $$ \theta_{t+1}=\theta_t-\eta\,\nabla_{\theta}L(\theta_t) $$ (2.13)
 
@@ -366,7 +366,7 @@ Các bộ tối ưu hiện đại (momentum, RMSProp, Adam) đều là mini-batc
 
 Mạng {{v:ch2.diab.n_feat_full}}–16–1 cài bằng NumPy, {{v:ch2.gd.n}} người train, cùng khởi tạo, cùng η = 0,05, 20 epoch, chỉ đổi kích thước lô; mất mát đo trên 20.000 người validation (Bảng 2.9, Hình 2.7).
 
-Bảng 2.9. So sánh ba biến thể hạ gradient (cùng η = 0,05, BCE validation ban đầu {{v:ch2.gd.init}}).
+Bảng 2.9. So sánh ba biến thể gradient descent (cùng η = 0,05, BCE validation ban đầu {{v:ch2.gd.init}}).
 {{t:ch2.gd}}
 
 ![Hình 2.7. Batch, mini-batch và stochastic GD với cùng η = 0,05: (a) mất mát validation theo epoch, đường SGD răng cưa do gradient từng mẫu nhiễu; (b) theo thời gian huấn luyện (thang log).](../../../figures/tieuluan/ch2_ml/ch2_gd_variants.png){w=16}
@@ -381,11 +381,11 @@ Bảng 2.10. Mini-batch GD với các tốc độ học khác nhau.
 ![Hình 2.8. Mất mát validation theo epoch với năm tốc độ học: η quá nhỏ học rất chậm, η vừa phải hội tụ tốt, η quá lớn làm mất mát dao động và dừng ở mức cao hơn.](../../../figures/tieuluan/ch2_ml/ch2_learning_rate.png){w=13}
 
 :::question 7
-Explain Gradient Descent and its variants: Batch Gradient Descent, Stochastic Gradient Descent, and Mini-Batch Gradient Descent. What is the role of the learning rate? (Hạ gradient và các biến thể batch, stochastic, mini-batch; vai trò của tốc độ học.)
+Explain Gradient Descent and its variants: Batch Gradient Descent, Stochastic Gradient Descent, and Mini-Batch Gradient Descent. What is the role of the learning rate? (Gradient descent và các biến thể batch, stochastic, mini-batch; vai trò của tốc độ học.)
 :::
 
 :::answer
-**Hạ gradient:** lặp θ ← θ − η∇L(θ) (2.13). Gradient chỉ hướng mất mát tăng nhanh nhất nên bước ngược hướng đó làm mất mát giảm; lặp đến khi mất mát validation thôi giảm.
+**Gradient descent:** lặp θ ← θ − η∇L(θ) (2.13). Gradient chỉ hướng mất mát tăng nhanh nhất nên bước ngược hướng đó làm mất mát giảm; lặp đến khi mất mát validation thôi giảm.
 
 **Ba biến thể khác nhau ở số mẫu dùng ước lượng gradient mỗi lần cập nhật (2.14):**
 
@@ -463,7 +463,7 @@ Với phân loại nhị phân ở một ngưỡng t (dự báo "dương" khi p 
 
 $$ \mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\quad \mathrm{Precision}=\frac{TP}{TP+FP},\quad \mathrm{Recall}=\frac{TP}{TP+FN},\quad F_1=\frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}} $$ (2.16)
 
-Precision trả lời "trong số người bị cảnh báo, bao nhiêu người thực sự mắc"; recall (độ nhạy) trả lời "trong số người mắc, bao nhiêu người được phát hiện"; F1 là trung bình điều hòa, chỉ cao khi cả hai cùng cao. Specificity = TN/(TN + FP) là tỉ lệ người khỏe được xác nhận đúng. Hai chỉ số **không phụ thuộc ngưỡng**: **AUC** (diện tích dưới đường ROC vẽ recall theo tỉ lệ dương tính giả), bằng xác suất một người mắc ngẫu nhiên được mô hình chấm điểm cao hơn một người không mắc ngẫu nhiên [@hanley1982]; và **PR-AUC** (diện tích dưới đường precision – recall), nhạy hơn với lớp hiếm vì đường cơ sở của nó bằng tỉ lệ dương tính chứ không phải 0,5 [@saito2015; @davis2006].
+Precision trả lời "trong số người bị cảnh báo, bao nhiêu người thực sự mắc"; recall (độ nhạy) trả lời "trong số người mắc, bao nhiêu người được phát hiện"; F1 là trung bình điều hòa, chỉ cao khi cả hai cùng cao. Specificity = TN/(TN + FP) là tỉ lệ người khỏe được xác nhận đúng. Hai chỉ số **không phụ thuộc ngưỡng**: **AUC** (diện tích dưới đường ROC vẽ recall theo tỉ lệ dương tính giả), bằng xác suất một người mắc ngẫu nhiên được mô hình chấm điểm cao hơn một người không mắc ngẫu nhiên [@hanley1982]; và **PR-AUC** (diện tích dưới đường precision – recall), nhạy hơn với lớp hiếm vì baseline của nó bằng tỉ lệ dương tính chứ không phải 0,5 [@saito2015; @davis2006].
 
 ### 2.10.2. Accuracy đánh lừa trên dữ liệu mất cân bằng
 
@@ -480,7 +480,7 @@ Mô hình tốt nhất theo PR-AUC trên validation là **{{v:ch2.diab.best}}**:
 
 ### 2.10.3. Ngưỡng quyết định và trọng số lớp
 
-Ngưỡng mặc định 0,5 không phù hợp với lớp hiếm: ở ngưỡng này mô hình {{v:ch2.diab.deployed}} chỉ phát hiện {{v:ch2.diab.dep05.recall_pct}} số người bệnh (Bảng 2.13). Hình 2.13 vẽ precision, recall và F1 theo ngưỡng trên **validation**; ngưỡng làm F1 lớn nhất là {{v:ch2.diab.dep.thr}}. Áp ngưỡng này lên test: recall tăng lên {{v:ch2.diab.dep.recall_pct}}, precision {{v:ch2.diab.dep.prec_pct}}, accuracy {{v:ch2.diab.dep.acc}}, tức **thấp hơn** đường cơ sở "luôn đoán không" nhưng hữu ích hơn hẳn (Hình 2.11b). Trong sàng lọc y tế, ngưỡng nên chọn theo chi phí: nếu bỏ sót một người bệnh tốn kém gấp nhiều lần một xét nghiệm A1C thừa, có thể hạ ngưỡng thấp hơn nữa để đổi precision lấy recall.
+Ngưỡng mặc định 0,5 không phù hợp với lớp hiếm: ở ngưỡng này mô hình {{v:ch2.diab.deployed}} chỉ phát hiện {{v:ch2.diab.dep05.recall_pct}} số người bệnh (Bảng 2.13). Hình 2.13 vẽ precision, recall và F1 theo ngưỡng trên **validation**; ngưỡng làm F1 lớn nhất là {{v:ch2.diab.dep.thr}}. Áp ngưỡng này lên test: recall tăng lên {{v:ch2.diab.dep.recall_pct}}, precision {{v:ch2.diab.dep.prec_pct}}, accuracy {{v:ch2.diab.dep.acc}}, tức **thấp hơn** baseline "luôn đoán không" nhưng hữu ích hơn hẳn (Hình 2.11b). Trong sàng lọc y tế, ngưỡng nên chọn theo chi phí: nếu bỏ sót một người bệnh tốn kém gấp nhiều lần một xét nghiệm A1C thừa, có thể hạ ngưỡng thấp hơn nữa để đổi precision lấy recall.
 
 Bảng 2.13. Cùng các mô hình nhưng dùng ngưỡng mặc định 0,5 (test BRFSS 2025).
 {{t:ch2.diab_at05}}
@@ -505,7 +505,7 @@ How do you evaluate a classification model? Explain accuracy, precision, recall,
 
 **Vì sao accuracy đánh lừa:** trên test BRFSS 2025 chỉ {{v:ch2.diab.rate_test}} người mắc. Mô hình "luôn đoán không" đạt accuracy {{v:ch2.diab.base.acc}} nhưng bỏ sót toàn bộ {{v:ch2.diab.base.fn}} người bệnh (recall = 0, Hình 2.11a). Accuracy bị chi phối bởi lớp đông nên không phản ánh khả năng tìm người bệnh.
 
-**Kết quả của đề tài (Bảng 2.12):** {{v:ch2.diab.deployed}} có AUC {{v:ch2.diab.dep.auc}}, PR-AUC {{v:ch2.diab.dep.pr_auc}}. Ở ngưỡng 0,5 nó chỉ phát hiện {{v:ch2.diab.dep05.recall_pct}} người bệnh. Chọn ngưỡng {{v:ch2.diab.dep.thr}} trên validation (F1 lớn nhất, Hình 2.13) và áp lên test: TP = {{v:ch2.diab.dep.tp}}, FN = {{v:ch2.diab.dep.fn}}, FP = {{v:ch2.diab.dep.fp}}, TN = {{v:ch2.diab.dep.tn}}; recall {{v:ch2.diab.dep.recall}}, precision {{v:ch2.diab.dep.precision}}, F1 {{v:ch2.diab.dep.f1}}, accuracy {{v:ch2.diab.dep.acc}}: accuracy **thấp hơn** đường cơ sở nhưng mô hình hữu ích hơn hẳn.
+**Kết quả của đề tài (Bảng 2.12):** {{v:ch2.diab.deployed}} có AUC {{v:ch2.diab.dep.auc}}, PR-AUC {{v:ch2.diab.dep.pr_auc}}. Ở ngưỡng 0,5 nó chỉ phát hiện {{v:ch2.diab.dep05.recall_pct}} người bệnh. Chọn ngưỡng {{v:ch2.diab.dep.thr}} trên validation (F1 lớn nhất, Hình 2.13) và áp lên test: TP = {{v:ch2.diab.dep.tp}}, FN = {{v:ch2.diab.dep.fn}}, FP = {{v:ch2.diab.dep.fp}}, TN = {{v:ch2.diab.dep.tn}}; recall {{v:ch2.diab.dep.recall}}, precision {{v:ch2.diab.dep.precision}}, F1 {{v:ch2.diab.dep.f1}}, accuracy {{v:ch2.diab.dep.acc}}: accuracy **thấp hơn** baseline nhưng mô hình hữu ích hơn hẳn.
 
 **Cách xử lý mất cân bằng:** báo cáo recall, precision, F1, PR-AUC; chọn ngưỡng trên validation theo chi phí sai lầm; hoặc dùng trọng số lớp (hồi quy logistic có trọng số lớp cho recall {{v:ch2.diab.lrw.recall05}} ở ngưỡng 0,5, nhưng precision chỉ {{v:ch2.diab.lrw.prec05}}).
 :::
@@ -597,4 +597,4 @@ Compare classification and regression models in practical applications. Explain 
 
 ## 2.12. Tiểu kết chương
 
-Chương đã trình bày nền tảng học máy và học sâu qua hai bài toán quy mô lớn. Về hồi quy, trên {{v:ch2.house.n_rows}} căn nhà Hoa Kỳ, đặc trưng vị trí (mã hóa mục tiêu theo mã bưu chính) và mô hình cây tăng cường cho MAPE {{v:ch2.house.hgb.mape}}, R² trên log giá {{v:ch2.house.hgb.r2}}, tốt hơn hồi quy tuyến tính và MLP; kiểm định theo thời gian cho thấy mô hình định giá thấp có hệ thống khi thị trường tăng nhanh. Về phân loại, trên CDC BRFSS 2025, mô hình tốt nhất đạt AUC {{v:ch2.diab.dep.auc}} và giữ khả năng xếp hạng khi chấm trên BRFSS 2024; thực nghiệm minh họa rõ vì sao accuracy đánh lừa trên dữ liệu mất cân bằng và vì sao phải chọn ngưỡng trên validation. Mạng nơ-ron được cài bằng NumPy (kiểm chứng bằng gradient số), PyTorch và Keras với kết quả trùng khớp; các thí nghiệm nhỏ minh họa hàm mất mát, biến thể hạ gradient, tốc độ học, quá khớp và chính quy hóa. Cuối cùng, mô hình được đóng gói thành API với độ trễ trung vị dưới 0,1 giây trên CPU và các thách thức triển khai được định lượng bằng kiểm định theo thời gian trên cả hai bài toán. Các chương sau mở rộng nền tảng này sang dữ liệu ảnh (CNN, Chương 3), chuỗi thời gian (RNN, LSTM, Chương 4) và tri thức có cấu trúc (Chương 5).
+Chương đã trình bày nền tảng học máy và học sâu qua hai bài toán quy mô lớn. Về hồi quy, trên {{v:ch2.house.n_rows}} căn nhà Hoa Kỳ, đặc trưng vị trí (mã hóa mục tiêu theo mã bưu chính) và mô hình cây tăng cường cho MAPE {{v:ch2.house.hgb.mape}}, R² trên log giá {{v:ch2.house.hgb.r2}}, tốt hơn hồi quy tuyến tính và MLP; kiểm định theo thời gian cho thấy mô hình định giá thấp có hệ thống khi thị trường tăng nhanh. Về phân loại, trên CDC BRFSS 2025, mô hình tốt nhất đạt AUC {{v:ch2.diab.dep.auc}} và giữ khả năng xếp hạng khi chấm trên BRFSS 2024; thực nghiệm minh họa rõ vì sao accuracy đánh lừa trên dữ liệu mất cân bằng và vì sao phải chọn ngưỡng trên validation. Mạng nơ-ron được cài bằng NumPy (kiểm chứng bằng gradient số), PyTorch và Keras với kết quả trùng khớp; các thí nghiệm nhỏ minh họa hàm mất mát, biến thể gradient descent, tốc độ học, quá khớp và chính quy hóa. Cuối cùng, mô hình được đóng gói thành API với độ trễ trung vị dưới 0,1 giây trên CPU và các thách thức triển khai được định lượng bằng kiểm định theo thời gian trên cả hai bài toán. Các chương sau mở rộng nền tảng này sang dữ liệu ảnh (CNN, Chương 3), chuỗi thời gian (RNN, LSTM, Chương 4) và tri thức có cấu trúc (Chương 5).

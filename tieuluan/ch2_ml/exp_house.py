@@ -1,6 +1,6 @@
 """Thực nghiệm hồi quy giá nhà Hoa Kỳ (USA Real Estate, realtor.com): dự báo log(giá).
 
-So sánh: trung vị (đường cơ sở), trung bình khu vực, hồi quy tuyến tính (Ridge), rừng ngẫu nhiên,
+So sánh: trung vị (baseline), trung bình khu vực, hồi quy tuyến tính (Ridge), rừng ngẫu nhiên,
 HistGradientBoosting và MLP (PyTorch). Hai cách chia:
   (A) theo căn nhà 80/10/10 trên toàn bộ dữ liệu đã làm sạch;
   (B) theo thời gian trên các căn đã bán: học 10/2021–01/2022, kiểm tra 03–05/2022.
@@ -77,7 +77,7 @@ def evaluate_models(split: dict[str, pd.DataFrame], with_slow: bool) -> tuple[di
         print(name, {k: round(v, 3) for k, v in results[name]["test"].items()}, flush=True)
 
     med = float(np.median(y["train"]))
-    record("Trung vị toàn bộ (đường cơ sở)", lambda x: np.full(len(x), med), 0.0)
+    record("Trung vị toàn bộ (baseline)", lambda x: np.full(len(x), med), 0.0)
     record("Trung bình theo mã bưu chính", lambda x: x["zip_te_price"].to_numpy(), 0.0)
 
     t = time.perf_counter()

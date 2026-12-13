@@ -14,7 +14,7 @@ OUT = ROOT / "notebooks" / "tieuluan" / "ch7_agent_mas.ipynb"
 
 CELLS = [
     ("md", """
-# Chương 7 – Tác tử thông minh và hệ đa tác tử
+# Chương 7 – Agent thông minh và hệ đa agent
 
 Notebook đi lại bốn thực nghiệm của Chương 7 theo thứ tự trong báo cáo. Mỗi ô mã có một ô giải thích đứng trước.
 

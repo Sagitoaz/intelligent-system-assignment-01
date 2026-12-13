@@ -1,6 +1,6 @@
 """Sinh và chạy notebook thực hành của Project 01: notebooks/project01/01_diabetes_multi_agent.ipynb
 
-Notebook chạy lại từng thành phần của hệ đa agent: mô hình học sâu, KG và RAG, học tăng cường, luật an toàn, bộ điều phối,
+Notebook chạy lại từng thành phần của hệ đa agent: mô hình học sâu, KG và RAG, học tăng cường, luật an toàn, coordinator,
 agent phản biện, hỏi đáp, độ tin cậy. Mô hình và kết quả đã lưu được nạp từ project01/artifacts; chỉ phần huấn luyện được chạy lại
 ở bản thu nhỏ để minh họa. Neo4j (Docker) là tùy chọn: không có thì hệ thống dùng kg.json.
 
@@ -36,12 +36,12 @@ Notebook này chạy lại từng thành phần của hệ đa agent trong thư 
 
 Bệnh tiểu đường tiến triển chậm nên nhiều người không biết mình có nguy cơ. Một công cụ hỗ trợ tốt cần làm bốn việc cùng lúc:
 **dự đoán** nguy cơ từ chỉ số sức khỏe, **giải thích** bằng kiến thức y khoa có nguồn, **gợi ý hành động** mỗi ngày và **cảnh báo** khi nguy hiểm.
-Mỗi việc cần một kỹ thuật khác nhau, nên hệ chia thành các agent chuyên trách và một bộ điều phối ghép kết quả lại.
+Mỗi việc cần một kỹ thuật khác nhau, nên hệ chia thành các agent chuyên trách và một coordinator ghép kết quả lại.
 
 | Agent | Kỹ thuật | Tệp mã | Phần của notebook |
 |---|---|---|---|
 | Bác sĩ dữ liệu | Deep Learning (MLP) huấn luyện trên BRFSS 2025 | `mas/dl_agent.py`, `train/train_dl.py` | Phần 1 |
-| Thủ thư tri thức | Đồ thị tri thức + RAG (BM25 + Graph-RAG) | `mas/kb.py`, `train/build_kg.py` | Phần 2 |
+| Thủ thư tri thức | Knowledge Graph + RAG (BM25 + Graph-RAG) | `mas/kb.py`, `train/build_kg.py` | Phần 2 |
 | Huấn luyện viên | Reinforcement Learning (Q-learning) | `mas/rl.py`, `train/train_rl.py` | Phần 3 |
 | Hộ lý an toàn | Luật cố định (rule-based) | `mas/rules.py` | Phần 4 |
 | Bác sĩ trưởng + Thư ký báo cáo | Điều phối theo kịch bản, tự sinh hình và bảng | `mas/orchestrator.py`, `mas/report.py` | Phần 5 |
@@ -188,7 +188,7 @@ display(pd.DataFrame(rows))
 md(r"""
 ### Kết quả của mô hình đầy đủ
 
-Ô dưới vẽ đường học (loss huấn luyện, AUC và macro-F1 trên validation; đường đứt là epoch tốt nhất) và so sánh MLP với **hồi quy logistic** cân bằng lớp làm đường cơ sở.
+Ô dưới vẽ đường học (loss huấn luyện, AUC và macro-F1 trên validation; đường đứt là epoch tốt nhất) và so sánh MLP với **hồi quy logistic** cân bằng lớp làm baseline.
 
 **Nhận xét:** MLP chỉ hơn hồi quy logistic một chút về AUC. Độ nhạy (recall) của nhóm *tiền tiểu đường* thấp, vì dữ liệu khảo sát không có xét nghiệm máu nên
 ranh giới giữa "không" và "tiền" rất mờ. Vì vậy hệ thống dùng *chỉ số nguy cơ kết hợp* và luôn khuyên xét nghiệm xác nhận, thay vì coi nhãn dự đoán là kết luận.
@@ -271,11 +271,11 @@ plt.tight_layout(); plt.show()
 
 # =====================================================================================================================
 md(r"""
-# Phần 2. Agent tri thức: đồ thị tri thức và RAG
+# Phần 2. Agent tri thức: Knowledge Graph và RAG
 
-## 2.1. Đồ thị tri thức (Knowledge Graph)
+## 2.1. Knowledge Graph (Knowledge Graph)
 
-Mô hình học sâu ở Phần 1 không biết "vì sao" nguy cơ tăng. Agent tri thức cung cấp phần đó bằng một **đồ thị tri thức**: nút là khái niệm y khoa (bệnh, triệu chứng, yếu tố nguy cơ,
+Mô hình học sâu ở Phần 1 không biết "vì sao" nguy cơ tăng. Agent tri thức cung cấp phần đó bằng một **Knowledge Graph**: nút là khái niệm y khoa (bệnh, triệu chứng, yếu tố nguy cơ,
 xét nghiệm, điều trị, lối sống, biến chứng), cạnh là quan hệ có hướng (`raises_risk`, `symptom_of`, `diagnosed_by`...). Đồ thị do nhóm biên soạn (41 nút trong `kg.json`) dựa trên kho tài liệu công khai (28 trang web NIDDK/CDC/MedlinePlus và 3 file PDF của NIDDK),
 mỗi nút gắn với các **đoạn trích** liên quan nhất (`passages`, quan hệ `MENTIONS` trong Neo4j) để mọi câu trả lời đều có nguồn.  Cùng lõi này được nạp vào KG tiểu đường chung trên Neo4j (thư mục `neo4j_db/`).
 
@@ -292,7 +292,7 @@ for e in kb.edges[:6]:
     print("-", kb.nodes[e["source"]]["vi"], "—", REL_VI.get(e["rel"], e["rel"]), "—", kb.nodes[e["target"]]["vi"])
 """)
 md(r"""
-Ô dưới vẽ toàn bộ đồ thị tri thức bằng `networkx`: mỗi nút là một khái niệm, màu theo loại (bệnh, triệu chứng, yếu tố nguy cơ, xét nghiệm, điều trị, lối sống, biến chứng), cạnh nối các khái niệm có quan hệ.
+Ô dưới vẽ toàn bộ Knowledge Graph bằng `networkx`: mỗi nút là một khái niệm, màu theo loại (bệnh, triệu chứng, yếu tố nguy cơ, xét nghiệm, điều trị, lối sống, biến chứng), cạnh nối các khái niệm có quan hệ.
 """)
 code(r"""
 import networkx as nx
@@ -664,7 +664,7 @@ md(r"""
 # Phần 5d. Hỏi bác sĩ bằng câu hỏi tự do (RAG có trích dẫn)
 
 Tab "Hỏi bác sĩ" (`mas/ask.py`, `POST /api/ask`) trả lời câu hỏi tiếng Việt hoặc tiếng Anh dựa trên **kho 720 đoạn** (492 đoạn NIDDK/CDC/MedlinePlus từ `data/chapter04/diabetes_corpus.jsonl` và 228 đoạn từ 3 file PDF của NIDDK).
-Quy trình: (1) dịch từ khóa y khoa Việt→Anh bằng bảng thuật ngữ; (2) truy hồi lai BM25 + đồ thị tri thức + vector MiniLM; (3) soạn câu trả lời **kèm trích dẫn [1], [2]** ánh xạ tới đoạn và URL.
+Quy trình: (1) dịch từ khóa y khoa Việt→Anh bằng bảng thuật ngữ; (2) truy hồi lai BM25 + Knowledge Graph + vector MiniLM; (3) soạn câu trả lời **kèm trích dẫn [1], [2]** ánh xạ tới đoạn và URL.
 Có thể nhờ Qwen2.5-1.5B-Instruct viết lại, nhưng mô hình chạy chậm trên CPU (từ nửa phút đến vài phút) và bộ kiểm tra bám tài liệu có thể loại câu sinh ra; vì vậy chế độ mặc định là **câu trả lời trích đoạn**, và khi Qwen không dùng được, hệ thống ghi rõ đang dùng chế độ trích đoạn.
 Hệ thống **từ chối** khi cần chẩn đoán/liều thuốc cá nhân, khi có dấu hiệu cấp cứu, hoặc khi không có đoạn đủ liên quan.
 """)
@@ -757,7 +757,7 @@ md(r"""
 **Giới hạn**
 - MLP có AUC khoảng 0,77 và phát hiện tiền tiểu đường còn yếu: dữ liệu khảo sát không có xét nghiệm máu.
 - BRFSS là khảo sát tự khai của người trưởng thành Hoa Kỳ năm 2025, chỉ phản ánh tương quan và chưa được kiểm chứng trên người Việt Nam.
-- Đồ thị tri thức nhỏ (41 khái niệm) và chưa được chuyên gia thẩm định, tài liệu nguồn bằng tiếng Anh, bộ đánh giá truy hồi chỉ có 40 câu.
+- Knowledge Graph nhỏ (41 khái niệm) và chưa được chuyên gia thẩm định, tài liệu nguồn bằng tiếng Anh, bộ đánh giá truy hồi chỉ có 40 câu.
 - Mô phỏng 24 giờ là mô hình đơn giản hóa với tham số đặt theo trực giác; kết quả của huấn luyện viên RL chỉ có ý nghĩa trong môi trường này.
 """)
 

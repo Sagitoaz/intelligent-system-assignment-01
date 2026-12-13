@@ -13,7 +13,7 @@ from tieuluan.common.plotting import INK, INK2, MUTED, SERIES, save
 AI_EVENTS = [
     (1943, "Nơ-ron\nMcCulloch–Pitts"), (1950, "Phép thử\nTuring"), (1956, "Hội thảo\nDartmouth"),
     (1958, "Perceptron"), (1986, "Lan truyền\nngược"), (1997, "LSTM;\nDeep Blue"), (2012, "AlexNet"),
-    (2017, "Transformer"), (2022, "ChatGPT"), (2025, "Tác tử AI;\nmô hình suy luận"),
+    (2017, "Transformer"), (2022, "ChatGPT"), (2025, "AI agent;\nmô hình suy luận"),
 ]
 APPLIED_EVENTS = [
     (1952, "Markowitz:\ndanh mục"), (1968, "Altman:\nZ-score"), (1976, "MYCIN:\nhệ chuyên gia"),

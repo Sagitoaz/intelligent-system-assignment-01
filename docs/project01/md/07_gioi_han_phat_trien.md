@@ -8,7 +8,7 @@
 
 **Tri thức.** Lõi KG do nhóm biên soạn, nhỏ ({{v:p.neo.nodes}} khái niệm) và chưa được chuyên gia y khoa thẩm định; kho tài liệu là tiếng Anh, câu trả lời trích nguyên văn chưa được dịch. Điểm cộng từ KG chưa cải thiện thứ hạng truy hồi (Mục 4.2). Mô hình sinh Qwen 1,5 tỉ tham số chạy chậm trên CPU và làm theo chỉ dẫn chưa ổn định, nên chỉ là tùy chọn.
 
-**Kiến trúc.** Các agent chạy trong một tiến trình, phối hợp đồng bộ theo kịch bản cố định do bộ điều phối quyết định; agent không tự lập kế hoạch, không thương lượng, không học từ kết quả của nhau. Mô phỏng 24 giờ của huấn luyện viên RL là mô hình đồ chơi, không phải mô hình sinh lý đã kiểm định.
+**Kiến trúc.** Các agent chạy trong một tiến trình, phối hợp đồng bộ theo kịch bản cố định do coordinator quyết định; agent không tự lập kế hoạch, không thương lượng, không học từ kết quả của nhau. Mô phỏng 24 giờ của huấn luyện viên RL là mô hình đồ chơi, không phải mô hình sinh lý đã kiểm định.
 
 ## 7.2. Rủi ro
 
@@ -35,7 +35,7 @@ Hồ sơ sức khỏe là **dữ liệu cá nhân nhạy cảm** theo Nghị đ�
 
 Các đề xuất dưới đây **chưa được cài đặt**:
 
-1. **Kiến trúc và phối hợp agent.** Tách agent thành dịch vụ độc lập giao tiếp qua hàng đợi thông điệp hoặc giao thức chuẩn (A2A, MCP) [@google2025a2a; @mcp2025spec] để chạy song song và mở rộng; cho bộ điều phối lập kế hoạch động (chỉ gọi agent cần thiết, ví dụ không vẽ hình khi chỉ hỏi nhanh); thay quy tắc ưu tiên cố định bằng **mô hình tin cậy** giữa các agent, trong đó trọng số ý kiến của mỗi agent được cập nhật theo lịch sử đúng sai, theo hướng mô hình tin cậy kết hợp cho hệ đa agent của Nguyễn và Trần [@nguyen2013trust; @nguyen2012liars]; nối mô hình dự đoán vào luồng hỏi đáp để trả lời câu "nguy cơ của tôi thế nào".
+1. **Kiến trúc và phối hợp agent.** Tách agent thành dịch vụ độc lập giao tiếp qua hàng đợi thông điệp hoặc giao thức chuẩn (A2A, MCP) [@google2025a2a; @mcp2025spec] để chạy song song và mở rộng; cho coordinator lập kế hoạch động (chỉ gọi agent cần thiết, ví dụ không vẽ hình khi chỉ hỏi nhanh); thay quy tắc ưu tiên cố định bằng **mô hình tin cậy** giữa các agent, trong đó trọng số ý kiến của mỗi agent được cập nhật theo lịch sử đúng sai, theo hướng mô hình tin cậy kết hợp cho hệ đa agent của Nguyễn và Trần [@nguyen2013trust; @nguyen2012liars]; nối mô hình dự đoán vào luồng hỏi đáp để trả lời câu "nguy cơ của tôi thế nào".
 2. **Mô hình.** Hiệu chuẩn xác suất (Platt, isotonic), thử cây tăng cường và mô hình nền tảng cho dữ liệu bảng [@hollmann2025], bổ sung dữ liệu có xét nghiệm (NHANES có HbA1c, đường huyết lúc đói [@cdc_nhanes2023]) để ước lượng cả bệnh chưa được chẩn đoán; thu thập và kiểm định trên dữ liệu Việt Nam.
 3. **Chất lượng tri thức.** Mở rộng KG từ nguồn chuẩn (MeSH, PrimeKG, hướng dẫn của Bộ Y tế Việt Nam), có quy trình bác sĩ duyệt từng khái niệm và quan hệ; dịch kho tài liệu sang tiếng Việt có kiểm duyệt; đánh giá câu trả lời bởi chuyên gia với bộ câu hỏi lớn hơn; tận dụng KG để trả lời câu hỏi quan hệ (đa bước) thay vì chỉ cộng điểm xếp hạng.
 4. **Bảo mật và triển khai.** Đóng gói Docker cho máy chủ, Neo4j và mô hình; triển khai sau cổng HTTPS có đăng nhập, phân quyền, nhật ký kiểm toán; giám sát độ trễ, tỉ lệ lỗi và trôi dữ liệu theo thời gian [@kreuzberger2023; @sculley2015]; chuyển phần vẽ hình sang trình duyệt để giảm độ trễ.

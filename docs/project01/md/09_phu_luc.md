@@ -43,7 +43,7 @@ Biến môi trường `KB_BACKEND` chọn nguồn tri thức: `auto` (mặc đ�
 ```text
 python project01/train/train_dl.py          # mô hình MLP trên BRFSS 2025 (khoảng 1 phút trên CPU)
 python project01/train/eval_trust.py        # hiệu chuẩn, công bằng theo tuổi, giới, thu nhập
-python project01/train/build_kg.py          # đồ thị tri thức kg.json
+python project01/train/build_kg.py          # Knowledge Graph kg.json
 python project01/train/build_pdf_corpus.py  # đoạn tài liệu từ các tệp PDF
 python project01/train/train_rl.py          # Q-learning cho huấn luyện viên lối sống
 python project01/train/eval_rag.py          # chất lượng truy hồi
@@ -61,4 +61,4 @@ python -m project01.report.build            # điền số liệu, dựng tệp 
 
 ## Phụ lục C. Notebook
 
-Tệp `notebooks/project01/01_diabetes_multi_agent.ipynb` chạy lại từng thành phần của hệ thống theo thứ tự của báo cáo: dữ liệu và mô hình học sâu, đồ thị tri thức và RAG, huấn luyện viên học tăng cường, luật an toàn, bộ điều phối, agent phản biện, hỏi đáp và độ tin cậy. Mỗi ô mã có một ô giải thích đi trước và notebook chạy được bằng lệnh *Restart Kernel and Run All*.
+Tệp `notebooks/project01/01_diabetes_multi_agent.ipynb` chạy lại từng thành phần của hệ thống theo thứ tự của báo cáo: dữ liệu và mô hình học sâu, Knowledge Graph và RAG, huấn luyện viên học tăng cường, luật an toàn, coordinator, agent phản biện, hỏi đáp và độ tin cậy. Mỗi ô mã có một ô giải thích đi trước và notebook chạy được bằng lệnh *Restart Kernel and Run All*.

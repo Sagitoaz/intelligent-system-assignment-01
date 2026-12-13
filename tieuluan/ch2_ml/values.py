@@ -11,7 +11,7 @@ import re
 from tieuluan.ch2_ml.data import OUT
 from tieuluan.report.fmt import md_table, vn, vn_int, vn_pct
 
-BASE = "Luôn đoán \"không\" (đường cơ sở)"
+BASE = "Luôn đoán \"không\" (baseline)"
 
 
 def load(name: str) -> dict:
@@ -48,7 +48,7 @@ def house_values(v: dict, t: dict) -> None:
         rows.append([name, usd(m["rmse_usd"]), usd(m["mae_usd"]), vn_pct(m["mape"]), vn(m["r2_log"]), vn(m["r2_usd"]),
                      vn(r["fit_seconds"], 0)])
     t["ch2.house_models"] = md_table(["Mô hình", "RMSE", "MAE", "MAPE", "R² (log giá)", "R² (USD)", "Huấn luyện (giây)"], rows)
-    key = {"base": "Trung vị toàn bộ (đường cơ sở)", "zip": "Trung bình theo mã bưu chính", "lin": "Hồi quy tuyến tính (Ridge)",
+    key = {"base": "Trung vị toàn bộ (baseline)", "zip": "Trung bình theo mã bưu chính", "lin": "Hồi quy tuyến tính (Ridge)",
            "rf": "Rừng ngẫu nhiên (mẫu 200 nghìn)", "hgb": "HistGradientBoosting", "mlp": "MLP (PyTorch, 128-64)"}
     for k, name in key.items():
         m = models[name]["test"]

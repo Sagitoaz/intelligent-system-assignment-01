@@ -559,18 +559,13 @@ class Writer:
                     p.paragraph_format.space_after = Pt(3)
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    def front_matter(self, abbreviations):
-        for title, instruction in (("MỤC LỤC", 'TOC \\o "1-3" \\h \\z \\u'),
-                                   ("DANH MỤC HÌNH VẼ", 'TOC \\h \\z \\t "CaptionFigure,1"'),
-                                   ("DANH MỤC BẢNG BIỂU", 'TOC \\h \\z \\t "CaptionTable,1"')):
-            p = self.doc.add_paragraph(title, style="FrontTitle")
-            p.paragraph_format.page_break_before = True
-            field = self.doc.add_paragraph()
-            field.paragraph_format.first_line_indent = Cm(0)
-            add_field(field, instruction, "Mở file bằng Microsoft Word và nhấn F9 để cập nhật.")
-        p = self.doc.add_paragraph("DANH MỤC TỪ VIẾT TẮT", style="FrontTitle")
+    def front_matter(self):
+        """Trang mục lục (trường TOC của Word; chạy reporting.finalize để điền số trang). Không có danh mục hình, bảng, từ viết tắt."""
+        p = self.doc.add_paragraph("MỤC LỤC", style="FrontTitle")
         p.paragraph_format.page_break_before = True
-        self.table([["Viết tắt", "Tiếng Anh", "Nghĩa tiếng Việt"]] + abbreviations)
+        field = self.doc.add_paragraph()
+        field.paragraph_format.first_line_indent = Cm(0)
+        add_field(field, 'TOC \\o "1-3" \\h \\z \\u', "Mở file bằng Microsoft Word và nhấn F9 để cập nhật.")
 
     def references_section(self, following_text=""):
         # Phụ lục nằm sau danh mục nhưng nguồn của nó vẫn cần có trong danh mục.

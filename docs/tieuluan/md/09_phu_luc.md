@@ -15,7 +15,7 @@ tieuluan/ch3_cnn/        Chương 3: CNN ba cách, CIFAR-10, MedMNIST, Grad-CAM
 tieuluan/ch4_rnn/        Chương 4: RNN, LSTM, GRU, CNN-1D, Transformer; gradient biến mất
 tieuluan/ch5_kg_rag/     Chương 5: truy hồi, chia đoạn, sinh câu trả lời
 tieuluan/ch6_gnn/        Chương 6: GCN, GraphSAGE trên đồ thị trích dẫn
-tieuluan/ch7_agents/     Chương 7: MDP và học tăng cường, ba kiến trúc hệ đa tác tử, mô hình tin cậy
+tieuluan/ch7_agents/     Chương 7: MDP và học tăng cường, ba kiến trúc hệ đa agent, mô hình tin cậy
 tieuluan/common/         bảng màu hình vẽ, mô hình ngôn ngữ cục bộ, dựng notebook
 tieuluan/report/         điền số liệu vào chương và dựng tệp Word
 reporting/               bộ dựng Word dùng chung (bìa, mục lục, câu hỏi – trả lời)
