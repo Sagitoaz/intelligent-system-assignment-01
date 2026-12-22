@@ -320,7 +320,7 @@ Bảng 7.10. Một số performative của FIPA dùng trong chương.
 
 ### 7.7.2. Tri thức dùng chung: blackboard
 
-Thay vì gửi thông điệp trực tiếp, các agent có thể ghi và đọc một **kho tri thức dùng chung**. Mô hình **blackboard** gồm một "bảng đen" chứa trạng thái lời giải từng phần, các nguồn tri thức (agent) chuyên môn theo dõi bảng và đóng góp khi có thể, và một bộ điều khiển quyết định ai được ghi tiếp [@nii1986blackboard]. Các agent không cần biết nhau (ghép lỏng), dễ thêm agent mới, nhưng bảng đen là tài nguyên dùng chung cần đồng bộ và kiểm soát quyền ghi. Trong Project 01, trạng thái hội chẩn đóng vai bảng đen mà Bác sĩ phản biện đọc để đối chiếu, còn **KG Neo4j** của Chương 5 là tri thức dùng chung dài hạn: mọi agent dùng cùng một nguồn ngưỡng chẩn đoán và quan hệ thuốc – bệnh.
+Thay vì gửi thông điệp trực tiếp, các agent có thể ghi và đọc một **kho tri thức dùng chung**. Mô hình **blackboard** gồm một "bảng đen" chứa trạng thái lời giải từng phần, các nguồn tri thức chuyên môn theo dõi bảng và đóng góp khi có thể, và một bộ điều khiển quyết định ai được ghi tiếp [@nii1986blackboard]. Các agent không cần biết nhau (ghép lỏng), dễ thêm agent mới, nhưng bảng đen là tài nguyên dùng chung cần đồng bộ và kiểm soát quyền ghi. Trong Project 01, trạng thái hội chẩn đóng vai bảng đen mà Bác sĩ phản biện đọc để đối chiếu, còn **KG Neo4j** của Chương 5 là tri thức dùng chung dài hạn: mọi agent dùng cùng một nguồn ngưỡng chẩn đoán và quan hệ thuốc – bệnh.
 
 ### 7.7.3. Ủy thác nhiệm vụ và giao thức Contract Net
 

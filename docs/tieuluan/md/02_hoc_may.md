@@ -27,7 +27,7 @@ trong đó L là hàm mất mát (mục 2.7), Ω là số hạng chính quy hóa
 
 **Học không giám sát (unsupervised learning).** Chỉ có **x**, không có đáp án. Máy tìm cấu trúc ẩn: gom cụm (k-means), giảm chiều (PCA), phát hiện bất thường. Ví dụ y tế: gom bệnh nhân tiểu đường típ 2 thành các nhóm có kiểu tiến triển khác nhau (kháng insulin nặng, thiếu insulin nặng, liên quan tuổi già...) để điều trị cá thể hóa; ví dụ tài chính: phát hiện giao dịch thẻ bất thường khi chưa có nhãn gian lận.
 
-**Học tăng cường (reinforcement learning).** Một agent (agent) quan sát trạng thái s, chọn hành động a, nhận phần thưởng r và trạng thái mới; mục tiêu là chính sách π(a|s) cực đại tổng phần thưởng chiết khấu kỳ vọng E[Σ γᵗ rₜ] [@sutton2018]. Không ai cho "đáp án đúng" cho từng bước; agent học qua thử – sai. Ví dụ tài chính: agent phân bổ danh mục được thưởng theo lợi nhuận đã điều chỉnh rủi ro; ví dụ y tế: chính sách điều chỉnh liều insulin theo đường huyết đo liên tục, phần thưởng là thời gian đường huyết nằm trong khoảng mục tiêu.
+**Học tăng cường (reinforcement learning).** Một agent quan sát trạng thái s, chọn hành động a, nhận phần thưởng r và trạng thái mới; mục tiêu là chính sách π(a|s) cực đại tổng phần thưởng chiết khấu kỳ vọng E[Σ γᵗ rₜ] [@sutton2018]. Không ai cho "đáp án đúng" cho từng bước; agent học qua thử – sai. Ví dụ tài chính: agent phân bổ danh mục được thưởng theo lợi nhuận đã điều chỉnh rủi ro; ví dụ y tế: chính sách điều chỉnh liều insulin theo đường huyết đo liên tục, phần thưởng là thời gian đường huyết nằm trong khoảng mục tiêu.
 
 Bảng 2.1. So sánh ba kiểu học máy.
 | Tiêu chí | Có giám sát | Không giám sát | Tăng cường |
