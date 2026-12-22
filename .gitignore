@@ -115,3 +115,7 @@ figures/equations/
 models/tieuluan/
 data/processed/stocks_daily_2015_2026.csv
 results/project01/ask_embeddings.npy
+
+# Bản Markdown đọc/học của hai báo cáo (sinh bằng python -m reporting.to_markdown)
+docs/tieuluan/tieuluanThi_CT_07_TrungNT.md
+docs/project01/projectThi_CT_07_TrungNT.md

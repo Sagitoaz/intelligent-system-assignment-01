@@ -98,6 +98,7 @@ python -m tieuluan.report.build                                             # đ
 python -m reporting.finalize docs/tieuluan/tieuluanThi_CT_07_TrungNT.docx    # cập nhật mục lục (cần Microsoft Word)
 python -m project01.report.build                                            # dựng báo cáo Project
 python -m reporting.finalize docs/project01/projectThi_CT_07_TrungNT.docx
+python -m reporting.to_markdown                                            # bản Markdown để đọc và học: docs/*/…Thi_CT_07_TrungNT.md
 ```
 
 Chạy lại thực nghiệm của từng chương: xem Phụ lục B của tiểu luận (`python -m tieuluan.chN_*.experiments`). Số liệu trong báo cáo luôn đọc từ `results/`, không nhập tay.
