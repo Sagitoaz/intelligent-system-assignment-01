@@ -1,0 +1,90 @@
+{
+ "n": {
+  "train": 10000,
+  "val": 5000,
+  "test": 10000
+ },
+ "epochs": 5,
+ "batch": 64,
+ "input": [
+  1,
+  28,
+  28
+ ],
+ "classes": [
+  "Áo phông",
+  "Quần dài",
+  "Áo len",
+  "Váy liền",
+  "Áo khoác",
+  "Dép quai",
+  "Áo sơ mi",
+  "Giày thể thao",
+  "Túi xách",
+  "Bốt cổ ngắn"
+ ],
+ "n_params": 55042,
+ "layer_params": [
+  80,
+  584,
+  1168,
+  2320,
+  50240,
+  650
+ ],
+ "grad_gap": 4.023313522338867e-07,
+ "runs": {
+  "NumPy (tự viết)": {
+   "accuracy": 0.8627,
+   "macro_f1": 0.8597075213757753,
+   "val_acc": [
+    0.8032,
+    0.8446,
+    0.8682,
+    0.8618,
+    0.8688
+   ],
+   "seconds": 159.62063689995557,
+   "mean_abs_diff_vs_numpy": 0.0,
+   "same_label_as_numpy": 1.0
+  },
+  "Keras": {
+   "accuracy": 0.8575,
+   "macro_f1": 0.8542923783156091,
+   "val_acc": [
+    0.8018,
+    0.8454,
+    0.8672,
+    0.8638,
+    0.8656
+   ],
+   "seconds": 21.87220189999789,
+   "mean_abs_diff_vs_numpy": 0.00586364371702075,
+   "same_label_as_numpy": 0.9713
+  },
+  "PyTorch": {
+   "accuracy": 0.8644,
+   "macro_f1": 0.861217510272019,
+   "val_acc": [
+    0.8056,
+    0.849,
+    0.8646,
+    0.855,
+    0.871
+   ],
+   "seconds": 23.868171099980827,
+   "mean_abs_diff_vs_numpy": 0.006326453760266304,
+   "same_label_as_numpy": 0.9684
+  }
+ },
+ "baselines": {
+  "Đoán lớp đông nhất": {
+   "accuracy": 0.1,
+   "macro_f1": 0.01818181818181818
+  },
+  "Hồi quy logistic trên điểm ảnh": {
+   "accuracy": 0.8326,
+   "macro_f1": 0.8315266562322343
+  }
+ }
+}

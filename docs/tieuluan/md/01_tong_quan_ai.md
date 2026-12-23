@@ -86,18 +86,48 @@ Mỗi chương thực nghiệm dùng dữ liệu công khai, ưu tiên bản m�
 Bảng 1.2. Các bộ dữ liệu sử dụng trong tiểu luận.
 | Bộ dữ liệu | Nguồn, thời điểm | Quy mô | Dùng ở |
 |---|---|---|---|
-| Khảo sát sức khỏe BRFSS 2025 và 2024 [@cdc_brfss2025] | CDC, Hoa Kỳ | {{v:brfss.valid}} người (2025) | Chương 2, 5 |
-| Khám và xét nghiệm NHANES 08/2021–08/2023 [@cdc_nhanes2023] | CDC, Hoa Kỳ | {{v:nhanes.rows}} người lớn có xét nghiệm máu | Chương 5 |
+| Khảo sát sức khỏe BRFSS 2025 và 2024 [@cdc_brfss2025] | CDC, Hoa Kỳ | {{v:brfss.valid}} người (2025) | Chương 1, 2, 5 |
+| Khám và xét nghiệm NHANES 08/2021–08/2023 [@cdc_nhanes2023] | CDC, Hoa Kỳ | {{v:nhanes.rows}} người lớn có xét nghiệm máu | Chương 1, 2, 5, 7 |
 | Dữ liệu bất động sản Hoa Kỳ | realtor.com (bản USA Real Estate, cập nhật 03/2024) [@sakib2024realtor] | {{v:ch2.house.raw_rows}} tin rao ({{v:ch2.house.n_rows}} sau làm sạch) | Chương 2 |
 | Fashion-MNIST, CIFAR-10 | Zalando; Đại học Toronto | 70.000 ảnh xám; 60.000 ảnh màu | Chương 3 |
 | MedMNIST v2 (RetinaMNIST, DermaMNIST) | Zenodo, 2023 | ảnh võng mạc; ảnh da | Chương 3 |
 | Giá cổ phiếu hằng ngày | Yahoo Finance, đến {{v:ch4.last}} | {{v:ch4.n_tickers}} mã, {{v:ch4.n_rows}} dòng | Chương 4 |
-| PrimeKG [@chandak2023primekg] | Harvard, 2023 | đồ thị y sinh, đồ thị con quanh 4 bệnh tiểu đường | Chương 5 |
+| CGMacros, đường huyết liên tục | PhysioNet, 2025 | {{v:d4.cgm_people}} người, {{v:d4.cgm_n}} lần đo | Chương 4 |
+| PM2.5 Hà Nội theo giờ | CAMS qua Open-Meteo, 08/2022–12/2026 | {{v:d4.pm_n}} giờ | Chương 4 |
+| PrimeKG [@chandak2023primekg] | Harvard, 2023 | đồ thị y sinh, đồ thị con quanh 4 bệnh tiểu đường | Chương 5, 6 |
 | PubMed và trích dẫn NIH iCite [@hutchins2019icite] | NLM, 2024–2026 | {{v:ch6.nodes}} bài báo, {{v:ch6.raw_cites}} cặp trích dẫn | Chương 5, 6 |
 | MedQuAD [@benabacha2019medquad]; tài liệu NIDDK, CDC | NIH, 2019; truy cập 11/2026 | 345 cặp hỏi–đáp; 720 đoạn tài liệu | Chương 5 |
 
 Hai nguyên tắc chi phối cách dùng dữ liệu. Thứ nhất, dữ liệu theo thời gian được chia theo thời gian: mô hình tiểu đường huấn luyện trên BRFSS 2025 được kiểm định thêm trên BRFSS 2024; giá cổ phiếu chia train, validation, test theo ngày; đồ thị trích dẫn kiểm định theo năm xuất bản. Thứ hai, dữ liệu liên quan tới con người (BRFSS, NHANES) là dữ liệu đã ẩn danh do cơ quan y tế công bố, chỉ dùng cho mục đích học tập.
 
+### 1.9.1. Hai bộ dữ liệu khảo sát trong chương
+
+Chương này khảo sát hai bộ dữ liệu y tế để minh họa bước chuyển từ luật chuyên gia sang học từ dữ liệu.
+
+Bảng 1.3. Hai bộ dữ liệu của Chương 1.
+| Bộ dữ liệu | Liên kết | Kích cỡ | Đầu ra | Phân bố đầu ra |
+|---|---|---|---|---|
+| CDC BRFSS 2025 | [cdc.gov/brfss](https://www.cdc.gov/brfss/) | {{v:d1.n_brfss}} người × {{v:d1.cols_brfss}} cột | đã được chẩn đoán tiểu đường hay chưa | {{v:d1.rate_brfss}} có |
+| CDC NHANES 08/2021–08/2023 | [cdc.gov/nchs/nhanes](https://www.cdc.gov/nchs/nhanes/) | {{v:d1.n_nhanes}} người từ 20 tuổi có đo A1C × {{v:d1.cols_nhanes}} cột | nhóm theo A1C | bình thường {{v:d1.band_normal}}; tiền tiểu đường {{v:d1.band_pre}}; tiểu đường {{v:d1.band_diab}} |
+
+Bảng 1.4. Bốn mẫu của BRFSS 2025.
+{{t:d1.brfss}}
+
+Bảng 1.5. Bốn mẫu của NHANES 2021–2023.
+{{t:d1.nhanes}}
+
+![Hình 1.2. Phân bố của hai bộ dữ liệu: (a) tỉ lệ đã chẩn đoán tiểu đường theo nhóm tuổi, BRFSS 2025; (b) phân bố A1C và hai ngưỡng chẩn đoán của ADA, NHANES 2021–2023.](../../../figures/tieuluan/ch1_overview/ch1_datasets.png){w=16}
+
+**Nhận xét.** Tỉ lệ tiểu đường tăng từ {{v:d1.age_min}} ở nhóm trẻ nhất lên {{v:d1.age_max}} ở nhóm cao nhất, nên tuổi là yếu tố dự báo mạnh. BRFSS rất lớn nhưng dựa vào lời khai; NHANES nhỏ hơn nhưng có xét nghiệm máu, nhờ đó phát hiện {{v:d1.undiagnosed}} người đạt ngưỡng tiểu đường mà chưa từng được chẩn đoán. Hai bộ bổ sung cho nhau: một bộ cho quy mô, một bộ cho độ chính xác của nhãn.
+
+### 1.9.2. Luật chuyên gia và học từ dữ liệu trên cùng một bài toán
+
+Thí nghiệm dùng bốn yếu tố: tuổi từ 45, BMI từ 25, huyết áp cao, ít vận động. **Luật chuyên gia** báo động khi có từ ba yếu tố trở lên, không cần dữ liệu huấn luyện. **Hồi quy logistic** học trọng số của bốn yếu tố đó trên 70% dữ liệu, rồi báo động ở mức gần với số người mà luật báo động. Cả hai được chấm trên 30% còn lại.
+
+Bảng 1.6. Luật chuyên gia và hồi quy logistic trên cùng bốn yếu tố.
+{{t:d1.rules}}
+
+Hai cách gần như ngang nhau: AUC {{v:d1.b.rule.auc}} so với {{v:d1.b.lr.auc}} trên BRFSS, {{v:d1.n.rule.auc}} so với {{v:d1.n.lr.auc}} trên NHANES. Khi chỉ có vài yếu tố đơn giản, luật do chuyên gia viết đã khai thác gần hết thông tin và dễ giải thích hơn. Lợi thế của học máy xuất hiện khi có nhiều đặc trưng: với {{v:ch2.diab.n_feat_full}} đặc trưng, mô hình tốt nhất ở Chương 2 đạt AUC {{v:ch2.diab.dep.auc}} trên BRFSS. Đây là lý do tiểu luận dùng cả hai hướng: tri thức tường minh (Chương 5) và học từ dữ liệu (Chương 2, 3, 4, 6).
 
 ## 1.10. Tiểu kết chương
 

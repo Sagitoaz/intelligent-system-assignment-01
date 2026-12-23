@@ -75,7 +75,7 @@ def versus_rnn(reaches: dict) -> str:
 
 def discussion(acc: pd.DataFrame, table: pd.DataFrame, steps: pd.DataFrame, cfg: dict) -> str:
     parts = [memory_sentence(n, table.loc[n]) for n in ORDER]
-    text = "Bảng 4.2 cho thấy: " + "; ".join(parts) + ". "
+    text = "Bảng 4.5 cho thấy: " + "; ".join(parts) + ". "
     reaches = {n: (reach(table.loc[n])[0] or 0) for n in ORDER}
     text += versus_rnn(reaches)
     if all(reaches[n] > reaches["SimpleRNN"] for n in ORDER[1:]):
@@ -100,7 +100,7 @@ def discussion(acc: pd.DataFrame, table: pd.DataFrame, steps: pd.DataFrame, cfg:
         text += "Hai cách khởi tạo cổng quên cho kết quả tương đương trong các độ dài thử. "
     gaps = seed_gaps(acc)
     if gaps:
-        text += (f"Kết quả khá nhạy với hạt giống: hai hạt giống cho kết quả khác hẳn nhau ở {gaps}; vì vậy các con số ở Bảng 4.2 chỉ nên đọc "
+        text += (f"Kết quả khá nhạy với hạt giống: hai hạt giống cho kết quả khác hẳn nhau ở {gaps}; vì vậy các con số ở Bảng 4.5 chỉ nên đọc "
                  "theo xu hướng. ")
     ref = 20 if 20 in steps.columns else steps.columns[len(steps.columns) // 2]
     pieces = [f"{n} {vn_int(round(steps.loc[n, ref]))}" for n in ORDER]
@@ -137,7 +137,7 @@ def gradient_text(g: dict, acc: pd.DataFrame) -> str:
     order = ("rnn", "lstm", "lstm_fb", "gru", "relu_rnn")
     parts = [f"{names[k]} {ratio_str(g['init'][k])} ({classify(g['init'][k])}; mỗi bước lùi nhân khoảng {vn(per_step(g['init'][k]), 3)})"
              for k in order]
-    text = (f"Hình 4.4 vẽ chuẩn trung bình của ∂L/∂hₜ trên 256 chuỗi độ dài T = {T}. Tỉ số giữa bước 1 và bước T lúc khởi tạo "
+    text = (f"Hình 4.5 vẽ chuẩn trung bình của ∂L/∂hₜ trên 256 chuỗi độ dài T = {T}. Tỉ số giữa bước 1 và bước T lúc khởi tạo "
             f"(trung bình 3 hạt giống) là: " + "; ".join(parts) + ". ")
     vanished = [names[k] for k in order[:4] if classify(g["init"][k]) == "tiêu biến"]
     if "SimpleRNN" in vanished:
@@ -184,7 +184,7 @@ def clipping_text(c: dict) -> str:
     after = float(np.median(finite[5:])) if len(finite) > 10 else float("nan")
     stuck = (f" Sau những bước đầu, chuẩn gradient của lần không cắt chỉ còn khoảng {vn(after, 2)} và loss đứng yên: một bước cập nhật quá lớn "
              "đã đẩy trọng số ra xa và mạng không hồi phục được." if n_ok and after < 1 else "")
-    return (f"Hình 4.5 so sánh hai lần huấn luyện cùng cấu hình (RNN ReLU, ma trận hồi quy {vn(c['gain'], 2)}·I, SGD với tốc độ học "
+    return (f"Hình 4.6 so sánh hai lần huấn luyện cùng cấu hình (RNN ReLU, ma trận hồi quy {vn(c['gain'], 2)}·I, SGD với tốc độ học "
             f"{vn(c['lr'], 2)}, T = {c['T']}), chỉ khác việc có cắt chuẩn gradient hay không. {no}.{stuck} {yes}. "
             "Cắt chuẩn gradient chỉ chữa bùng nổ; nó không làm tín hiệu tiêu biến mạnh lên, nên không thay được kiến trúc có cổng.")
 
@@ -201,7 +201,7 @@ def gates_text(m: dict, table: pd.DataFrame) -> str:
     ok = "đúng" if gates["symbol"] == gates["predicted"] else "sai"
     text = (f"Để thấy cổng làm việc ra sao khi thật sự phải nhớ, ta mở {name} đã huấn luyện ở T = {T} "
             f"(độ chính xác trung bình hai hạt giống {vn_pct(acc, 0)}; mô hình đem phân tích là hạt giống 0) và đọc giá trị cổng trên một chuỗi, "
-            f"lấy trung bình 6 đơn vị có |cₜ| cuối chuỗi lớn nhất (Hình 4.7). Cổng quên ở các bước sau trung bình {vn(fl, 3)} "
+            f"lấy trung bình 6 đơn vị có |cₜ| cuối chuỗi lớn nhất (Hình 4.8). Cổng quên ở các bước sau trung bình {vn(fl, 3)} "
             f"(thấp nhất {vn(fmin, 2)}): ô nhớ gần như không bị xóa suốt {T - 1} bước nhiễu, đúng với vai trò mô tả ở mục 4.4.3. ")
     if i1 > il + 0.2:
         text += (f"Cổng vào mở rộng ở bước 1 ({vn(i1, 2)}) rồi hạ xuống ({vn(il, 2)}) ở các bước sau, tức mạng ghi ký hiệu đầu rồi bảo vệ ô nhớ. ")
@@ -261,10 +261,10 @@ def evidence_values(v: dict, m: dict, table: pd.DataFrame) -> None:
         rnn_part += f" và rớt xuống {vn_pct(table.loc['SimpleRNN', rnn_broken], 0)} ở T = {rnn_broken}"
     ratios = "; ".join(f"{n} {ratio_str(g['init'][KEY[n]])}" for n in ("SimpleRNN", "LSTM", "LSTM (b_f = 4)", "GRU"))
     v["ch4.q16_evidence"] = (
-        f"Trên bài toán nhớ ký hiệu đầu (Bảng 4.2), {rnn_part}. Lúc khởi tạo, tỉ số ‖∂L/∂h₁‖/‖∂L/∂h_T‖ ở T = {T} là: {ratios} (Hình 4.4). "
+        f"Trên bài toán nhớ ký hiệu đầu (Bảng 4.5), {rnn_part}. Lúc khởi tạo, tỉ số ‖∂L/∂h₁‖/‖∂L/∂h_T‖ ở T = {T} là: {ratios} (Hình 4.5). "
         f"Chiều bùng nổ: RNN ReLU với ma trận hồi quy {vn(c['gain'], 2)}·I có tỉ số {sci(profile_ratio(g['init']['relu_rnn']))}; khi huấn luyện, "
         f"nếu không cắt gradient thì {no_clip}, còn cắt chuẩn gradient c = 1 cho loss {loss_str(k_loss)} và độ chính xác "
-        f"{vn_pct(c['clip_1']['accuracy'], 0)} (Hình 4.5).")
+        f"{vn_pct(c['clip_1']['accuracy'], 0)} (Hình 4.6).")
     gates = m["gates"]
     i, f = np.array(gates["i"]), np.array(gates["f"])
     units = gates["units"]
@@ -274,7 +274,7 @@ def evidence_values(v: dict, m: dict, table: pd.DataFrame) -> None:
                 "khả năng nhớ xa." if low else "")
     v["ch4.q17_evidence"] = (
         f"Ở bài nhớ ký hiệu đầu, {name} đạt {vn_pct(table.loc[name, len(f)], 0)} ở T = {len(f)} (trung bình hai hạt giống); trên chuỗi minh họa, "
-        f"cổng quên của các đơn vị nhớ trung bình {vn(f[1:, units].mean(), 3)} suốt các bước nhiễu (Hình 4.7), tức ô nhớ gần như không bị xóa.{contrast}")
+        f"cổng quên của các đơn vị nhớ trung bình {vn(f[1:, units].mean(), 3)} suốt các bước nhiễu (Hình 4.8), tức ô nhớ gần như không bị xóa.{contrast}")
     solved = {n: reach(table.loc[n])[0] for n in ORDER}
     v["ch4.summary_memory"] = (
         "trên bài toán nhớ ký hiệu đầu, T lớn nhất mà độ chính xác đạt 95% là "

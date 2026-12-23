@@ -181,7 +181,7 @@ def cifar_values(v: dict, t: dict) -> None:
 
 
 def cifar_discussion(runs: dict) -> str:
-    """Đoạn nhận xét Bảng 3.7, viết theo đúng chiều của số liệu (tăng hay giảm)."""
+    """Đoạn nhận xét Bảng 3.10, viết theo đúng chiều của số liệu (tăng hay giảm)."""
     def get(tag):
         name = next(k for k in runs if k.startswith(tag))
         h = runs[name]["history"]
@@ -190,7 +190,7 @@ def cifar_discussion(runs: dict) -> str:
                 "gap": h["train_acc"][b] - h["val_acc"][b], "params": runs[name]["n_params"]}
 
     if not all(any(k.startswith(t) for k in runs) for t in "ABCD"):
-        return "Kết quả đầy đủ bốn cấu hình ở Bảng 3.7."
+        return "Kết quả đầy đủ bốn cấu hình ở Bảng 3.10."
     a, b, c, d = (get(t) for t in "ABCD")
     word = lambda x: "tăng" if x > 0 else "giảm"                                     # noqa: E731
     text = (f"Mạng nông A có nhiều tham số nhất ({vn_int(a['params'])}, phần lớn ở lớp kết nối đầy đủ) nhưng độ chính xác "
@@ -257,7 +257,7 @@ def med_values(v: dict, t: dict) -> None:
 
 
 def med_discussion(med: dict, pipe: dict | None) -> str:
-    """Nhận xét Bảng 3.8–3.9: đối chiếu với benchmark, tác dụng của học chuyển giao, phân tích lỗi trên RetinaMNIST."""
+    """Nhận xét Bảng 3.11–3.12: đối chiếu với benchmark, tác dụng của học chuyển giao, phân tích lỗi trên RetinaMNIST."""
     def stats(key):
         x = med[key]
         return (float(np.mean([r["test"]["auc"] for r in x["runs"]])), float(np.mean([r["test"]["acc"] for r in x["runs"]])),
@@ -288,7 +288,7 @@ def med_discussion(med: dict, pipe: dict | None) -> str:
     if pipe is not None:
         cm = np.array(pipe["torch_test"]["confusion"])
         near = (np.abs(np.subtract.outer(range(5), range(5))) <= 1).astype(float).ravel() @ cm.ravel() / cm.sum()
-        text += (f"Ma trận nhầm lẫn (Hình 3.12) cho thấy lỗi phần lớn là lệch một mức: tỉ lệ dự đoán đúng hoặc lệch tối đa "
+        text += (f"Ma trận nhầm lẫn (Hình 3.14) cho thấy lỗi phần lớn là lệch một mức: tỉ lệ dự đoán đúng hoặc lệch tối đa "
                  f"một mức là {vn_pct(near)}. Mức 0 được nhận đúng {vn_pct(cm[0, 0] / cm[0].sum())}, trong khi mức 4 (tăng "
                  f"sinh, chỉ {int(cm[4].sum())} ảnh kiểm tra) chỉ nhận đúng {vn_pct(cm[4, 4] / cm[4].sum())}: lớp hiếm bị lấn át "
                  "bởi lớp đông, đúng điều bất lợi nhất về mặt lâm sàng vì đây là mức nặng cần chuyển tuyến. Trong ứng dụng lâm sàng, "

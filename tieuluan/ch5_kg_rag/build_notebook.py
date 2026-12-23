@@ -216,6 +216,23 @@ print("Không RAG:", example["closed_book"][:400])
 print("Có Graph-RAG:", example["rag"][:400])
 """),
     ("md", """
+## 9. Từ cơ sở tri thức tới RAG: sự kiện + bằng chứng – câu 28
+
+Lớp `KnowledgeBase` nhận ý định và thực thể trong câu hỏi, chạy đúng câu Cypher mẫu và trả về **sự kiện** (bộ ba có nguồn).
+Sự kiện được ghép với đoạn văn để làm ngữ cảnh cho mô hình ngôn ngữ. Bảng cuối là kết quả đo trên 20 câu hỏi liệt kê.
+"""),
+    ("code", """
+from tieuluan.ch5_kg_rag.kb_link import KnowledgeBase, facts_text
+kb = KnowledgeBase(driver)
+for q in ("Which test is used to diagnose gestational diabetes?", "Which genes does Semaglutide target?"):
+    f = kb.facts(q)
+    print("Câu hỏi :", q, "\\nÝ định  :", f["intent"], "| thực thể:", f["id"], "\\nCypher  :", f["cypher"].splitlines()[0])
+    print(facts_text(f["rows"]), "\\n")
+link = json.loads(open("results/tieuluan/ch5_kg_rag/kb_link.json", encoding="utf-8").read())
+print(link["summary"])
+pd.DataFrame(link["rows"])[["question", "n_facts", "context_passages_top3", "answer_recall_passages", "answer_recall_both"]].round(2)
+"""),
+    ("md", """
 ## Tổng kết và câu hỏi thi liên quan
 
 | Câu thi | Xem ô | Ý chính |

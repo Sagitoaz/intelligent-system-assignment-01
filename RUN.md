@@ -21,6 +21,8 @@ Docker Desktop phải đang chạy nếu cần Neo4j (mục 1).
 
 ## 1. Neo4j: đồ thị tri thức tiểu đường (Câu 19–28, 46)
 
+Chỉ ba nơi cần Neo4j: **Chương 5**, **Chương 6** (chỉ lúc lấy đồ thị trích dẫn) và agent **Thủ thư tri thức** của Project 01 (không có Neo4j thì tự dùng tệp). Các chương 2, 3, 4, 7 không cần bật Docker.
+
 ```powershell
 docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j up -d      # bật Neo4j, chờ khoảng 1 phút
 ```
@@ -32,7 +34,7 @@ CALL db.schema.visualization()                                         // sơ đ
 MATCH p = (:RiskFactor {id:'risk:smoking'})-[*1..3]->() RETURN p LIMIT 25   // đi nhiều bước từ một yếu tố nguy cơ
 ```
 
-Các truy vấn mẫu của báo cáo nằm ở `neo4j_db/cypher_exam/*.cypher` (Q19–Q28, mỗi khối có tiêu đề và giải thích); kết quả đã lưu ở `neo4j_db/cypher_exam/results/`. Chạy lại tất cả: `python -m neo4j_db.exam_queries`.
+Các truy vấn mẫu của báo cáo nằm ở `neo4j_db/cypher_exam/*.cypher` (Q00: ràng buộc và chỉ mục; Q19–Q28: truy vấn theo câu hỏi; Q28_Q47: nối cơ sở tri thức với RAG; mỗi khối có tiêu đề và giải thích); kết quả đã lưu ở `neo4j_db/cypher_exam/results/`. Chạy lại tất cả: `python -m neo4j_db.exam_queries`.
 
 **Nếu Docker đã được dọn sạch** (container, dữ liệu và image đã xóa), dựng lại từ dữ liệu có sẵn trong `data/graph/` (đã kiểm chứng: bước nạp mất khoảng 2 phút; cần mạng để tải image Neo4j khoảng 1 GB một lần, và chờ Neo4j khởi động khoảng 1 phút trước khi nạp):
 
@@ -82,9 +84,9 @@ python -m jupyter lab notebooks/tieuluan
 
 | Notebook | Chương | Cần Neo4j |
 |---|---|---|
-| `ch2_hoc_may.ipynb` | Học máy: giá nhà, tiểu đường, MLP ba cách | không |
-| `ch3_cnn.ipynb` | CNN: Fashion-MNIST, CIFAR-10, MedMNIST, Grad-CAM | không |
-| `ch4_rnn_lstm.ipynb` | RNN, LSTM, dự báo cổ phiếu, gradient biến mất | không |
+| `ch2_hoc_may.ipynb` | Học máy: giá nhà, tiểu đường, mạng sáu lớp viết ba cách | không |
+| `ch3_cnn.ipynb` | CNN sáu lớp viết ba cách, CIFAR-10, MedMNIST, Grad-CAM | không |
+| `ch4_rnn_lstm.ipynb` | RNN, LSTM sáu lớp viết ba cách; đường huyết, PM2.5, cổ phiếu | không |
 | `ch5_kg_neo4j_rag.ipynb` | Knowledge Graph, Cypher, RAG | có |
 | `ch6_gnn.ipynb` | Mạng nơ-ron đồ thị trên đồ thị trích dẫn PubMed | có |
 | `ch7_agent_mas.ipynb` | MDP, học tăng cường, ba kiến trúc MAS, mô hình tin cậy | không |
@@ -98,10 +100,23 @@ python -m tieuluan.report.build                                             # đ
 python -m reporting.finalize docs/tieuluan/tieuluanThi_CT_07_TrungNT.docx    # cập nhật mục lục (cần Microsoft Word)
 python -m project01.report.build                                            # dựng báo cáo Project
 python -m reporting.finalize docs/project01/projectThi_CT_07_TrungNT.docx
-python -m reporting.to_markdown                                            # bản Markdown để đọc và học: docs/*/…Thi_CT_07_TrungNT.md
+python -m reporting.to_markdown tieuluan                                   # và: project01; bản Markdown để đọc và học: docs/*/…Thi_CT_07_TrungNT.md
 ```
 
 Chạy lại thực nghiệm của từng chương: xem Phụ lục B của tiểu luận (`python -m tieuluan.chN_*.experiments`). Số liệu trong báo cáo luôn đọc từ `results/`, không nhập tay.
+
+Mạng sáu lớp viết ba cách (NumPy, Keras, PyTorch), mỗi lệnh một bộ dữ liệu, 1–7 phút:
+
+```powershell
+python -m tieuluan.ch2_ml.exp_deep brfss        # hoặc nhanes, house
+python -m tieuluan.ch3_cnn.exp_deep fashion     # hoặc cifar, derma
+python -m tieuluan.ch4_rnn.exp_deep cgm         # hoặc pm25, stocks
+python -m tieuluan.ch6_gnn.exp_deep primekg     # hoặc pubmed (cần Neo4j)
+python -m tieuluan.ch5_kg_rag.kb_link --generate   # cơ sở tri thức nối RAG (cần Neo4j, khoảng 20 phút)
+python -m project01.report.cases                # vết chạy ba ca của Project 01
+```
+
+Khi chèn thêm hình hoặc bảng vào chương, chạy `python -m reporting.renumber tieuluan` để đánh lại số.
 
 ## 6. Các bài tập cũ
 
@@ -113,6 +128,8 @@ python -m jupyter lab notebooks/assignment05                                # b�
 ```
 
 ## 7. Dọn dẹp
+
+Dữ liệu của Docker nằm ở `F:\Docker` (không ở ổ C).
 
 Dừng Neo4j nhưng giữ dữ liệu: `docker compose -f neo4j_db/docker-compose.yml -p tieuluan-neo4j stop`.
 Dọn sạch hoàn toàn (container, dữ liệu, image):

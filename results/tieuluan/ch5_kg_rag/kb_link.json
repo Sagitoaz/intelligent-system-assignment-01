@@ -1,0 +1,511 @@
+{
+ "summary": {
+  "n": 20,
+  "context_passages_top3": 0.24379818594104305,
+  "context_passages_top5": 0.3167687074829932,
+  "cypher_ms": 263.75999999999993
+ },
+ "rows": [
+  {
+   "question": "What are the symptoms of diabetes?",
+   "intent": "symptom",
+   "entity": "disease:diabetes",
+   "n_facts": 5,
+   "cypher_ms": 1250.8,
+   "facts": [
+    "Diabetes HAS_SYMPTOM Blurred vision",
+    "Diabetes HAS_SYMPTOM Fatigue",
+    "Diabetes HAS_SYMPTOM Frequent urination",
+    "Diabetes HAS_SYMPTOM Increased thirst",
+    "Diabetes HAS_SYMPTOM Slow-healing sores"
+   ],
+   "docs": [
+    "passage:symptoms-causes:0",
+    "passage:cdc-symptoms:3",
+    "passage:symptoms-causes:1"
+   ],
+   "context_passages_top3": 0.6,
+   "context_passages_top5": 0.6
+  },
+  {
+   "question": "What are the complications of diabetes?",
+   "intent": "complication",
+   "entity": "disease:diabetes",
+   "n_facts": 6,
+   "cypher_ms": 534.0,
+   "facts": [
+    "Diabetes HAS_COMPLICATION Eye damage",
+    "Diabetes HAS_COMPLICATION Heart disease",
+    "Diabetes HAS_COMPLICATION Hyperglycemia",
+    "Diabetes HAS_COMPLICATION Kidney disease",
+    "Diabetes HAS_COMPLICATION Nerve damage",
+    "Diabetes HAS_COMPLICATION Stroke"
+   ],
+   "docs": [
+    "article:42181182",
+    "article:38272591",
+    "article:41494166"
+   ],
+   "context_passages_top3": 0.6666666666666666,
+   "context_passages_top5": 0.8333333333333334
+  },
+  {
+   "question": "Which tests are used to diagnose diabetes?",
+   "intent": "test",
+   "entity": "disease:diabetes",
+   "n_facts": 5,
+   "cypher_ms": 708.1,
+   "facts": [
+    "Diabetes DIAGNOSED_BY A1C test",
+    "Diabetes DIAGNOSED_BY Fasting plasma glucose",
+    "Diabetes DIAGNOSED_BY Oral glucose tolerance test",
+    "Diabetes DIAGNOSED_BY Random plasma glucose",
+    "Diabetes DIAGNOSED_BY Routine screening"
+   ],
+   "docs": [
+    "passage:tests-diagnosis:0",
+    "passage:tests-diagnosis:9",
+    "passage:heart-disease-stroke:20"
+   ],
+   "context_passages_top3": 0.2,
+   "context_passages_top5": 0.8
+  },
+  {
+   "question": "Which tests are used to diagnose prediabetes?",
+   "intent": "test",
+   "entity": "disease:prediabetes",
+   "n_facts": 2,
+   "cypher_ms": 206.8,
+   "facts": [
+    "prediabetes syndrome DIAGNOSED_BY A1C test",
+    "prediabetes syndrome DIAGNOSED_BY Fasting plasma glucose"
+   ],
+   "docs": [
+    "passage:medquad:0000035-3",
+    "passage:tests-diagnosis:0",
+    "passage:prediabetes:9"
+   ],
+   "context_passages_top3": 1.0,
+   "context_passages_top5": 1.0
+  },
+  {
+   "question": "Which test is used to diagnose gestational diabetes?",
+   "intent": "test",
+   "entity": "disease:gestational",
+   "n_facts": 1,
+   "cypher_ms": 185.8,
+   "facts": [
+    "gestational diabetes DIAGNOSED_BY Oral glucose tolerance test"
+   ],
+   "docs": [
+    "passage:tests-diagnosis:12",
+    "passage:gestational-diabetes:9",
+    "article:39068500"
+   ],
+   "context_passages_top3": 1.0,
+   "context_passages_top5": 1.0
+  },
+  {
+   "question": "What risk factors increase the risk of type 2 diabetes?",
+   "intent": "risk",
+   "entity": "disease:type2",
+   "n_facts": 9,
+   "cypher_ms": 227.3,
+   "facts": [
+    "Age 35 or older INCREASES_RISK_OF type 2 diabetes mellitus",
+    "Family history INCREASES_RISK_OF type 2 diabetes mellitus",
+    "Heavy alcohol use INCREASES_RISK_OF type 2 diabetes mellitus",
+    "High blood pressure INCREASES_RISK_OF type 2 diabetes mellitus",
+    "High cholesterol INCREASES_RISK_OF type 2 diabetes mellitus",
+    "History of gestational diabetes INCREASES_RISK_OF type 2 diabetes mellitus",
+    "Overweight / obesity INCREASES_RISK_OF type 2 diabetes mellitus",
+    "Physical inactivity INCREASES_RISK_OF type 2 diabetes mellitus",
+    "Smoking INCREASES_RISK_OF type 2 diabetes mellitus"
+   ],
+   "docs": [
+    "passage:risk-factors-type-2:2",
+    "passage:medquad:0000061-5",
+    "article:40165126"
+   ],
+   "context_passages_top3": 0.5555555555555556,
+   "context_passages_top5": 0.6666666666666666
+  },
+  {
+   "question": "How is diabetes managed?",
+   "intent": "manage",
+   "entity": "disease:diabetes",
+   "n_facts": 3,
+   "cypher_ms": 470.4,
+   "facts": [
+    "Diabetes MANAGED_BY Diabetes medicines",
+    "Diabetes MANAGED_BY Healthy eating",
+    "Diabetes MANAGED_BY Physical activity"
+   ],
+   "docs": [
+    "passage:cdc-type-1:6",
+    "passage:cdc-type-2:6",
+    "passage:medquad:0000015-17"
+   ],
+   "context_passages_top3": 0.6666666666666666,
+   "context_passages_top5": 0.6666666666666666
+  },
+  {
+   "question": "How can type 2 diabetes be prevented?",
+   "intent": "prevent",
+   "entity": "disease:type2",
+   "n_facts": 2,
+   "cypher_ms": 369.7,
+   "facts": [
+    "type 2 diabetes mellitus PREVENTED_BY Healthy weight",
+    "type 2 diabetes mellitus PREVENTED_BY Physical activity"
+   ],
+   "docs": [
+    "passage:preventing-type-2:1",
+    "passage:ndep-principles-pdf:2",
+    "article:42705413"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "How can prediabetes be prevented from progressing?",
+   "intent": "prevent",
+   "entity": "disease:prediabetes",
+   "n_facts": 2,
+   "cypher_ms": 151.4,
+   "facts": [
+    "prediabetes syndrome PREVENTED_BY Healthy eating",
+    "prediabetes syndrome PREVENTED_BY Physical activity"
+   ],
+   "docs": [
+    "passage:preventing-type-2:1",
+    "article:40932411",
+    "article:42852542"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.5
+  },
+  {
+   "question": "Which drugs are used to treat type 2 diabetes?",
+   "intent": "treats",
+   "entity": "disease:type2",
+   "n_facts": 49,
+   "cypher_ms": 228.3,
+   "facts": [
+    "Acarbose TREATS type 2 diabetes mellitus",
+    "Acetohexamide TREATS type 2 diabetes mellitus",
+    "Albiglutide TREATS type 2 diabetes mellitus",
+    "Alogliptin TREATS type 2 diabetes mellitus",
+    "Anagliptin TREATS type 2 diabetes mellitus",
+    "Buformin TREATS type 2 diabetes mellitus",
+    "Canagliflozin TREATS type 2 diabetes mellitus",
+    "Carbutamide TREATS type 2 diabetes mellitus",
+    "Chlorpropamide TREATS type 2 diabetes mellitus",
+    "Dapagliflozin TREATS type 2 diabetes mellitus",
+    "Dulaglutide TREATS type 2 diabetes mellitus",
+    "Empagliflozin TREATS type 2 diabetes mellitus",
+    "Ertugliflozin TREATS type 2 diabetes mellitus",
+    "Evogliptin TREATS type 2 diabetes mellitus",
+    "Gemigliptin TREATS type 2 diabetes mellitus",
+    "Glibornuride TREATS type 2 diabetes mellitus",
+    "Gliclazide TREATS type 2 diabetes mellitus",
+    "Glimepiride TREATS type 2 diabetes mellitus",
+    "Glipizide TREATS type 2 diabetes mellitus",
+    "Gliquidone TREATS type 2 diabetes mellitus",
+    "Glisoxepide TREATS type 2 diabetes mellitus",
+    "Glyburide TREATS type 2 diabetes mellitus",
+    "Insulin glargine TREATS type 2 diabetes mellitus",
+    "Insulin human TREATS type 2 diabetes mellitus",
+    "Insulin lispro TREATS type 2 diabetes mellitus",
+    "Ipragliflozin TREATS type 2 diabetes mellitus",
+    "Linagliptin TREATS type 2 diabetes mellitus",
+    "Liraglutide TREATS type 2 diabetes mellitus",
+    "Lixisenatide TREATS type 2 diabetes mellitus",
+    "Lobeglitazone TREATS type 2 diabetes mellitus",
+    "Luseogliflozin TREATS type 2 diabetes mellitus",
+    "Metformin TREATS type 2 diabetes mellitus",
+    "Miglitol TREATS type 2 diabetes mellitus",
+    "Mitiglinide TREATS type 2 diabetes mellitus",
+    "Nateglinide TREATS type 2 diabetes mellitus",
+    "Omarigliptin TREATS type 2 diabetes mellitus",
+    "Pioglitazone TREATS type 2 diabetes mellitus",
+    "Repaglinide TREATS type 2 diabetes mellitus",
+    "Saxagliptin TREATS type 2 diabetes mellitus",
+    "Semaglutide TREATS type 2 diabetes mellitus",
+    "Sitagliptin TREATS type 2 diabetes mellitus",
+    "Teneligliptin TREATS type 2 diabetes mellitus",
+    "Tofogliflozin TREATS type 2 diabetes mellitus",
+    "Tolazamide TREATS type 2 diabetes mellitus",
+    "Tolbutamide TREATS type 2 diabetes mellitus",
+    "Trelagliptin TREATS type 2 diabetes mellitus",
+    "Troglitazone TREATS type 2 diabetes mellitus",
+    "Vildagliptin TREATS type 2 diabetes mellitus",
+    "Voglibose TREATS type 2 diabetes mellitus"
+   ],
+   "docs": [
+    "article:39493778",
+    "article:41122011",
+    "passage:insulin-medicines:17"
+   ],
+   "context_passages_top3": 0.02040816326530612,
+   "context_passages_top5": 0.10204081632653061
+  },
+  {
+   "question": "Which drugs are contraindicated for type 2 diabetes?",
+   "intent": "contraindicated",
+   "entity": "disease:type2",
+   "n_facts": 20,
+   "cypher_ms": 249.8,
+   "facts": [
+    "Acetazolamide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Amcinonide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Amlodipine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Atenolol CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Chlorothiazide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Chlorthalidone CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Clonidine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Dexfenfluramine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Dichlorophen CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Diclofenamide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Diethylpropion CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Etretinate CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Fenfluramine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Halcinonide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Hydrochlorothiazide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Methazolamide CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Phenmetrazine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Reserpine CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Sulfamethizole CONTRAINDICATED_FOR type 2 diabetes mellitus",
+    "Triamterene CONTRAINDICATED_FOR type 2 diabetes mellitus"
+   ],
+   "docs": [
+    "article:42993255",
+    "article:42191528",
+    "article:41084252"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which drugs are used to treat type 1 diabetes?",
+   "intent": "treats",
+   "entity": "disease:type1",
+   "n_facts": 4,
+   "cypher_ms": 48.6,
+   "facts": [
+    "Insulin glargine TREATS type 1 diabetes mellitus",
+    "Insulin human TREATS type 1 diabetes mellitus",
+    "Insulin lispro TREATS type 1 diabetes mellitus",
+    "Sotagliflozin TREATS type 1 diabetes mellitus"
+   ],
+   "docs": [
+    "article:39493778",
+    "article:39735417",
+    "article:39645243"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which drugs are contraindicated for type 1 diabetes?",
+   "intent": "contraindicated",
+   "entity": "disease:type1",
+   "n_facts": 23,
+   "cypher_ms": 46.1,
+   "facts": [
+    "Acetazolamide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Amcinonide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Atenolol CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Chlorothiazide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Chlorphentermine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Chlorthalidone CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Clonidine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Dexfenfluramine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Dichlorophen CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Diclofenamide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Diethylpropion CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Fenfluramine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Halcinonide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Histamine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Hydrochlorothiazide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Methazolamide CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Nicotine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Phendimetrazine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Phenmetrazine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Phentermine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Reserpine CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Sulfamethizole CONTRAINDICATED_FOR type 1 diabetes mellitus",
+    "Triamterene CONTRAINDICATED_FOR type 1 diabetes mellitus"
+   ],
+   "docs": [
+    "article:42649514",
+    "article:42191528",
+    "passage:ndep-principles-pdf:110"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Semaglutide target?",
+   "intent": "targets",
+   "entity": "compound:pk14475",
+   "n_facts": 6,
+   "cypher_ms": 232.5,
+   "facts": [
+    "Semaglutide TARGETS ALB",
+    "Semaglutide TARGETS AMY1C",
+    "Semaglutide TARGETS DPP4",
+    "Semaglutide TARGETS GLP1R",
+    "Semaglutide TARGETS LPL",
+    "Semaglutide TARGETS MME"
+   ],
+   "docs": [
+    "article:41307691",
+    "article:42405390",
+    "article:41818107"
+   ],
+   "context_passages_top3": 0.16666666666666666,
+   "context_passages_top5": 0.16666666666666666
+  },
+  {
+   "question": "Which genes does Metformin target?",
+   "intent": "targets",
+   "entity": "compound:pk16588",
+   "n_facts": 9,
+   "cypher_ms": 48.0,
+   "facts": [
+    "Metformin TARGETS ETFDH",
+    "Metformin TARGETS GPD1",
+    "Metformin TARGETS PRKAB1",
+    "Metformin TARGETS SLC22A1",
+    "Metformin TARGETS SLC22A2",
+    "Metformin TARGETS SLC22A3",
+    "Metformin TARGETS SLC29A4",
+    "Metformin TARGETS SLC47A1",
+    "Metformin TARGETS SLC47A2"
+   ],
+   "docs": [
+    "article:41628713",
+    "article:41603726",
+    "article:41087712"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Empagliflozin target?",
+   "intent": "targets",
+   "entity": "compound:pk15847",
+   "n_facts": 10,
+   "cypher_ms": 46.3,
+   "facts": [
+    "Empagliflozin TARGETS ABCB1",
+    "Empagliflozin TARGETS ABCG2",
+    "Empagliflozin TARGETS SLC22A8",
+    "Empagliflozin TARGETS SLC5A2",
+    "Empagliflozin TARGETS SLCO1B1",
+    "Empagliflozin TARGETS SLCO1B3",
+    "Empagliflozin TARGETS UGT1A3",
+    "Empagliflozin TARGETS UGT1A8",
+    "Empagliflozin TARGETS UGT1A9",
+    "Empagliflozin TARGETS UGT2B7"
+   ],
+   "docs": [
+    "article:40151322",
+    "article:42615223",
+    "article:42089619"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Sitagliptin target?",
+   "intent": "targets",
+   "entity": "compound:pk15501",
+   "n_facts": 5,
+   "cypher_ms": 48.2,
+   "facts": [
+    "Sitagliptin TARGETS ABCB1",
+    "Sitagliptin TARGETS CYP2C8",
+    "Sitagliptin TARGETS CYP3A4",
+    "Sitagliptin TARGETS DPP4",
+    "Sitagliptin TARGETS SLC22A8"
+   ],
+   "docs": [
+    "article:41918146",
+    "article:39271520",
+    "article:42605497"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Pioglitazone target?",
+   "intent": "targets",
+   "entity": "compound:pk14306",
+   "n_facts": 8,
+   "cypher_ms": 55.0,
+   "facts": [
+    "Pioglitazone TARGETS ALB",
+    "Pioglitazone TARGETS CYP1A1",
+    "Pioglitazone TARGETS CYP2C8",
+    "Pioglitazone TARGETS CYP3A4",
+    "Pioglitazone TARGETS MAOB",
+    "Pioglitazone TARGETS PPARG",
+    "Pioglitazone TARGETS SLCO1B1",
+    "Pioglitazone TARGETS SLCO1B3"
+   ],
+   "docs": [
+    "article:41905181",
+    "article:41840391",
+    "article:41151541"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Glimepiride target?",
+   "intent": "targets",
+   "entity": "compound:pk15770",
+   "n_facts": 5,
+   "cypher_ms": 73.2,
+   "facts": [
+    "Glimepiride TARGETS ABCB11",
+    "Glimepiride TARGETS ABCC8",
+    "Glimepiride TARGETS CYP2C9",
+    "Glimepiride TARGETS KCNJ1",
+    "Glimepiride TARGETS KCNJ11"
+   ],
+   "docs": [
+    "article:42163256",
+    "article:41760122",
+    "article:41905447"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  },
+  {
+   "question": "Which genes does Repaglinide target?",
+   "intent": "targets",
+   "entity": "compound:pk14259",
+   "n_facts": 7,
+   "cypher_ms": 94.9,
+   "facts": [
+    "Repaglinide TARGETS ABCB11",
+    "Repaglinide TARGETS ABCC8",
+    "Repaglinide TARGETS ALB",
+    "Repaglinide TARGETS CYP2C8",
+    "Repaglinide TARGETS CYP3A4",
+    "Repaglinide TARGETS PPARG",
+    "Repaglinide TARGETS SLCO1B1"
+   ],
+   "docs": [
+    "article:42163256",
+    "article:42574347",
+    "article:41755790"
+   ],
+   "context_passages_top3": 0.0,
+   "context_passages_top5": 0.0
+  }
+ ]
+}

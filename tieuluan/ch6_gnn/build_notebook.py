@@ -181,6 +181,20 @@ display(pd.DataFrame(rows).pivot(index="phuong_phap", columns="mau_am", values=[
 display(Image("figures/tieuluan/ch6_gnn/ch6_link.png", width=800))
 """),
     ("md", """
+## 8. GNN sáu lớp có kết nối tắt trên hai đồ thị
+
+`f = D6 ∘ G5 ∘ G4 ∘ G3 ∘ G2 ∘ R ∘ D1` với `G(H) = H + ReLU(Â H W)`. Kết quả đọc từ `exp_deep.py`: phân loại chủ đề trên PubMed
+và dự đoán cạnh bị giấu trên PrimeKG (mẫu âm giữ nguyên loại nút).
+"""),
+    ("code", """
+from tieuluan.ch6_gnn.exp_deep import ResGCN
+print(ResGCN(384, 128, 4))
+pub = json.loads(open("results/tieuluan/ch6_gnn/deep_pubmed.json", encoding="utf-8").read())
+display(pd.DataFrame({k: {m: np.mean([r[m] for r in runs]) for m in ("accuracy", "macro_f1")} for k, runs in pub.items()}).T.round(3))
+prime = json.loads(open("results/tieuluan/ch6_gnn/deep_primekg.json", encoding="utf-8").read())
+display(pd.DataFrame({k: {m: np.mean([r[m] for r in runs]) for m in ("auc", "ap")} for k, runs in prime["runs"].items()}).T.round(3))
+"""),
+    ("md", """
 ## Tóm tắt
 
 - Đồ thị trích dẫn lấy trực tiếp từ KG Neo4j bằng hai câu Cypher; thưa, nhiều bài cô lập, homophily cao nhưng

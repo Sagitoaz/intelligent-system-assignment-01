@@ -305,8 +305,8 @@ def torch_predict(model, X, kind: str = "sigmoid", batch: int = 65536):
 
 
 # ============================================================================================ KERAS
-def keras_mlp(sizes: list[int], params=None):
-    """keras.Sequential: Dense(ReLU) ... Dense(1, sigmoid); nạp đúng trọng số khởi tạo của bản NumPy nếu có."""
+def keras_mlp(sizes: list[int], params=None, output: str = "sigmoid"):
+    """keras.Sequential: Dense(ReLU) ... Dense(1, output); nạp đúng trọng số khởi tạo của bản NumPy nếu có."""
     import tensorflow as tf
     try:                                            # giới hạn luồng CPU; chỉ đặt được trước lần dùng TF đầu tiên
         tf.config.threading.set_intra_op_parallelism_threads(3)
@@ -317,16 +317,16 @@ def keras_mlp(sizes: list[int], params=None):
     keras.utils.set_random_seed(0)
     model = keras.Sequential([keras.Input((sizes[0],))] +
                              [keras.layers.Dense(b, activation="relu") for b in sizes[1:-1]] +
-                             [keras.layers.Dense(sizes[-1], activation="sigmoid")])
+                             [keras.layers.Dense(sizes[-1], activation=output)])
     if params is not None:
         model.set_weights([w.astype(np.float32) for W, b in params for w in (W, b)])
     return model
 
 
-def keras_fit(model, X, y, epochs: int, batch_size: int, lr: float, X_val, y_val, order):
+def keras_fit(model, X, y, epochs: int, batch_size: int, lr: float, X_val, y_val, order, loss: str = "binary_crossentropy"):
     """Huấn luyện Keras với Adam (ε = 1e-8 như PyTorch) theo đúng thứ tự lô đã cho, ghi mất mát mỗi epoch."""
     import keras
-    model.compile(optimizer=keras.optimizers.Adam(learning_rate=lr, epsilon=1e-8), loss="binary_crossentropy")
+    model.compile(optimizer=keras.optimizers.Adam(learning_rate=lr, epsilon=1e-8), loss=loss)
     hist = {"train": [], "val": []}
     for epoch in range(epochs):
         idx = order[epoch]

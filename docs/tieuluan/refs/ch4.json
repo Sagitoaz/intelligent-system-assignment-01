@@ -13,5 +13,7 @@
  "zeng2023": "A. Zeng, M. Chen, L. Zhang, and Q. Xu, \"Are transformers effective for time series forecasting?,\" in *Proc. AAAI Conf. Artificial Intelligence*, vol. 37, no. 9, 2023, pp. 11121–11128.",
  "nie2023patchtst": "Y. Nie, N. H. Nguyen, P. Sinthong, and J. Kalagnanam, \"A time series is worth 64 words: Long-term forecasting with transformers,\" in *Proc. Int. Conf. Learning Representations (ICLR)*, 2023.",
  "woo2024moirai": "G. Woo, C. Liu, A. Kumar, C. Xiong, S. Savarese, and D. Sahoo, \"Unified training of universal time series forecasting transformers,\" in *Proc. 41st Int. Conf. Machine Learning (ICML)*, 2024.",
- "yfinance2026": "R. Aroussi, \"yfinance: Download market data from Yahoo! Finance's API,\" Python package, version 1.7.0, 2026. [Online]. Available: https://github.com/ranaroussi/yfinance"
+ "yfinance2026": "R. Aroussi, \"yfinance: Download market data from Yahoo! Finance's API,\" Python package, version 1.7.0, 2026. [Online]. Available: https://github.com/ranaroussi/yfinance",
+ "cgmacros2025": "R. Gutierrez-Osuna, D. Kerr, B. Mortazavi, and A. Das, \"CGMacros: a scientific dataset for personalized nutrition and diet monitoring (version 1.0.0),\" *PhysioNet*, 2025, doi: 10.13026/3z8q-x658.",
+ "openmeteo2026air": "Open-Meteo, \"Air Quality API (CAMS global atmospheric composition forecasts),\" 2026. [Online]. Available: https://open-meteo.com/en/docs/air-quality-api"
 }

@@ -40,6 +40,13 @@ Các đề xuất dưới đây **chưa được cài đặt**:
 3. **Chất lượng tri thức.** Mở rộng KG từ nguồn chuẩn (MeSH, PrimeKG, hướng dẫn của Bộ Y tế Việt Nam), có quy trình bác sĩ duyệt từng khái niệm và quan hệ; dịch kho tài liệu sang tiếng Việt có kiểm duyệt; đánh giá câu trả lời bởi chuyên gia với bộ câu hỏi lớn hơn; tận dụng KG để trả lời câu hỏi quan hệ (đa bước) thay vì chỉ cộng điểm xếp hạng.
 4. **Bảo mật và triển khai.** Đóng gói Docker cho máy chủ, Neo4j và mô hình; triển khai sau cổng HTTPS có đăng nhập, phân quyền, nhật ký kiểm toán; giám sát độ trễ, tỉ lệ lỗi và trôi dữ liệu theo thời gian [@kreuzberger2023; @sculley2015]; chuyển phần vẽ hình sang trình duyệt để giảm độ trễ.
 
+Bảng 7.2. Thứ tự ưu tiên của các cải tiến.
+| Giai đoạn | Việc cần làm | Vì sao trước |
+|---|---|---|
+| Ngắn hạn (dưới 3 tháng) | luật mức nguy hiểm chặn lịch sinh hoạt của Huấn luyện viên (mục 3.6); hiệu chuẩn xác suất; đưa sự kiện KG vào lời dặn của mô hình ngôn ngữ | sửa điểm yếu đã quan sát được, ít rủi ro |
+| Trung hạn (3–12 tháng) | mở rộng KG từ nguồn chuẩn có bác sĩ duyệt; tài liệu tiếng Việt; đăng nhập, phân quyền, HTTPS | điều kiện để người ngoài nhóm dùng thử |
+| Dài hạn (trên 1 năm) | tách agent thành dịch vụ dùng A2A, MCP; mô hình tin cậy giữa các agent; kiểm định trên dữ liệu Việt Nam | cần dữ liệu và hợp tác y tế |
+
 :::question 51
 Discuss the limitations and potential risks of your diabetes Multi-Agent System. How would you improve the architecture, agent coordination, knowledge quality, security, and deployment in a future version? (Thảo luận giới hạn và rủi ro của hệ thống; cải tiến kiến trúc, phối hợp agent, chất lượng tri thức, bảo mật và triển khai trong phiên bản sau.)
 :::

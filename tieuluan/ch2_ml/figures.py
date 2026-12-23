@@ -67,34 +67,28 @@ def fig_workflow():
 
 
 def fig_ann():
-    """Kiến trúc MLP dùng ở mục 2.5: lớp vào (rút gọn), hai lớp ẩn, lớp ra sigmoid."""
-    layers = [("Lớp vào\n52 đặc trưng\n(BMI, tuổi, huyết áp...)", 6), ("Lớp ẩn 1\n32 nơ-ron ReLU", 5),
-              ("Lớp ẩn 2\n16 nơ-ron ReLU", 4), ("Lớp ra\n1 nơ-ron sigmoid\nP(tiểu đường)", 1)]
-    fig, ax = plt.subplots(figsize=(10, 4.6))
+    """Kiến trúc MLP sáu lớp dùng ở mục 2.5: lớp vào, năm lớp ẩn, lớp ra sigmoid (mỗi lớp chỉ vẽ vài nơ-ron đại diện)."""
+    sizes, shown = [52, 64, 64, 32, 32, 16, 1], [6, 6, 6, 5, 5, 4, 1]
+    names = ["Lớp vào\n52 đặc trưng"] + [f"Lớp ẩn {k}\n{n} ReLU" for k, n in enumerate(sizes[1:-1], 1)] + ["Lớp ra\n1 sigmoid"]
+    fig, ax = plt.subplots(figsize=(12, 4.4))
     ax.axis("off")
-    xs = [0.5, 3.5, 6.5, 9.2]
-    pos = []
-    for (label, n), x in zip(layers, xs):
-        ys = np.linspace(0.8, 4.0, n) if n > 1 else np.array([2.4])
-        pos.append([(x, yy) for yy in ys])
-        ax.text(x, 4.55, label, ha="center", va="bottom", fontsize=9, color=INK)
+    pos = [[(1.9 * k, y) for y in (np.linspace(0.8, 4.0, n) if n > 1 else [2.4])] for k, n in enumerate(shown)]
     for a, b in zip(pos[:-1], pos[1:]):
         for p in a:
             for q in b:
-                ax.plot([p[0], q[0]], [p[1], q[1]], color=GRID, lw=0.8, zorder=1)
-    colors = [SERIES[0], SERIES[2], SERIES[2], SERIES[1]]
-    for layer, c in zip(pos, colors):
-        for (x, yy) in layer:
-            ax.add_patch(plt.Circle((x, yy), 0.2, color=c, zorder=2))
-    for x in xs[:3]:
-        ax.text(x, 0.35, "⋮", ha="center", fontsize=14, color=MUTED)
-    ax.text(2.0, 0.0, "W¹ (52×32), b¹ (32)", ha="center", fontsize=9, color=INK2)
-    ax.text(5.0, 0.0, "W² (32×16), b² (16)", ha="center", fontsize=9, color=INK2)
-    ax.text(7.85, 0.0, "W³ (16×1), b³ (1)", ha="center", fontsize=9, color=INK2)
-    ax.text(4.8, -0.55, "z = a·W + b  →  a = ReLU(z);  lớp ra: p = σ(z).   Tổng cộng 2.241 tham số học được.",
+                ax.plot([p[0], q[0]], [p[1], q[1]], color=GRID, lw=0.7, zorder=1)
+    for k, layer in enumerate(pos):
+        color = SERIES[0] if k == 0 else SERIES[1] if k == len(pos) - 1 else SERIES[2]
+        for x, y in layer:
+            ax.add_patch(plt.Circle((x, y), 0.17, color=color, zorder=2))
+        ax.text(1.9 * k, 4.45, names[k], ha="center", va="bottom", fontsize=9, color=INK)
+        if k:
+            ax.text(1.9 * k - 0.95, 0.25, f"W{k}: {sizes[k - 1]}×{sizes[k]}", ha="center", fontsize=8.5, color=INK2)
+    total = sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:]))
+    ax.text(5.7, -0.35, f"z = a·W + b  →  a = ReLU(z);  lớp ra: p = σ(z).   Tổng cộng {total:,} tham số học được.".replace(",", "."),
             ha="center", fontsize=9.5, color=INK)
-    ax.set_xlim(-0.5, 10.5)
-    ax.set_ylim(-0.8, 5.4)
+    ax.set_xlim(-0.8, 12.2)
+    ax.set_ylim(-0.6, 5.3)
     ax.set_aspect("equal")
     return save(fig, CHAPTER, "ch2_ann")
 

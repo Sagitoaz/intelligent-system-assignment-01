@@ -228,6 +228,31 @@ print(diebold_mariano((p["reg::LSTM"].to_numpy() - y) ** 2, y ** 2, p.date))
 print(json.dumps(json.loads(open("results/tieuluan/ch4_rnn/summary.json", encoding="utf-8").read()), ensure_ascii=False, indent=1))
 """),
     ("md", """
+## 7. LSTM sáu lớp, ba cách cài, ba bộ dữ liệu
+
+Mạng `f = D6 ∘ R ∘ D5 ∘ last ∘ LSTM4 ∘ LSTM3 ∘ LSTM2 ∘ R ∘ D1` được viết bằng NumPy (`numpy_lstm.py`), Keras và PyTorch.
+Ô dưới kiểm tra BPTT tự viết bằng đạo hàm số, cho một lô đường huyết đi qua từng hàm, rồi đọc kết quả trên ba bộ:
+đường huyết CGMacros, PM2.5 Hà Nội và 19 mã cổ phiếu (`exp_deep.py`). Điểm kỹ năng bằng 0 là ngang mốc ngây thơ, bằng 1 là hoàn hảo.
+"""),
+    ("code", """
+from IPython.display import Image, display
+from tieuluan.ch4_rnn.data_series import cgm_dataset
+from tieuluan.ch4_rnn.numpy_lstm import DeepLSTM, gradient_check
+print("Kiểm tra gradient:", gradient_check())
+cgm = cgm_dataset()
+net, a = DeepLSTM(1), cgm["train"]["X"][:4].astype(np.float64)
+print("x".ljust(9), a.shape)
+for layer in net.layers:
+    a = layer.forward(a)
+    print(type(layer).__name__.ljust(9), a.shape)
+print("Tổng tham số:", net.n_params())
+for name in ("cgm", "pm25", "stocks"):
+    res = json.loads(open(f"results/tieuluan/ch4_rnn/deep_{name}.json", encoding="utf-8").read())
+    print(name)
+    display(pd.DataFrame({**res["runs"], **res["baselines"]}).T[["rmse", "mae", "skill", "seconds"]].round(3))
+display(Image("figures/tieuluan/ch4_rnn/ch4_deep_forecast.png", width=900))
+"""),
+    ("md", """
 ## Câu hỏi thi và ô tương ứng
 
 | Câu | Nội dung | Phần notebook | Mục báo cáo |

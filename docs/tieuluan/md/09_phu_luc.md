@@ -37,3 +37,20 @@ Sau khi chạy, `python -m tieuluan.report.build` điền lại toàn bộ số 
 {{v:appendix.notebooks}}
 
 Mỗi notebook có ô giải thích trước mỗi ô mã và chạy được bằng lệnh *Restart Kernel and Run All*.
+
+## Phụ lục D. Đối chiếu yêu cầu của môn học
+
+Bảng D.1. Vị trí đáp ứng từng yêu cầu trong tiểu luận.
+| Yêu cầu | Chương 2 | Chương 3 | Chương 4 | Chương 5–7 |
+|---|---|---|---|---|
+| Khảo sát 2–3 bộ dữ liệu (liên kết, kích cỡ, mẫu, phân bố, nhận xét) | mục 2.1.1 | mục 3.1.1 | mục 4.1.3 | mục 5.5.2; 6.2.3; 7.1.1 (Chương 1: mục 1.9.1) |
+| Mô hình trên 5 lớp | MLP sáu lớp | CNN sáu lớp | LSTM sáu lớp | GNN sáu lớp (mục 6.9) |
+| Giải thích bằng hợp các hàm, từng hàm riêng | mục 2.6.4 | mục 3.6.2 | mục 4.8.3 | mục 6.9 |
+| Mã tự viết (NumPy) | `models.py` | `numpy_cnn.py` | `numpy_lstm.py` | – |
+| Mã Keras và PyTorch | `exp_deep.py` | `exp_deep.py` | `exp_deep.py` | PyTorch: `ch6_gnn/` |
+| Đánh giá ba bản trên ba bộ dữ liệu | Bảng 2.10 | Bảng 3.8 | Bảng 4.13 | – |
+| Triển khai trên máy cá nhân | mục 2.11.2 | mục 3.9 | – | Project 01 |
+| Cơ sở tri thức, Neo4j, tệp Cypher | – | – | – | mục 5.3–5.6, Bảng 5.8 |
+| Nối RAG với cơ sở tri thức | – | – | – | mục 5.9 |
+| Notebook | `ch2_hoc_may` | `ch3_cnn` | `ch4_rnn_lstm` | `ch5_…`, `ch6_gnn`, `ch7_agent_mas` |
+| Câu hỏi thi | câu 1–10 | câu 11–14 | câu 15–18 | câu 19–28 (Chương 5), 29–38 (Chương 7) |

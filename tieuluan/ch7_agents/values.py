@@ -84,7 +84,7 @@ def mdp_values(v: dict, t: dict) -> None:
          f"{ql['seeds']} seed đều chọn đúng. " if wrong else "Mọi seed đều học đúng chính sách tối ưu. ")
         + f"Hệ quả thực tế rất nhỏ: mất mát giá trị lớn nhất khi dùng chính sách học được chỉ {v['ch7.ql.loss']} "
         f"({v['ch7.ql.loss_pct']} giá trị trung bình) và lần đầu xuống dưới 0,01 sau khoảng {v['ch7.ql.ep_loss001']} tập "
-        "(trung vị các seed); sau đó dao động quanh mức này vì chính sách ở trạng thái khó còn đổi qua lại (Hình 7.6c). "
+        "(trung vị các seed); sau đó dao động quanh mức này vì chính sách ở trạng thái khó còn đổi qua lại (Hình 7.7c). "
         "Điều này minh họa một đặc điểm chung của RL: học nhanh phần quyết định quan trọng, chậm ở phần quyết định "
         "ít ảnh hưởng.")
 
@@ -125,7 +125,7 @@ def mas_values(v: dict, t: dict) -> None:
     d = load("mas")
     m = lambda res, arch, key: res[arch][key]["mean"]                     # noqa: E731
     rows = []
-    for s in (d["scale"][0], d["scale"][-1]):            # quy mô nhỏ nhất và lớn nhất; đủ 4 mức ở Hình 7.3
+    for s in (d["scale"][0], d["scale"][-1]):            # quy mô nhỏ nhất và lớn nhất; đủ 4 mức ở Hình 7.4
         for arch in ARCHS:
             r = s["results"]
             rows.append([f"{s['n_agents']} agent, {vn_int(s['n_patients'])} bệnh nhân", SHORT[arch],
@@ -220,13 +220,13 @@ def trust_values(v: dict, t: dict) -> None:
         f"{ph('honest', 'exp_decay', 'all')} (trọng số giảm dần), vì agent nói dối bị loại khỏi nhóm được hỏi. "
         f"**Trọng số giảm dần phát hiện agent đổi hành vi**: sau khi S1 chuyển sang nói dối, trung bình đều chỉ đạt "
         f"{ph('honest', 'exp_flat', 'late')} so với {ph('honest', 'exp_decay', 'late')}; tin cậy của S1 từ "
-        f"{v['ch7.trust.s1_before']} xuống dưới 0,5 sau {v['ch7.trust.s1_cross']} ca (Hình 7.8a). "
+        f"{v['ch7.trust.s1_before']} xuống dưới 0,5 sau {v['ch7.trust.s1_cross']} ca (Hình 7.9a). "
         f"**Uy tín giúp giai đoạn khởi đầu lạnh nếu người giới thiệu trung thực**: 30 ca đầu tăng từ "
         f"{ph('honest', 'exp_decay', 'cold')} lên {ph('honest', 'combo_full', 'cold')}. Khi 3/5 người giới thiệu nói dối, tin "
         f"tất cả làm 30 ca đầu tụt xuống {ph('liars', 'combo_naive', 'cold')} (lúc đầu L1 được tin tới "
         f"{v['ch7.trust.l1_start']}); đánh giá người giới thiệu kéo lên {ph('liars', 'combo_full', 'cold')}, vì sau 10 ca độ "
         f"đáng tin của phòng khám nói dối chỉ còn {v['ch7.trust.liar_cred_10']} so với {v['ch7.trust.honest_cred_10']} của "
-        "phòng khám trung thực (Hình 7.8b). Cơ chế này không giúp được những ca đầu tiên, khi chưa có kinh nghiệm để đối "
+        "phòng khám trung thực (Hình 7.9b). Cơ chế này không giúp được những ca đầu tiên, khi chưa có kinh nghiệm để đối "
         f"chiếu, nên vẫn thấp hơn một chút so với không dùng tham chiếu ({ph('liars', 'exp_decay', 'cold')}): khi đa số người "
         "giới thiệu nói dối, nó chỉ hạn chế được thiệt hại. Trên toàn 300 ca, các phương pháp có dùng tin cậy chênh nhau trong "
         f"khoảng {spread} điểm phần trăm vì sau giai đoạn đầu kinh nghiệm trực tiếp chiếm trọng số lớn, đúng như thiết kế "

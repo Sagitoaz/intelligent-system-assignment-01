@@ -1,0 +1,69 @@
+[
+ {
+  "title": "S1 – Ràng buộc khóa: mỗi bệnh có đúng một nút theo id",
+  "explain": "",
+  "cypher": "CREATE CONSTRAINT disease_id IF NOT EXISTS FOR (d:Disease) REQUIRE d.id IS UNIQUE",
+  "ms": 71.3,
+  "rows": []
+ },
+ {
+  "title": "S2 – Chỉ mục toàn văn trên tài liệu (tìm theo từ khóa, chấm điểm BM25)",
+  "explain": "",
+  "cypher": "CREATE FULLTEXT INDEX document_text IF NOT EXISTS FOR (n:Document) ON EACH [n.text, n.title]",
+  "ms": 18.2,
+  "rows": []
+ },
+ {
+  "title": "S3 – Chỉ mục vector HNSW trên tài liệu (tìm theo nghĩa, 384 chiều, độ đo cosin)",
+  "explain": "",
+  "cypher": "CREATE VECTOR INDEX document_embedding IF NOT EXISTS FOR (n:Document) ON (n.embedding)\nOPTIONS {indexConfig: {`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}",
+  "ms": 20.0,
+  "rows": []
+ },
+ {
+  "title": "S4 – Ba chỉ mục mà bước truy hồi của RAG dùng tới",
+  "explain": "",
+  "cypher": "SHOW INDEXES YIELD name, type, labelsOrTypes, properties, state\nWHERE name IN ['document_text', 'document_embedding', 'concept_names']\nRETURN name AS ten, type AS loai, labelsOrTypes AS nhan, properties AS thuoc_tinh, state AS trang_thai\nORDER BY ten",
+  "ms": 131.6,
+  "rows": [
+   {
+    "ten": "concept_names",
+    "loai": "FULLTEXT",
+    "nhan": [
+     "Concept",
+     "Compound",
+     "Symptom",
+     "Disease"
+    ],
+    "thuoc_tinh": [
+     "name",
+     "name_vi"
+    ],
+    "trang_thai": "ONLINE"
+   },
+   {
+    "ten": "document_embedding",
+    "loai": "VECTOR",
+    "nhan": [
+     "Document"
+    ],
+    "thuoc_tinh": [
+     "embedding"
+    ],
+    "trang_thai": "ONLINE"
+   },
+   {
+    "ten": "document_text",
+    "loai": "FULLTEXT",
+    "nhan": [
+     "Document"
+    ],
+    "thuoc_tinh": [
+     "text",
+     "title"
+    ],
+    "trang_thai": "ONLINE"
+   }
+  ]
+ }
+]

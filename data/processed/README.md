@@ -13,6 +13,8 @@ XML của MedQuAD, TSV của PrimeKG) chỉ là bộ đệm tạm trong `data/ra
 | `medquad_diabetes_qa.csv` | Cặp hỏi–đáp về tiểu đường từ các trang NIH (dùng đánh giá RAG) | MedQuAD (2019) | CC BY 4.0 | 345 | 7 | `neo4j_db/sources/medquad.py` |
 | `primekg_diabetes_subgraph.csv` | Đồ thị con quanh 4 bệnh tiểu đường: thuốc, gen, chống chỉ định, pathway... | PrimeKG, Harvard (2023) | CC BY 4.0 | 5.820 | 7 | `neo4j_db/sources/primekg.py` |
 | `stocks_daily_2015_2026.csv` | Giá ngày (mở, cao, thấp, đóng, đóng điều chỉnh, khối lượng) và lợi suất log của 14 cổ phiếu lớn Mỹ, chỉ số S&P 500 và 4 cổ phiếu HOSE; cờ bước nhảy vượt biên độ ±7% | Yahoo Finance qua yfinance, 01/2015 – 12/2026 | Dữ liệu công khai, chỉ dùng cho học tập | 56.588 | 11 | `tieuluan/ch4_rnn/data.py` |
+| `cgmacros_glucose_15min.csv` | Đường huyết liên tục (cảm biến Libre, mỗi 15 phút) của 45 người: khỏe mạnh, tiền tiểu đường, tiểu đường | CGMacros, PhysioNet (2025) | CC BY-NC-SA 4.0 (không đưa lên git, script tự tải) | 47.131 | 4 | `tieuluan/ch4_rnn/data_series.py` |
+| `pm25_hanoi_hourly_2022_2026.csv` | Nồng độ PM2.5 theo giờ ở Hà Nội (mô hình CAMS) | Open-Meteo, 08/2022 – 12/2026 | CC BY 4.0 | 38.393 | 2 | `tieuluan/ch4_rnn/data_series.py` |
 
 ## Các cột
 
@@ -24,3 +26,5 @@ XML của MedQuAD, TSV của PrimeKG) chỉ là bộ đệm tạm trong `data/ra
 - **medquad_diabetes_qa.csv**: `qid`, `question`, `qtype`, `focus`, `answer`, `publisher`, `url`
 - **primekg_diabetes_subgraph.csv**: `head_id`, `head_name`, `head_type`, `relation`, `tail_id`, `tail_name`, `tail_type`
 - **stocks_daily_2015_2026.csv**: `date`, `ticker`, `market`, `open`, `high`, `low`, `close`, `adj_close`, `volume`, `log_return`, `suspect_jump`
+- **cgmacros_glucose_15min.csv**: `subject`, `group`, `time`, `glucose` (mg/dL)
+- **pm25_hanoi_hourly_2022_2026.csv**: `time`, `pm25` (µg/m³)

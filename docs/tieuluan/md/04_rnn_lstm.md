@@ -20,7 +20,28 @@ Chuỗi giá cổ phiếu khác các chuỗi "dễ" như nhiệt độ hay đi�
 - **Tỉ lệ tín hiệu trên nhiễu cực thấp.** Theo giả thuyết thị trường hiệu quả, thông tin công khai trong giá quá khứ đã được phản ánh vào giá hiện tại [@fama1970], nên phần dự báo được của lợi suất ngày (nếu có) rất nhỏ so với phần ngẫu nhiên.
 - **Đuôi béo và cú sốc.** Phiên 04/04/2025, S&P 500 giảm {{v:ch4.shock_ret}}% (log) sau thông báo thuế quan, rồi ngày 09/04/2025 tăng {{v:ch4.rebound_ret}}%; những phiên như vậy chi phối sai số bình phương.
 
-Chương này dùng dữ liệu đó làm bài toán xuyên suốt: từ mạng hồi quy đơn giản (mục 4.2), vấn đề gradient (mục 4.3), LSTM và GRU (mục 4.4–4.5), so sánh với CNN và Transformer (mục 4.6), đến thực nghiệm trên 19 mã cổ phiếu đến phiên 04/12/2026 (mục 4.7–4.9).
+Chương này dùng dữ liệu cổ phiếu làm bài toán xuyên suốt: từ mạng hồi quy đơn giản (mục 4.2), vấn đề gradient (mục 4.3), LSTM và GRU (mục 4.4–4.5), so sánh với CNN và Transformer (mục 4.6), đến thực nghiệm trên 19 mã cổ phiếu đến phiên 04/12/2026 (mục 4.7–4.9).
+
+### 4.1.3. Ba bộ chuỗi thời gian của chương
+
+Giá cổ phiếu là chuỗi rất khó. Để thấy LSTM làm được gì khi chuỗi **có** quy luật, chương dùng thêm hai bộ dữ liệu: đường huyết đo liên tục và bụi mịn PM2.5 ở Hà Nội.
+
+Bảng 4.1. Ba bộ chuỗi thời gian của Chương 4.
+| Bộ dữ liệu | Liên kết | Kích cỡ | Đầu vào → đầu ra | Cách chia train / val / test |
+|---|---|---|---|---|
+| CGMacros [@cgmacros2025] | [physionet.org](https://physionet.org/content/cgmacros/1.0.0/) | {{v:d4.cgm_people}} người, {{v:d4.cgm_n}} lần đo, mỗi 15 phút | 2 giờ vừa qua → đường huyết sau 30 phút | theo người: {{v:deep.cgm.n_train}} / {{v:deep.cgm.n_val}} / {{v:deep.cgm.n_test}} mẫu |
+| PM2.5 Hà Nội [@openmeteo2026air] | [open-meteo.com](https://open-meteo.com/en/docs/air-quality-api) | {{v:d4.pm_n}} giờ, 08/2022–12/2026 | 24 giờ vừa qua → nồng độ sau 6 giờ | theo thời gian: {{v:deep.pm25.n_train}} / {{v:deep.pm25.n_val}} / {{v:deep.pm25.n_test}} mẫu; test là năm 2026 |
+| Giá 19 mã cổ phiếu [@yfinance2026] | [finance.yahoo.com](https://finance.yahoo.com/) | {{v:ch4.n_rows}} dòng, 2015–12/2026 | các phiên vừa qua → lợi suất phiên kế tiếp | theo thời gian; test từ 2025 (mục 4.7) |
+
+Bảng 4.2. Một mẫu của mỗi bộ và mức tự tương quan.
+{{t:d4.samples}}
+
+Bảng 4.3. Đường huyết theo nhóm bệnh trong CGMacros.
+{{t:d4.groups}}
+
+![Hình 4.1. Hàng trên: một đoạn của mỗi chuỗi. Hàng dưới: phân bố giá trị.](../../../figures/tieuluan/ch4_rnn/ch4_datasets.png){w=16}
+
+**Nhận xét.** Đường huyết của nhóm tiểu đường cao hơn và dao động mạnh hơn hai nhóm còn lại; {{v:d4.cgm_floor}} số lần đo nằm ở mức sàn 40 mg/dL của cảm biến, nên giá trị rất thấp không đáng tin. PM2.5 lệch phải, trung bình {{v:d4.pm_mean}} µg/m³, cao nhất {{v:d4.pm_max}}; {{v:d4.pm_over50}} số ngày có trung bình trên 50 µg/m³. Dữ liệu PM2.5 là ước lượng của mô hình khí quyển CAMS, không phải trạm đo. Khác biệt quan trọng nhất là **tự tương quan**: {{v:d4.cgm_ac}} với đường huyết sau 30 phút, {{v:d4.pm_ac}} với PM2.5 sau 6 giờ, nhưng chỉ {{v:d4.ret_ac}} với lợi suất cổ phiếu. Quá khứ gần nói nhiều về tương lai ở hai chuỗi đầu và gần như không nói gì ở chuỗi thứ ba.
 
 ## 4.2. Mạng nơ-ron hồi quy và trạng thái ẩn
 
@@ -36,9 +57,9 @@ Trong đó W ∈ ℝ^(h×d) là ma trận trọng số đầu vào, U ∈ ℝ^(h
 
 Điểm mấu chốt là **chia sẻ tham số theo thời gian**: cùng một bộ (W, U, b) được dùng lại ở mọi bước. Vì vậy số tham số không phụ thuộc độ dài chuỗi: lớp hồi quy có h·d + h² + h tham số (PyTorch dùng hai vector độ lệch nên thêm h). Mô hình SimpleRNN của thực nghiệm (d = 4 đặc trưng, h = 32) có {{v:ch4.rnn_params}} tham số kể cả lớp đầu ra, dù đọc cửa sổ 60 phiên.
 
-Khi "trải" vòng lặp theo thời gian (Hình 4.1), RNN trở thành một mạng truyền thẳng rất sâu, mỗi bước thời gian là một lớp và các lớp dùng chung trọng số. Cách nhìn này giải thích cả cách huấn luyện (mục 4.3) lẫn khó khăn khi chuỗi dài.
+Khi "trải" vòng lặp theo thời gian (Hình 4.2), RNN trở thành một mạng truyền thẳng rất sâu, mỗi bước thời gian là một lớp và các lớp dùng chung trọng số. Cách nhìn này giải thích cả cách huấn luyện (mục 4.3) lẫn khó khăn khi chuỗi dài.
 
-![Hình 4.1. RNN ở dạng vòng lặp (trái) và dạng trải theo thời gian (phải). Mũi tên đen: lan truyền xuôi của trạng thái ẩn; mũi tên đỏ đứt: gradient đi ngược khi huấn luyện bằng BPTT.](../../../figures/tieuluan/ch4_rnn/ch4_rnn_unrolled.png){w=16}
+![Hình 4.2. RNN ở dạng vòng lặp (trái) và dạng trải theo thời gian (phải). Mũi tên đen: lan truyền xuôi của trạng thái ẩn; mũi tên đỏ đứt: gradient đi ngược khi huấn luyện bằng BPTT.](../../../figures/tieuluan/ch4_rnn/ch4_rnn_unrolled.png){w=16}
 
 ### 4.2.2. Thông tin lan truyền qua chuỗi như thế nào
 
@@ -46,9 +67,9 @@ Thay (4.2) vào chính nó cho thấy hₜ là một hàm lồng nhau của **to
 
 $$ h_t = \tanh\left(W x_t + U \tanh\left(W x_{t-1} + U \tanh\left(\cdots\right) + b\right) + b\right). $$ (4.4)
 
-Thông tin của x₁ không bị bỏ đi mà được "trộn" vào h₁, rồi theo h₁ đi vào h₂, cứ thế đến h_T. Mỗi lần đi qua U và tanh, dấu vết của bước cũ bị biến đổi và thường mờ dần. Bảng 4.1 là ví dụ tính tay với trạng thái một chiều (h = d = 1), W = 1, U = 0,5, b = 0.
+Thông tin của x₁ không bị bỏ đi mà được "trộn" vào h₁, rồi theo h₁ đi vào h₂, cứ thế đến h_T. Mỗi lần đi qua U và tanh, dấu vết của bước cũ bị biến đổi và thường mờ dần. Bảng 4.4 là ví dụ tính tay với trạng thái một chiều (h = d = 1), W = 1, U = 0,5, b = 0.
 
-Bảng 4.1. Lan truyền xuôi của SimpleRNN một chiều (W = 1, U = 0,5, b = 0, h₀ = 0).
+Bảng 4.4. Lan truyền xuôi của SimpleRNN một chiều (W = 1, U = 0,5, b = 0, h₀ = 0).
 | Bước t | xₜ | W·xₜ + U·hₜ₋₁ | hₜ = tanh(·) |
 |---|---|---|---|
 | 1 | 0,1 | 0,1 + 0,5 × 0 = 0,1 | 0,0997 |
@@ -69,9 +90,9 @@ Tùy bài toán, đầu ra được lấy ở những bước khác nhau:
 
 ### 4.2.4. Trạng thái ẩn trên một chuỗi giá thật
 
-Hình 4.2 cho SimpleRNN đã huấn luyện (mục 4.7) đọc 60 phiên S&P 500 từ {{v:ch4.state_first}} đến {{v:ch4.state_last}}. Mỗi cột của bản đồ nhiệt là vector h_t (32 số) sau phiên t. Trong những tuần bình lặng, các đơn vị chỉ dao động nhẹ quanh 0; quanh cú sập ngày {{v:ch4.shock_date}} và cú bật ngày {{v:ch4.rebound_date}}, nhiều đơn vị chuyển hẳn sang ±1 (bão hòa của tanh) rồi đổi dấu chỉ sau một hai phiên. Trạng thái ẩn của SimpleRNN vì vậy phản ứng mạnh với phiên gần nhất nhưng "nhớ" ngắn: hệ số tự tương quan bậc 1 trung bình của các đơn vị chỉ là {{v:ch4.h_rnn_ac1}}. Để kiểm tra rằng hình vẽ đúng công thức (4.2), trạng thái được tính lại bằng tay từng bước từ trọng số đã học và so với lớp `nn.RNN` của PyTorch: sai khác lớn nhất {{v:ch4.trace_gap}}, tức chỉ là sai số làm tròn.
+Hình 4.3 cho SimpleRNN đã huấn luyện (mục 4.7) đọc 60 phiên S&P 500 từ {{v:ch4.state_first}} đến {{v:ch4.state_last}}. Mỗi cột của bản đồ nhiệt là vector h_t (32 số) sau phiên t. Trong những tuần bình lặng, các đơn vị chỉ dao động nhẹ quanh 0; quanh cú sập ngày {{v:ch4.shock_date}} và cú bật ngày {{v:ch4.rebound_date}}, nhiều đơn vị chuyển hẳn sang ±1 (bão hòa của tanh) rồi đổi dấu chỉ sau một hai phiên. Trạng thái ẩn của SimpleRNN vì vậy phản ứng mạnh với phiên gần nhất nhưng "nhớ" ngắn: hệ số tự tương quan bậc 1 trung bình của các đơn vị chỉ là {{v:ch4.h_rnn_ac1}}. Để kiểm tra rằng hình vẽ đúng công thức (4.2), trạng thái được tính lại bằng tay từng bước từ trọng số đã học và so với lớp `nn.RNN` của PyTorch: sai khác lớn nhất {{v:ch4.trace_gap}}, tức chỉ là sai số làm tròn.
 
-![Hình 4.2. Lợi suất ngày của S&P 500 (trên) và trạng thái ẩn hₜ của SimpleRNN đã huấn luyện qua 60 phiên (dưới; mỗi hàng một đơn vị ẩn, màu đỏ dương, xanh âm).](../../../figures/tieuluan/ch4_rnn/ch4_rnn_hidden.png){w=16}
+![Hình 4.3. Lợi suất ngày của S&P 500 (trên) và trạng thái ẩn hₜ của SimpleRNN đã huấn luyện qua 60 phiên (dưới; mỗi hàng một đơn vị ẩn, màu đỏ dương, xanh âm).](../../../figures/tieuluan/ch4_rnn/ch4_rnn_hidden.png){w=16}
 
 :::question 15
 What is a Recurrent Neural Network (RNN)? Explain its hidden state and how information is propagated through a sequence. (RNN là gì? Giải thích trạng thái ẩn và cách thông tin lan truyền qua chuỗi.)
@@ -82,9 +103,9 @@ What is a Recurrent Neural Network (RNN)? Explain its hidden state and how infor
 
 **Trạng thái ẩn.** Tại bước t, RNN tính hₜ = tanh(W xₜ + U hₜ₋₁ + b), với h₀ = 0 (công thức 4.2). Vector hₜ là "bộ nhớ làm việc" có kích thước cố định, tóm tắt mọi đầu vào x₁, …, xₜ đã đọc; đầu ra (nếu cần) là ŷₜ = V hₜ + c. W đưa thông tin mới vào, U quyết định giữ và biến đổi thông tin cũ thế nào, tanh giữ giá trị trong (−1; 1).
 
-**Lan truyền thông tin.** Thay công thức vào chính nó: hₜ = tanh(W xₜ + U tanh(W xₜ₋₁ + U(…))), nên x₁ ảnh hưởng tới h_T qua chuỗi phép nhân với U và tanh lặp lại T − 1 lần (Hình 4.1). Ví dụ một chiều ở Bảng 4.1 (W = 1, U = 0,5): ba đầu vào 0,1; −0,2; 0,3 cho h₃ = 0,2218, và đổi thứ tự sẽ cho kết quả khác; đóng góp của x₁ đã bị nhân với 0,5² nên nhỏ hơn của x₃. Vì dùng chung trọng số, số tham số không phụ thuộc độ dài chuỗi ({{v:ch4.rnn_params}} tham số cho SimpleRNN 32 đơn vị của chương). Khi trải theo thời gian, RNN là một mạng rất sâu dùng chung trọng số, được huấn luyện bằng lan truyền ngược theo thời gian (BPTT, mục 4.3).
+**Lan truyền thông tin.** Thay công thức vào chính nó: hₜ = tanh(W xₜ + U tanh(W xₜ₋₁ + U(…))), nên x₁ ảnh hưởng tới h_T qua chuỗi phép nhân với U và tanh lặp lại T − 1 lần (Hình 4.2). Ví dụ một chiều ở Bảng 4.4 (W = 1, U = 0,5): ba đầu vào 0,1; −0,2; 0,3 cho h₃ = 0,2218, và đổi thứ tự sẽ cho kết quả khác; đóng góp của x₁ đã bị nhân với 0,5² nên nhỏ hơn của x₃. Vì dùng chung trọng số, số tham số không phụ thuộc độ dài chuỗi ({{v:ch4.rnn_params}} tham số cho SimpleRNN 32 đơn vị của chương). Khi trải theo thời gian, RNN là một mạng rất sâu dùng chung trọng số, được huấn luyện bằng lan truyền ngược theo thời gian (BPTT, mục 4.3).
 
-**Minh họa trên dữ liệu của chương.** Hình 4.2: SimpleRNN đọc 60 phiên S&P 500 đến 30/04/2025; quanh cú sập {{v:ch4.shock_date}} ({{v:ch4.shock_ret}}%), nhiều đơn vị của hₜ bão hòa về ±1 rồi đổi dấu sau một hai phiên. Tự tương quan bậc 1 của hₜ chỉ {{v:ch4.h_rnn_ac1}} so với {{v:ch4.c_ac1}} của ô nhớ LSTM: trạng thái của SimpleRNN phản ứng nhanh nhưng nhớ ngắn, đó chính là lý do cần LSTM (Câu 16, 17).
+**Minh họa trên dữ liệu của chương.** Hình 4.3: SimpleRNN đọc 60 phiên S&P 500 đến 30/04/2025; quanh cú sập {{v:ch4.shock_date}} ({{v:ch4.shock_ret}}%), nhiều đơn vị của hₜ bão hòa về ±1 rồi đổi dấu sau một hai phiên. Tự tương quan bậc 1 của hₜ chỉ {{v:ch4.h_rnn_ac1}} so với {{v:ch4.c_ac1}} của ô nhớ LSTM: trạng thái của SimpleRNN phản ứng nhanh nhưng nhớ ngắn, đó chính là lý do cần LSTM (Câu 16, 17).
 :::
 
 ## 4.3. Huấn luyện bằng BPTT: tiêu biến và bùng nổ gradient
@@ -130,18 +151,18 @@ Ví dụ g = (6; 8), ‖g‖ = 10, c = 5 thì g được co thành (3; 4). Mọi
 
 {{v:ch4.memory_intro}}
 
-Bảng 4.2. Độ chính xác trên 2.000 chuỗi mới theo độ dài T (trung bình 2 hạt giống; đoán bừa đúng 25%).
+Bảng 4.5. Độ chính xác trên 2.000 chuỗi mới theo độ dài T (trung bình 2 hạt giống; đoán bừa đúng 25%).
 {{t:ch4.memory}}
 
-![Hình 4.3. Độ chính xác của bài toán nhớ ký hiệu đầu theo độ dài chuỗi. Vạch đứt: mức đoán bừa 25%.](../../../figures/tieuluan/ch4_rnn/ch4_memory_accuracy.png){w=13}
+![Hình 4.4. Độ chính xác của bài toán nhớ ký hiệu đầu theo độ dài chuỗi. Vạch đứt: mức đoán bừa 25%.](../../../figures/tieuluan/ch4_rnn/ch4_memory_accuracy.png){w=13}
 
 {{v:ch4.memory_discussion}}
 
-![Hình 4.4. Chuẩn trung bình của ∂L/∂hₜ theo bước thời gian (T = {{v:ch4.grad_T}}, thang log): lúc khởi tạo (trái) và sau huấn luyện (phải). Đường dốc xuống về phía bước 1 là tiêu biến; đường dốc lên là bùng nổ.](../../../figures/tieuluan/ch4_rnn/ch4_gradients.png){w=16}
+![Hình 4.5. Chuẩn trung bình của ∂L/∂hₜ theo bước thời gian (T = {{v:ch4.grad_T}}, thang log): lúc khởi tạo (trái) và sau huấn luyện (phải). Đường dốc xuống về phía bước 1 là tiêu biến; đường dốc lên là bùng nổ.](../../../figures/tieuluan/ch4_rnn/ch4_gradients.png){w=16}
 
 {{v:ch4.gradient_discussion}}
 
-![Hình 4.5. Bùng nổ gradient và tác dụng của cắt chuẩn gradient: RNN ReLU với ma trận hồi quy {{v:ch4.clip_gain}}·I, huấn luyện bằng SGD trên chuỗi T = {{v:ch4.clip_T}}. Trái: loss; phải: chuẩn gradient trước khi cắt (thang log).](../../../figures/tieuluan/ch4_rnn/ch4_clipping.png){w=16}
+![Hình 4.6. Bùng nổ gradient và tác dụng của cắt chuẩn gradient: RNN ReLU với ma trận hồi quy {{v:ch4.clip_gain}}·I, huấn luyện bằng SGD trên chuỗi T = {{v:ch4.clip_T}}. Trái: loss; phải: chuẩn gradient trước khi cắt (thang log).](../../../figures/tieuluan/ch4_rnn/ch4_clipping.png){w=16}
 
 {{v:ch4.clipping_discussion}}
 
@@ -166,9 +187,9 @@ What are the vanishing gradient and exploding gradient problems in RNNs? Why do 
 
 ### 4.4.1. Ý tưởng: một băng chuyền có cổng
 
-LSTM (long short-term memory) do Hochreiter và Schmidhuber đề xuất năm 1997 để giải quyết đúng vấn đề tiêu biến gradient [@hochreiter1997]; cổng quên được Gers và cộng sự bổ sung năm 2000 [@gers2000] và có mặt trong mọi cài đặt hiện nay. LSTM tách bộ nhớ thành hai vector: **ô nhớ** (cell state) cₜ chạy dọc chuỗi như một băng chuyền, chỉ bị sửa bằng phép nhân và phép cộng từng phần tử; và **trạng thái ẩn** hₜ là phần của ô nhớ được đưa ra ngoài. Ba **cổng** (gate) là các lớp sigmoid cho giá trị trong (0; 1), quyết định xóa, ghi và đọc bao nhiêu (Hình 4.6).
+LSTM (long short-term memory) do Hochreiter và Schmidhuber đề xuất năm 1997 để giải quyết đúng vấn đề tiêu biến gradient [@hochreiter1997]; cổng quên được Gers và cộng sự bổ sung năm 2000 [@gers2000] và có mặt trong mọi cài đặt hiện nay. LSTM tách bộ nhớ thành hai vector: **ô nhớ** (cell state) cₜ chạy dọc chuỗi như một băng chuyền, chỉ bị sửa bằng phép nhân và phép cộng từng phần tử; và **trạng thái ẩn** hₜ là phần của ô nhớ được đưa ra ngoài. Ba **cổng** (gate) là các lớp sigmoid cho giá trị trong (0; 1), quyết định xóa, ghi và đọc bao nhiêu (Hình 4.7).
 
-![Hình 4.6. Một ô LSTM: băng chuyền ô nhớ cₜ ở trên, bốn khối tính từ [hₜ₋₁, xₜ] ở dưới; × và + là phép nhân, cộng từng phần tử.](../../../figures/tieuluan/ch4_rnn/ch4_lstm_cell.png){w=16}
+![Hình 4.7. Một ô LSTM: băng chuyền ô nhớ cₜ ở trên, bốn khối tính từ [hₜ₋₁, xₜ] ở dưới; × và + là phép nhân, cộng từng phần tử.](../../../figures/tieuluan/ch4_rnn/ch4_lstm_cell.png){w=16}
 
 ### 4.4.2. Công thức đầy đủ
 
@@ -210,18 +231,18 @@ Khác với (4.7), tích này **không chứa ma trận U** và không chứa đ
 
 {{v:ch4.memory_gates_text}}
 
-![Hình 4.7. LSTM (b_f = 4) đã huấn luyện ở bài nhớ ký hiệu đầu (T = 100). Trên: trung bình ba cổng của 6 đơn vị nhớ có |c| lớn nhất; dưới: ô nhớ cₜ của 6 đơn vị đó.](../../../figures/tieuluan/ch4_rnn/ch4_memory_gates.png){w=15}
+![Hình 4.8. LSTM (b_f = 4) đã huấn luyện ở bài nhớ ký hiệu đầu (T = 100). Trên: trung bình ba cổng của 6 đơn vị nhớ có |c| lớn nhất; dưới: ô nhớ cₜ của 6 đơn vị đó.](../../../figures/tieuluan/ch4_rnn/ch4_memory_gates.png){w=15}
 
-Trên chuỗi giá thật, bức tranh kém "sạch" hơn nhiều, và đó là một phát hiện. Hình 4.8 cho LSTM của bài hồi quy đọc cùng 60 phiên S&P 500 như Hình 4.2. Cổng quên trung bình khoảng {{v:ch4.gate_f_mean}}, rất gần giá trị khởi tạo σ(1) ≈ 0,73; cổng vào và cổng ra khoảng {{v:ch4.gate_i_mean}} và {{v:ch4.gate_o_mean}}. Nguyên nhân là mô hình dừng sớm sau {{v:ch4.lstm_epochs}} epoch (ba hạt giống): trên dữ liệu gần như không có tín hiệu, loss validation tăng ngay khi mạng bắt đầu học, nên trọng số chỉ rời điểm khởi tạo một chút (mục 4.8.1). Dù vậy cơ chế cổng vẫn thấy rõ quanh cú sốc: ngày {{v:ch4.gate_f_min_date}}, cổng quên trung bình giảm xuống thấp nhất ({{v:ch4.gate_f_min}}), còn cổng vào tăng lên cao nhất ngày {{v:ch4.gate_i_max_date}} ({{v:ch4.gate_i_max}}): mạng "xóa" bớt trạng thái cũ và "ghi" thông tin của cú sốc. Bản đồ nhiệt của cₜ cho thấy dấu vết cú sốc nằm lại trong ô nhớ suốt nhiều tuần sau đó. Tự tương quan bậc 1 của cₜ là {{v:ch4.c_ac1}} (của hₜ trong LSTM là {{v:ch4.h_lstm_ac1}}), so với {{v:ch4.h_rnn_ac1}} của trạng thái ẩn SimpleRNN: ô nhớ là bộ nhớ chậm, trạng thái ẩn của SimpleRNN là bộ nhớ nhanh. Giá trị cổng được tính lại bằng tay theo (4.9)–(4.14) và khớp lớp `nn.LSTM` của PyTorch tới {{v:ch4.trace_gap}}.
+Trên chuỗi giá thật, bức tranh kém "sạch" hơn nhiều, và đó là một phát hiện. Hình 4.9 cho LSTM của bài hồi quy đọc cùng 60 phiên S&P 500 như Hình 4.3. Cổng quên trung bình khoảng {{v:ch4.gate_f_mean}}, rất gần giá trị khởi tạo σ(1) ≈ 0,73; cổng vào và cổng ra khoảng {{v:ch4.gate_i_mean}} và {{v:ch4.gate_o_mean}}. Nguyên nhân là mô hình dừng sớm sau {{v:ch4.lstm_epochs}} epoch (ba hạt giống): trên dữ liệu gần như không có tín hiệu, loss validation tăng ngay khi mạng bắt đầu học, nên trọng số chỉ rời điểm khởi tạo một chút (mục 4.8.1). Dù vậy cơ chế cổng vẫn thấy rõ quanh cú sốc: ngày {{v:ch4.gate_f_min_date}}, cổng quên trung bình giảm xuống thấp nhất ({{v:ch4.gate_f_min}}), còn cổng vào tăng lên cao nhất ngày {{v:ch4.gate_i_max_date}} ({{v:ch4.gate_i_max}}): mạng "xóa" bớt trạng thái cũ và "ghi" thông tin của cú sốc. Bản đồ nhiệt của cₜ cho thấy dấu vết cú sốc nằm lại trong ô nhớ suốt nhiều tuần sau đó. Tự tương quan bậc 1 của cₜ là {{v:ch4.c_ac1}} (của hₜ trong LSTM là {{v:ch4.h_lstm_ac1}}), so với {{v:ch4.h_rnn_ac1}} của trạng thái ẩn SimpleRNN: ô nhớ là bộ nhớ chậm, trạng thái ẩn của SimpleRNN là bộ nhớ nhanh. Giá trị cổng được tính lại bằng tay theo (4.9)–(4.14) và khớp lớp `nn.LSTM` của PyTorch tới {{v:ch4.trace_gap}}.
 
-![Hình 4.8. LSTM đọc 60 phiên S&P 500 đến 30/04/2025: giá đóng cửa (trên), ô nhớ cₜ của 32 đơn vị (giữa, xếp theo giá trị cuối) và trung bình cổng quên, vào, ra (dưới).](../../../figures/tieuluan/ch4_rnn/ch4_states_stock.png){w=16}
+![Hình 4.9. LSTM đọc 60 phiên S&P 500 đến 30/04/2025: giá đóng cửa (trên), ô nhớ cₜ của 32 đơn vị (giữa, xếp theo giá trị cuối) và trung bình cổng quên, vào, ra (dưới).](../../../figures/tieuluan/ch4_rnn/ch4_states_stock.png){w=16}
 
 :::question 17
 Explain the architecture of Long Short-Term Memory (LSTM). Describe the functions of the forget gate, input gate, output gate, cell state, and hidden state. (Giải thích kiến trúc LSTM; chức năng của cổng quên, cổng vào, cổng ra, ô nhớ và trạng thái ẩn.)
 :::
 
 :::answer
-**Kiến trúc.** LSTM là một ô hồi quy có hai bộ nhớ: **ô nhớ** cₜ (dài hạn) chạy dọc chuỗi như băng chuyền, và **trạng thái ẩn** hₜ (ngắn hạn, đầu ra). Ba cổng sigmoid (giá trị 0–1) điều khiển việc xóa, ghi, đọc; tất cả tính từ xₜ và hₜ₋₁ (Hình 4.6):
+**Kiến trúc.** LSTM là một ô hồi quy có hai bộ nhớ: **ô nhớ** cₜ (dài hạn) chạy dọc chuỗi như băng chuyền, và **trạng thái ẩn** hₜ (ngắn hạn, đầu ra). Ba cổng sigmoid (giá trị 0–1) điều khiển việc xóa, ghi, đọc; tất cả tính từ xₜ và hₜ₋₁ (Hình 4.7):
 
 - fₜ = σ(W_f xₜ + U_f hₜ₋₁ + b_f), iₜ = σ(W_i xₜ + U_i hₜ₋₁ + b_i), oₜ = σ(W_o xₜ + U_o hₜ₋₁ + b_o);
 - nội dung ứng viên gₜ = tanh(W_g xₜ + U_g hₜ₋₁ + b_g);
@@ -231,7 +252,7 @@ Explain the architecture of Long Short-Term Memory (LSTM). Describe the function
 
 **Vì sao chữa được tiêu biến gradient.** ∂cₜ/∂cₜ₋₁ ≈ diag(fₜ): gradient qua băng chuyền chỉ nhân với cổng quên do mạng tự học, không nhân với U và đạo hàm tanh như SimpleRNN; khi fₜ ≈ 1, gradient đi xa mà không co.
 
-**Minh họa trong chương.** {{v:ch4.q17_evidence}} Trên 60 phiên S&P 500 (Hình 4.8), cổng quên giảm xuống thấp nhất ({{v:ch4.gate_f_min}}) đúng ngày cú sập {{v:ch4.gate_f_min_date}} và cổng vào tăng ({{v:ch4.gate_i_max}}) ngay sau đó; ô nhớ có tự tương quan bậc 1 {{v:ch4.c_ac1}} so với {{v:ch4.h_rnn_ac1}} của trạng thái ẩn SimpleRNN, tức là nhớ lâu hơn hẳn.
+**Minh họa trong chương.** {{v:ch4.q17_evidence}} Trên 60 phiên S&P 500 (Hình 4.9), cổng quên giảm xuống thấp nhất ({{v:ch4.gate_f_min}}) đúng ngày cú sập {{v:ch4.gate_f_min_date}} và cổng vào tăng ({{v:ch4.gate_i_max}}) ngay sau đó; ô nhớ có tự tương quan bậc 1 {{v:ch4.c_ac1}} so với {{v:ch4.h_rnn_ac1}} của trạng thái ẩn SimpleRNN, tức là nhớ lâu hơn hẳn.
 :::
 
 ## 4.5. GRU: phiên bản gọn của LSTM
@@ -258,7 +279,7 @@ Mọi bước "nhìn" mọi bước khác trong cửa sổ cùng lúc: đường
 
 ### 4.6.2. Bảng so sánh
 
-Bảng 4.3. So sánh các kiến trúc cho dữ liệu chuỗi (số tham số tính cho cấu hình của thực nghiệm: 4 đặc trưng, 32 đơn vị, cửa sổ 60).
+Bảng 4.6. So sánh các kiến trúc cho dữ liệu chuỗi (số tham số tính cho cấu hình của thực nghiệm: 4 đặc trưng, 32 đơn vị, cửa sổ 60).
 | Tiêu chí | SimpleRNN | LSTM | GRU | CNN-1D | Transformer |
 |---|---|---|---|---|---|
 | Cách xử lý chuỗi | tuần tự, một trạng thái hₜ | tuần tự, hₜ và ô nhớ cₜ, 3 cổng | tuần tự, hₜ, 2 cổng | cửa sổ cục bộ, song song | mọi cặp bước, song song |
@@ -280,14 +301,14 @@ Dữ liệu là giá ngày (mở, cao, thấp, đóng, đóng điều chỉnh, k
 
 Dữ liệu Việt Nam trên yfinance **kém ổn định hơn** và được xử lý trung thực như sau: chỉ số VN-Index không có trên yfinance (mã ^VNINDEX báo không tồn tại, ^VNINDEX.VN chỉ có một phiên) nên không được dùng; chứng chỉ quỹ VN30 (E1VFVN30) có hàng trăm phiên khối lượng 0 nên bị loại; với cổ phiếu, yfinance chèn ngày nghỉ lễ với khối lượng 0 (đã loại) và có {{v:ch4.n_suspect}} phiên lợi suất vượt biên độ ±7% của HOSE, dấu hiệu giá chưa được điều chỉnh sau chia tách hoặc trả cổ tức bằng cổ phiếu. Các phiên này được đánh dấu và mọi cửa sổ chứa chúng bị loại khỏi mẫu. Một phiên khối lượng 0 của ^GSPC (lỗi dữ liệu) được coi là giá trị thiếu.
 
-Bảng 4.4. Thống kê mô tả 19 chuỗi (lợi suất log ngày, toàn giai đoạn).
+Bảng 4.7. Thống kê mô tả 19 chuỗi (lợi suất log ngày, toàn giai đoạn).
 {{t:ch4.data}}
 
-![Hình 4.9. Giá điều chỉnh của 6 mã tiêu biểu (phiên đầu = 1, thang log) và ba giai đoạn train (2015–2022), validation (2023–2024), test (2025 – 12/2026).](../../../figures/tieuluan/ch4_rnn/ch4_data.png){w=16}
+![Hình 4.10. Giá điều chỉnh của 6 mã tiêu biểu (phiên đầu = 1, thang log) và ba giai đoạn train (2015–2022), validation (2023–2024), test (2025 – 12/2026).](../../../figures/tieuluan/ch4_rnn/ch4_data.png){w=16}
 
-Bảng 4.4 và Hình 4.10 cho thấy một đặc điểm quan trọng: tự tương quan bậc 1 của lợi suất các mã Mỹ đều âm, {{v:ch4.ac_neg_sig}}/{{v:ch4.n_us_series}} chuỗi vượt ngưỡng ý nghĩa ±{{v:ch4.ac_band}} (S&P 500: {{v:ch4.ac_gspc}}), tức có xu hướng đảo chiều nhẹ ngày kế tiếp; bốn mã Việt Nam có tự tương quan nằm trong khoảng {{v:ch4.ac_vn_min}} đến {{v:ch4.ac_vn_max}}, không khác 0 có ý nghĩa. Tỉ lệ phiên tăng của mã Việt Nam dưới 50% một phần vì {{v:ch4.vn_flat}} số phiên có giá đóng cửa không đổi (bước giá tối thiểu lớn), được tính vào nhóm "không tăng".
+Bảng 4.7 và Hình 4.11 cho thấy một đặc điểm quan trọng: tự tương quan bậc 1 của lợi suất các mã Mỹ đều âm, {{v:ch4.ac_neg_sig}}/{{v:ch4.n_us_series}} chuỗi vượt ngưỡng ý nghĩa ±{{v:ch4.ac_band}} (S&P 500: {{v:ch4.ac_gspc}}), tức có xu hướng đảo chiều nhẹ ngày kế tiếp; bốn mã Việt Nam có tự tương quan nằm trong khoảng {{v:ch4.ac_vn_min}} đến {{v:ch4.ac_vn_max}}, không khác 0 có ý nghĩa. Tỉ lệ phiên tăng của mã Việt Nam dưới 50% một phần vì {{v:ch4.vn_flat}} số phiên có giá đóng cửa không đổi (bước giá tối thiểu lớn), được tính vào nhóm "không tăng".
 
-![Hình 4.10. Tự tương quan bậc 1 của lợi suất ngày từng mã; dải xám là vùng ±1,96/√n không khác 0 có ý nghĩa ở mức 5%.](../../../figures/tieuluan/ch4_rnn/ch4_autocorr.png){w=15}
+![Hình 4.11. Tự tương quan bậc 1 của lợi suất ngày từng mã; dải xám là vùng ±1,96/√n không khác 0 có ý nghĩa ở mức 5%.](../../../figures/tieuluan/ch4_rnn/ch4_autocorr.png){w=15}
 
 ### 4.7.2. Đặc trưng, cửa sổ trượt và chống rò rỉ dữ liệu
 
@@ -321,48 +342,89 @@ trong đó σ̂²_NW là phương sai dài hạn ước lượng theo Newey–We
 
 ### 4.8.1. Hồi quy lợi suất ngày kế tiếp
 
-Bảng 4.5. Kết quả hồi quy trên tập test ({{v:ch4.test_first}} – {{v:ch4.test_last}}, {{v:ch4.n_test}} mẫu của 19 mã). R² ngoài mẫu so với dự báo 0; DM: thống kê Diebold–Mariano so với dự báo 0 (p-value hai phía).
+Bảng 4.8. Kết quả hồi quy trên tập test ({{v:ch4.test_first}} – {{v:ch4.test_last}}, {{v:ch4.n_test}} mẫu của 19 mã). R² ngoài mẫu so với dự báo 0; DM: thống kê Diebold–Mariano so với dự báo 0 (p-value hai phía).
 {{t:ch4.regression}}
 
-![Hình 4.11. R² ngoài mẫu trên test của các mô hình so với dự báo lợi suất 0, kèm p-value của kiểm định Diebold–Mariano.](../../../figures/tieuluan/ch4_rnn/ch4_regression.png){w=15}
+![Hình 4.12. R² ngoài mẫu trên test của các mô hình so với dự báo lợi suất 0, kèm p-value của kiểm định Diebold–Mariano.](../../../figures/tieuluan/ch4_rnn/ch4_regression.png){w=15}
 
 Kết quả chính rất rõ: **không mô hình nào tốt hơn dự báo ngây thơ một cách có ý nghĩa thống kê**. Dự báo "lợi suất ngày mai bằng 0" có RMSE {{v:ch4.naive_rmse}}%. Mô hình tốt nhất trên test là {{v:ch4.best_test_reg}} với RMSE {{v:ch4.best_test_rmse}}%, tức R² ngoài mẫu {{v:ch4.best_test_r2}}; Transformer ({{v:ch4.tf_r2}}), GRU ({{v:ch4.gru_r2}}) và CNN-1D ({{v:ch4.cnn_r2}}) cùng mức, nhưng p-value DM của mọi mạng sâu đều từ {{v:ch4.min_p_deep}} trở lên, rất xa ngưỡng 0,05. SimpleRNN ({{v:ch4.rnn_r2}}) và trung bình lịch sử ({{v:ch4.hist_mean_r2}}) không hơn dự báo 0. Mô hình duy nhất **khác** dự báo ngây thơ có ý nghĩa là Ridge, nhưng theo chiều **tệ hơn** (R² {{v:ch4.ridge_r2}}, p = {{v:ch4.ridge_p}}): với 240 biến, hồi quy tuyến tính học theo nhiễu của giai đoạn train.
 
-Vì sao mạng sâu không tệ hơn như Ridge? Hình 4.12 trả lời: dự báo của LSTM và GRU **co sát về 0**, chỉ dao động ±0,1% trong khi lợi suất thật dao động ±2–9%. Dừng sớm chọn epoch tốt nhất là epoch 1–2 ở {{v:ch4.share_epoch_le2}} số lần huấn luyện (Hình 4.13): ngay khi mạng bắt đầu khớp các mẫu hình trong train, loss validation tăng. Nói cách khác, mạng sâu cộng dừng sớm tự học được bài học "đừng dự báo gì nhiều" — một kết quả đúng đắn khi tín hiệu gần như bằng 0. R² ngoài mẫu khoảng 0,5% có vẻ nhỏ nhưng cùng bậc với các nghiên cứu học máy quy mô lớn trên lợi suất cổ phiếu Mỹ, nơi R² ngoài mẫu theo tháng của mạng nơ-ron tốt nhất chỉ khoảng 0,4% [@gu2020]; bài học từ tài chính thực nghiệm là ở mức này, chênh lệch rất dễ là ngẫu nhiên nếu không kiểm định [@welch2008; @harvey2016].
+Vì sao mạng sâu không tệ hơn như Ridge? Hình 4.13 trả lời: dự báo của LSTM và GRU **co sát về 0**, chỉ dao động ±0,1% trong khi lợi suất thật dao động ±2–9%. Dừng sớm chọn epoch tốt nhất là epoch 1–2 ở {{v:ch4.share_epoch_le2}} số lần huấn luyện (Hình 4.14): ngay khi mạng bắt đầu khớp các mẫu hình trong train, loss validation tăng. Nói cách khác, mạng sâu cộng dừng sớm tự học được bài học "đừng dự báo gì nhiều" — một kết quả đúng đắn khi tín hiệu gần như bằng 0. R² ngoài mẫu khoảng 0,5% có vẻ nhỏ nhưng cùng bậc với các nghiên cứu học máy quy mô lớn trên lợi suất cổ phiếu Mỹ, nơi R² ngoài mẫu theo tháng của mạng nơ-ron tốt nhất chỉ khoảng 0,4% [@gu2020]; bài học từ tài chính thực nghiệm là ở mức này, chênh lệch rất dễ là ngẫu nhiên nếu không kiểm định [@welch2008; @harvey2016].
 
-![Hình 4.12. Lợi suất ngày thật của S&P 500 trên giai đoạn test (xám) và dự báo của LSTM, GRU (đường màu): dự báo co sát về 0.](../../../figures/tieuluan/ch4_rnn/ch4_predictions.png){w=16}
+![Hình 4.13. Lợi suất ngày thật của S&P 500 trên giai đoạn test (xám) và dự báo của LSTM, GRU (đường màu): dự báo co sát về 0.](../../../figures/tieuluan/ch4_rnn/ch4_predictions.png){w=16}
 
-![Hình 4.13. Loss validation theo epoch của năm kiến trúc (hạt giống 0, bài hồi quy): tốt nhất ở 1–5 epoch đầu, sau đó quá khớp.](../../../figures/tieuluan/ch4_rnn/ch4_learning.png){w=13}
+![Hình 4.14. Loss validation theo epoch của năm kiến trúc (hạt giống 0, bài hồi quy): tốt nhất ở 1–5 epoch đầu, sau đó quá khớp.](../../../figures/tieuluan/ch4_rnn/ch4_learning.png){w=13}
 
-**Mỹ và Việt Nam.** Tách theo thị trường (Bảng 4.6), các mạng sâu có R² ngoài mẫu dương nhỏ trên 15 chuỗi Mỹ nhưng {{v:ch4.vn_all_negative}} trên 4 mã Việt Nam. Mô hình toàn cục học được chút ít từ hiện tượng đảo chiều ngắn hạn phổ biến ở các mã Mỹ (tự tương quan âm, Hình 4.10), hiện tượng không có ở bốn mã HOSE; với chỉ 4 trên 19 chuỗi, đặc thù của thị trường Việt Nam (biên độ ±7%, bước giá lớn, nhiều phiên đứng giá) bị lấn át.
+**Mỹ và Việt Nam.** Tách theo thị trường (Bảng 4.9), các mạng sâu có R² ngoài mẫu dương nhỏ trên 15 chuỗi Mỹ nhưng {{v:ch4.vn_all_negative}} trên 4 mã Việt Nam. Mô hình toàn cục học được chút ít từ hiện tượng đảo chiều ngắn hạn phổ biến ở các mã Mỹ (tự tương quan âm, Hình 4.11), hiện tượng không có ở bốn mã HOSE; với chỉ 4 trên 19 chuỗi, đặc thù của thị trường Việt Nam (biên độ ±7%, bước giá lớn, nhiều phiên đứng giá) bị lấn át.
 
-Bảng 4.6. R² ngoài mẫu trên test tách theo thị trường.
+Bảng 4.9. R² ngoài mẫu trên test tách theo thị trường.
 {{t:ch4.market_reg}}
 
-**Nhìn xa hơn có giúp không?** Bảng 4.7 thay độ dài cửa sổ của LSTM từ 10 đến 120 phiên. Validation tốt nhất ở cửa sổ {{v:ch4.window_best_val}} phiên; trên test R² ngoài mẫu dao động trong khoảng {{v:ch4.window_r2_min}} đến {{v:ch4.window_r2_max}}, chênh lệch nằm trong biên nhiễu. Khả năng nhớ xa của LSTM không đem lại lợi ích vì trong lợi suất ngày gần như không có phụ thuộc dài hạn để nhớ.
+**Nhìn xa hơn có giúp không?** Bảng 4.10 thay độ dài cửa sổ của LSTM từ 10 đến 120 phiên. Validation tốt nhất ở cửa sổ {{v:ch4.window_best_val}} phiên; trên test R² ngoài mẫu dao động trong khoảng {{v:ch4.window_r2_min}} đến {{v:ch4.window_r2_max}}, chênh lệch nằm trong biên nhiễu. Khả năng nhớ xa của LSTM không đem lại lợi ích vì trong lợi suất ngày gần như không có phụ thuộc dài hạn để nhớ.
 
-Bảng 4.7. LSTM với các độ dài cửa sổ khác nhau (3 hạt giống mỗi cửa sổ).
+Bảng 4.10. LSTM với các độ dài cửa sổ khác nhau (3 hạt giống mỗi cửa sổ).
 {{t:ch4.windows}}
-
-**PyTorch và Keras.** Bảng 4.8 so sánh cùng một LSTM viết bằng hai thư viện. Hai bản cho RMSE gần như trùng nhau và dự báo trên test tương quan {{v:ch4.keras_corr}}. Khác biệt nhỏ đến từ chi tiết cài đặt: PyTorch có hai vector độ lệch cho mỗi cổng (nên nhiều hơn 128 tham số), Keras mặc định khởi tạo ma trận hồi quy trực giao; Keras dừng ở epoch 1 với cả ba hạt giống, xác nhận kết luận "tín hiệu cạn ngay sau epoch đầu" không phụ thuộc thư viện.
-
-Bảng 4.8. Cùng kiến trúc LSTM(32) cài đặt bằng PyTorch và Keras.
-{{t:ch4.keras}}
 
 ### 4.8.2. Phân loại hướng tăng/giảm
 
-Bảng 4.9. Kết quả phân loại hướng trên test; khoảng tin cậy 95% và p-value (một phía, mô hình hơn lớp đa số) bằng bootstrap khối 20 ngày.
+Bảng 4.11. Kết quả phân loại hướng trên test; khoảng tin cậy 95% và p-value (một phía, mô hình hơn lớp đa số) bằng bootstrap khối 20 ngày.
 {{t:ch4.direction}}
 
-![Hình 4.14. Độ chính xác hướng trên test với khoảng tin cậy 95%; vạch đứt đỏ là lớp đa số (luôn đoán "tăng").](../../../figures/tieuluan/ch4_rnn/ch4_direction.png){w=15}
+![Hình 4.15. Độ chính xác hướng trên test với khoảng tin cậy 95%; vạch đứt đỏ là lớp đa số (luôn đoán "tăng").](../../../figures/tieuluan/ch4_rnn/ch4_direction.png){w=15}
 
 Giai đoạn test có tỉ lệ phiên tăng {{v:ch4.test_up}}, nên lớp đa số (luôn đoán "tăng", học từ tỉ lệ {{v:ch4.train_up}} của train) đạt {{v:ch4.majority_acc}}. Mô hình học tốt nhất trên test là {{v:ch4.best_dir}} với {{v:ch4.best_dir_acc}}, hơn lớp đa số {{v:ch4.best_dir_diff}} điểm phần trăm, p = {{v:ch4.best_dir_p}}: chưa đạt mức ý nghĩa 5%. ROC-AUC cao nhất là {{v:ch4.best_auc_model}} ({{v:ch4.best_auc}}), cho thấy một khả năng xếp hạng rất yếu. Các mạng dự báo "tăng" ở phần lớn mẫu (LSTM: {{v:ch4.lstm_share_up}}), tức chủ yếu học lại xu hướng tăng dài hạn của cổ phiếu. Quy tắc "lặp lại hướng hôm nay" đạt {{v:ch4.persist_acc}}, dưới 50%, đúng như tự tương quan âm của lợi suất Mỹ dự đoán. Tách theo thị trường, lớp đa số đúng {{v:ch4.dir_us_majority}} ở Mỹ nhưng chỉ {{v:ch4.dir_vn_majority}} ở Việt Nam, vì các mã HOSE có nhiều phiên giảm hoặc đứng giá trong 2025–2026.
 
 **Mô hình được chọn theo validation.** Nếu chọn mô hình tốt nhất bằng validation (đúng quy trình, không nhìn test), bài hồi quy chọn {{v:ch4.sum_best_reg}} (RMSE test {{v:ch4.sum_rmse}}% so với {{v:ch4.sum_naive_rmse}}% của dự báo 0, p DM = {{v:ch4.sum_dm_p}}), bài hướng chọn {{v:ch4.sum_best_dir}} (độ chính xác {{v:ch4.sum_dir_acc}} so với {{v:ch4.sum_majority}}, p = {{v:ch4.sum_dir_p}}). Đây là các con số được báo cáo Project dùng lại.
 
+### 4.8.3. LSTM sáu lớp: hợp của các hàm, ba cách cài đặt, ba bộ dữ liệu
+
+Phần này dùng một mạng sâu hơn, có **sáu lớp có tham số**: một lớp tuyến tính, ba lớp LSTM chồng nhau, hai lớp tuyến tính.
+
+$$ f=D_6\circ R\circ D_5\circ \mathrm{last}\circ \mathrm{LSTM}_4\circ \mathrm{LSTM}_3\circ \mathrm{LSTM}_2\circ R\circ D_1 $$
+
+![Hình 4.16. LSTM sáu lớp dưới dạng hợp các hàm. Hộp đậm là hàm có tham số.](../../../figures/tieuluan/ch4_rnn/ch4_chain.png){w=16}
+
+Bảng 4.12. Từng hàm trong LSTM sáu lớp.
+| Hàm | Công thức | Làm gì | Khi đi ngược | Keras / PyTorch |
+|---|---|---|---|---|
+| D₁ | xₜW + b ở mỗi bước t | đưa d đặc trưng lên 24 chiều | theo x: δWᵀ; theo W: xᵀδ | `Dense(24)` / `nn.Linear` |
+| R | max(0, z) | tạo phi tuyến | cho gradient qua nơi z > 0 | `"relu"` / `torch.relu` |
+| LSTM | (4.9)–(4.14) | đọc chuỗi theo thứ tự, giữ trí nhớ trong ô cₜ | BPTT từ bước T về 1; đường qua cₜ chỉ nhân với cổng quên | `LSTM(24)` / `nn.LSTM` |
+| last | (h₁, …, h_T) → h_T | lấy bản tóm tắt cả chuỗi | gradient chỉ trả về bước T | `return_sequences=False` / `h[:, -1]` |
+| D₅, D₆ | hW + b | đổi trí nhớ thành một con số dự báo | như D₁ | `Dense` / `nn.Linear` |
+
+Bản thân ô LSTM cũng là hợp của các hàm nhỏ hơn: nối hₜ₋₁ với xₜ, nhân ma trận, sigmoid hoặc tanh, rồi nhân và cộng từng phần tử. Bản NumPy (tệp `numpy_lstm.py`) viết đúng các bước đó:
+
+```
+u = np.concatenate([x[:, t], h], axis=1)            # nối đầu vào với trạng thái cũ
+z = u @ W + b                                       # một phép nhân cho cả bốn khối
+i, f, g, o = sigmoid(z[:, :H]), sigmoid(z[:, H:2*H]), np.tanh(z[:, 2*H:3*H]), sigmoid(z[:, 3*H:])
+c = f * c + i * g                                   # quên bớt cái cũ, ghi thêm cái mới
+h = o * np.tanh(c)                                  # phần trí nhớ được đưa ra ngoài
+# Keras:   Sequential([Dense(24, "relu"), LSTM(24, return_sequences=True), LSTM(24, return_sequences=True),
+#                      LSTM(24), Dense(12, "relu"), Dense(1)])
+# PyTorch: nn.Linear(d, 24) → nn.LSTM(24, 24) × 3 → nn.Linear(24, 12) → nn.Linear(12, 1)
+```
+
+Mạng có {{v:deep4.layer_sum}} = {{v:deep.cgm.params}} tham số (với một đặc trưng vào). BPTT tự viết được kiểm tra với đạo hàm số ở {{v:deep4.gc_n}} tham số chọn ngẫu nhiên của cả sáu lớp: sai số tương đối trung bình {{v:deep4.gc_mean}}, lớn nhất {{v:deep4.gc_max}}. Ba bản dùng chung trọng số khởi tạo, thứ tự lô, Adam và cắt chuẩn gradient ở 1. Với đường huyết và PM2.5, mạng dự báo **phần thay đổi** so với giá trị cuối; với cổ phiếu, mạng dự báo lợi suất.
+
+Bảng 4.13. LSTM sáu lớp cài bằng ba cách, so với hai mốc, trên tập test của ba bộ chuỗi. Điểm kỹ năng = 1 − MSE / MSE của mốc ngây thơ: 0 là ngang mốc, 1 là hoàn hảo. Đơn vị RMSE và MAE: mg/dL, µg/m³, % lợi suất.
+{{t:deep4.compare}}
+
+![Hình 4.17. Dự báo của LSTM sáu lớp (bản NumPy) trên một đoạn test của đường huyết và PM2.5.](../../../figures/tieuluan/ch4_rnn/ch4_deep_forecast.png){w=16}
+
+**Nhận xét.**
+
+- **Ba cách cài tương đương** trên cả ba bộ; điểm kỹ năng là {{v:deep.cgm.skill}} (đường huyết), {{v:deep.pm25.skill}} (PM2.5) và gần 0 (cổ phiếu).
+- **Đường huyết: LSTM hữu ích rõ rệt.** RMSE {{v:deep.cgm.rmse}} mg/dL, so với {{v:deep.cgm.naive.rmse}} khi giữ nguyên giá trị cuối và {{v:deep.cgm.lin.rmse}} của hồi quy Ridge, trên những người mạng chưa từng thấy.
+- **PM2.5: LSTM hơn mốc giữ nguyên nhưng thua hồi quy Ridge** (điểm kỹ năng {{v:deep.pm25.lin.skill}}). Quan hệ ở đây gần tuyến tính, nên mô hình đơn giản đã đủ.
+- **Cổ phiếu: không mô hình nào hơn việc đoán 0**, đúng với kết quả ở mục 4.8.1.
+
+Cùng một mạng cho ba kết quả rất khác nhau. Điều quyết định là chuỗi có chứa thông tin về tương lai hay không, chứ không phải độ sâu của mạng.
+
 ## 4.9. RNN/LSTM cho chuỗi thời gian cổ phiếu: phù hợp ở đâu, giới hạn ở đâu
 
-**Vì sao RNN/LSTM phù hợp về mặt cấu trúc.** (1) Dữ liệu giá đến tuần tự từng phiên, có thứ tự và phụ thuộc thời gian; RNN mô hình hóa đúng cấu trúc đó bằng trạng thái hₜ cập nhật mỗi phiên, xử lý được chuỗi độ dài thay đổi với số tham số cố định. (2) LSTM có thể giữ thông tin về chế độ thị trường (biến động cao hay thấp, xu hướng) qua nhiều tuần nhờ ô nhớ, như ô nhớ giữ dấu vết cú sốc tháng 4/2025 ở Hình 4.8. (3) Cổng cho phép phản ứng phi tuyến với cú sốc: xóa trí nhớ cũ khi có thông tin lớn. (4) Suy luận trực tuyến rẻ: mỗi phiên mới một bước cập nhật. (5) Dễ kết hợp nhiều đặc trưng (giá, khối lượng, chỉ báo, tin tức) và nhiều mã trong một mô hình. Fischer và Krauss cho thấy LSTM vượt rừng ngẫu nhiên và mạng truyền thẳng khi xếp hạng cổ phiếu S&P 500 giai đoạn 1992–2015 [@fischer2018].
+**Vì sao RNN/LSTM phù hợp về mặt cấu trúc.** (1) Dữ liệu giá đến tuần tự từng phiên, có thứ tự và phụ thuộc thời gian; RNN mô hình hóa đúng cấu trúc đó bằng trạng thái hₜ cập nhật mỗi phiên, xử lý được chuỗi độ dài thay đổi với số tham số cố định. (2) LSTM có thể giữ thông tin về chế độ thị trường (biến động cao hay thấp, xu hướng) qua nhiều tuần nhờ ô nhớ, như ô nhớ giữ dấu vết cú sốc tháng 4/2025 ở Hình 4.9. (3) Cổng cho phép phản ứng phi tuyến với cú sốc: xóa trí nhớ cũ khi có thông tin lớn. (4) Suy luận trực tuyến rẻ: mỗi phiên mới một bước cập nhật. (5) Dễ kết hợp nhiều đặc trưng (giá, khối lượng, chỉ báo, tin tức) và nhiều mã trong một mô hình. Fischer và Krauss cho thấy LSTM vượt rừng ngẫu nhiên và mạng truyền thẳng khi xếp hạng cổ phiếu S&P 500 giai đoạn 1992–2015 [@fischer2018].
 
 **Giới hạn, đã thấy trong chính thực nghiệm.**
 
@@ -379,22 +441,22 @@ Compare RNN, LSTM, and CNN. Discuss their strengths, limitations, and suitable a
 :::
 
 :::answer
-**So sánh (Bảng 4.3).**
+**So sánh (Bảng 4.6).**
 
 - **RNN (SimpleRNN):** đọc tuần tự, một trạng thái hₜ = tanh(W xₜ + U hₜ₋₁ + b). Mạnh: đơn giản, ít tham số ({{v:ch4.rnn_params}} trong thực nghiệm), bộ nhớ cố định. Giới hạn: tiêu biến gradient nên nhớ ngắn, khó huấn luyện. Ứng dụng: chuỗi ngắn.
 - **LSTM:** thêm ô nhớ cₜ và ba cổng quên/vào/ra. Mạnh: nhớ có chọn lọc qua hàng trăm bước, huấn luyện ổn định. Giới hạn: gấp 4 lần tham số ({{v:ch4.lstm_params}}), tuần tự nên khó song song. Ứng dụng: chuỗi thời gian, tiếng nói, cảm biến y tế, văn bản trước thời Transformer.
 - **CNN:** bộ lọc trượt học mẫu hình cục bộ, tính song song. Mạnh: nhanh, ổn định, rất tốt với ảnh (Chương 3) và mẫu hình ngắn trong chuỗi. Giới hạn: không có trạng thái, chỉ nhìn trong vùng nhìn cố định. Ứng dụng: ảnh, âm thanh; CNN-1D/TCN cho chuỗi.
 
-**Vì sao RNN/LSTM phù hợp với chuỗi cổ phiếu.** Giá đến tuần tự, phụ thuộc thời gian; trạng thái hₜ cập nhật mỗi phiên, nhận chuỗi độ dài bất kỳ; ô nhớ LSTM giữ thông tin về chế độ thị trường và cú sốc (Hình 4.8: dấu vết cú sập 04/04/2025 nằm lại trong ô nhớ nhiều tuần); cổng phản ứng phi tuyến; suy luận trực tuyến rẻ; gộp được nhiều đặc trưng và nhiều mã.
+**Vì sao RNN/LSTM phù hợp với chuỗi cổ phiếu.** Giá đến tuần tự, phụ thuộc thời gian; trạng thái hₜ cập nhật mỗi phiên, nhận chuỗi độ dài bất kỳ; ô nhớ LSTM giữ thông tin về chế độ thị trường và cú sốc (Hình 4.9: dấu vết cú sập 04/04/2025 nằm lại trong ô nhớ nhiều tuần); cổng phản ứng phi tuyến; suy luận trực tuyến rẻ; gộp được nhiều đặc trưng và nhiều mã.
 
-**Nhưng thực nghiệm (19 mã, test 2025 – 12/2026) cho thấy giới hạn.** Dự báo lợi suất ngày mai bằng 0 có RMSE {{v:ch4.naive_rmse}}%; LSTM {{v:ch4.lstm_rmse}}% (R² ngoài mẫu {{v:ch4.lstm_r2}}), GRU {{v:ch4.gru_r2}}, CNN-1D {{v:ch4.cnn_r2}}, Transformer {{v:ch4.tf_r2}}, SimpleRNN {{v:ch4.rnn_r2}}; kiểm định Diebold–Mariano p ≥ {{v:ch4.min_p_deep}}, tức **không mô hình nào hơn ngây thơ có ý nghĩa**. Độ chính xác hướng tốt nhất {{v:ch4.best_dir_acc}} so với {{v:ch4.majority_acc}} của lớp đa số (p = {{v:ch4.best_dir_p}}). Lý do: thị trường gần hiệu quả, tín hiệu cực nhỏ, dữ liệu phi dừng. Phải tránh rò rỉ dữ liệu: dự báo **mức giá** bằng giá hôm nay đã cho R² = {{v:ch4.price_r2}} mà không học gì. Vì vậy LSTM phù hợp về dạng dữ liệu, nhưng cần đánh giá so với baseline ngây thơ và kiểm định ý nghĩa trước khi tin vào bất kỳ "độ chính xác" nào.
+**Nhưng thực nghiệm (19 mã, test 2025 – 12/2026) cho thấy giới hạn.** Dự báo lợi suất ngày mai bằng 0 có RMSE {{v:ch4.naive_rmse}}%; LSTM {{v:ch4.lstm_rmse}}% (R² ngoài mẫu {{v:ch4.lstm_r2}}), GRU {{v:ch4.gru_r2}}, CNN-1D {{v:ch4.cnn_r2}}, Transformer {{v:ch4.tf_r2}}, SimpleRNN {{v:ch4.rnn_r2}}; kiểm định Diebold–Mariano p ≥ {{v:ch4.min_p_deep}}, tức **không mô hình nào hơn ngây thơ có ý nghĩa**. Độ chính xác hướng tốt nhất {{v:ch4.best_dir_acc}} so với {{v:ch4.majority_acc}} của lớp đa số (p = {{v:ch4.best_dir_p}}). Lý do: thị trường gần hiệu quả, tín hiệu cực nhỏ, dữ liệu phi dừng. Phải tránh rò rỉ dữ liệu: dự báo **mức giá** bằng giá hôm nay đã cho R² = {{v:ch4.price_r2}} mà không học gì. Ngược lại, trên chuỗi có quy luật như đường huyết, LSTM sáu lớp giảm RMSE từ {{v:deep.cgm.naive.rmse}} xuống {{v:deep.cgm.rmse}} mg/dL (Bảng 4.13). Vì vậy LSTM phù hợp về dạng dữ liệu, nhưng cần đánh giá so với baseline ngây thơ và kiểm định ý nghĩa trước khi tin vào bất kỳ "độ chính xác" nào.
 :::
 
 ## 4.10. Xu hướng mới: từ LSTM đến mô hình không gian trạng thái và mô hình nền tảng
 
-Từ năm 2017, Transformer gần như thay thế RNN trong xử lý ngôn ngữ nhờ huấn luyện song song [@vaswani2017]. Nhưng chi phí T² của attention và nhu cầu suy luận tuần tự với bộ nhớ cố định đã mở ra một "thời kỳ phục hưng" của mô hình hồi quy từ năm 2023. Ý tưởng chung là thiết kế phép cập nhật trạng thái **tuyến tính theo trạng thái** để vừa huấn luyện song song bằng phép quét (parallel scan) như Transformer, vừa suy luận như RNN (Bảng 4.10).
+Từ năm 2017, Transformer gần như thay thế RNN trong xử lý ngôn ngữ nhờ huấn luyện song song [@vaswani2017]. Nhưng chi phí T² của attention và nhu cầu suy luận tuần tự với bộ nhớ cố định đã mở ra một "thời kỳ phục hưng" của mô hình hồi quy từ năm 2023. Ý tưởng chung là thiết kế phép cập nhật trạng thái **tuyến tính theo trạng thái** để vừa huấn luyện song song bằng phép quét (parallel scan) như Transformer, vừa suy luận như RNN (Bảng 4.14).
 
-Bảng 4.10. Một số hướng mô hình chuỗi mới (2022–2026).
+Bảng 4.14. Một số hướng mô hình chuỗi mới (2022–2026).
 | Mô hình | Năm, nơi công bố | Ý tưởng chính |
 |---|---|---|
 | S4 [@gu2022s4] | ICLR 2022 | Mô hình không gian trạng thái (SSM) có cấu trúc: hₜ = A hₜ₋₁ + B xₜ, yₜ = C hₜ; tính song song bằng tích chập |
@@ -413,4 +475,4 @@ Hai điểm đáng chú ý liên quan trực tiếp tới chương. Thứ nhất
 
 ## 4.11. Tiểu kết chương
 
-Chương đã trình bày mạng nơ-ron hồi quy từ trạng thái ẩn của SimpleRNN, BPTT và phân tích tích Jacobian giải thích tiêu biến, bùng nổ gradient, đến LSTM (bốn phương trình cổng, ô nhớ, trạng thái ẩn) và GRU, rồi đặt chúng cạnh CNN-1D và Transformer. Thí nghiệm nhớ xa tổng hợp cho thấy trực tiếp các hiện tượng lý thuyết: {{v:ch4.summary_memory}} Trên 19 chuỗi giá thật đến 04/12/2026, năm kiến trúc sâu đều không vượt dự báo ngây thơ một cách có ý nghĩa thống kê (R² ngoài mẫu tốt nhất {{v:ch4.best_test_r2}}, p DM ≥ {{v:ch4.min_p_deep}}; độ chính xác hướng tốt nhất {{v:ch4.best_dir_acc}} so với {{v:ch4.majority_acc}}). Đây là một phát hiện hợp lệ, nhất quán với giả thuyết thị trường hiệu quả, và là lý do chương nhấn mạnh quy trình đánh giá chặt: chia theo thời gian, chuẩn hóa bằng thống kê train, so với baseline và kiểm định ý nghĩa. Các hướng mới như Mamba, xLSTM và mô hình nền tảng chuỗi thời gian tiếp nối ý tưởng bộ nhớ có cổng của LSTM và là đối tượng phù hợp cho các nghiên cứu tiếp theo.
+Chương đã trình bày mạng nơ-ron hồi quy từ trạng thái ẩn của SimpleRNN, BPTT và phân tích tích Jacobian giải thích tiêu biến, bùng nổ gradient, đến LSTM (bốn phương trình cổng, ô nhớ, trạng thái ẩn) và GRU, rồi đặt chúng cạnh CNN-1D và Transformer. Thí nghiệm nhớ xa tổng hợp cho thấy trực tiếp các hiện tượng lý thuyết: {{v:ch4.summary_memory}} Trên 19 chuỗi giá thật đến 04/12/2026, năm kiến trúc sâu đều không vượt dự báo ngây thơ một cách có ý nghĩa thống kê (R² ngoài mẫu tốt nhất {{v:ch4.best_test_r2}}, p DM ≥ {{v:ch4.min_p_deep}}; độ chính xác hướng tốt nhất {{v:ch4.best_dir_acc}} so với {{v:ch4.majority_acc}}). Trong khi đó, LSTM sáu lớp, cài bằng NumPy, Keras và PyTorch với kết quả tương đương, có điểm kỹ năng {{v:deep.cgm.skill}} khi dự báo đường huyết và {{v:deep.pm25.skill}} với PM2.5 Hà Nội. Kết quả ở cổ phiếu là một phát hiện hợp lệ, nhất quán với giả thuyết thị trường hiệu quả, và là lý do chương nhấn mạnh quy trình đánh giá chặt: chia theo thời gian, chuẩn hóa bằng thống kê train, so với baseline và kiểm định ý nghĩa. Các hướng mới như Mamba, xLSTM và mô hình nền tảng chuỗi thời gian tiếp nối ý tưởng bộ nhớ có cổng của LSTM và là đối tượng phù hợp cho các nghiên cứu tiếp theo.

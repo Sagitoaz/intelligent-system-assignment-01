@@ -149,14 +149,14 @@ Describe the complete execution flow of your Multi-Agent System when a user asks
 :::answer
 **Trả lời ngắn.** Hệ thống có hai luồng. Hỏi bằng **hồ sơ** đi qua đủ bốn vai trò; hỏi bằng **câu hỏi tự do** đi qua điều phối, truy hồi tri thức và trả lời, còn mô hình dự đoán không được gọi.
 
-**Luồng hội chẩn (`POST /api/consult`, Hình 3.2).**
+**Luồng hội chẩn **(`POST /api/consult`, Hình 3.2).
 - *Điều phối*: Bác sĩ trưởng (`Clinic.consult`) giao việc theo thứ tự và quyết định mức cuối.
 - *Dự đoán*: Bác sĩ dữ liệu (MLP) trả ba xác suất và chỉ số nguy cơ r.
 - *Truy hồi tri thức*: Thủ thư tri thức chọn nút KG liên quan hồ sơ, lấy tối đa 3 đoạn tài liệu có URL.
 - Hộ lý an toàn chạy 10 luật; Bác sĩ phản biện kiểm tra chéo và có thể nâng mức sau tối đa 2 vòng; Huấn luyện viên gợi ý một ngày; Thư ký vẽ hình, bảng.
 - *Trả lời*: Bác sĩ trưởng ghép tiêu đề theo mức, lời khuyên, trích dẫn thành sự kiện `final`; giao diện phát lại cả cuộc hội chẩn.
 
-**Luồng hỏi đáp (`POST /api/ask`, Hình 3.3).**
+**Luồng hỏi đáp **(`POST /api/ask`, Hình 3.3).
 1. *Điều phối*: `AskEngine.ask()` làm sạch câu hỏi, chặn câu cấp cứu và câu hỏi chẩn đoán/liều thuốc cá nhân.
 2. *Truy hồi tri thức*: dịch thuật ngữ Việt–Anh, khớp nút KG và mở rộng bằng Cypher trên Neo4j, chấm BM25 + vector + điểm cộng KG, hợp nhất RRF; không đủ liên quan thì từ chối.
 3. *Trả lời*: Qwen2.5-1.5B viết lại từ 3 đoạn và phải qua kiểm tra bám nguồn; nếu không đạt thì trích nguyên văn. Kèm [n], URL và lời nhắc không thay thế bác sĩ.
@@ -164,3 +164,38 @@ Describe the complete execution flow of your Multi-Agent System when a user asks
 
 **Số liệu.** Hội chẩn đầy đủ qua HTTP mất trung vị {{v:p.e2e.consult50}} ms; một câu hỏi ở chế độ trích đoạn mất {{v:p.e2e.ask50}} ms (Mục 6.5). Tích hợp mô hình dự đoán vào luồng hỏi đáp (ví dụ trả lời "nguy cơ của tôi thế nào") là hướng phát triển, chưa cài đặt.
 :::
+
+## 3.6. Vết thực thi của ba ca: thường, khẩn và dữ liệu lỗi
+
+Ba ca dưới đây được chạy bằng `python -m project01.report.cases`; vết lưu ở `results/project01/cases.json`.
+
+**Ca thường.** Bác Minh, 52 tuổi, huyết áp cao, ít vận động, không có số đo đường huyết. Hồ sơ được đổi thành vectơ 17 số `{{v:p.case.normal.vector}}` (thứ tự như Bảng 2.2) rồi đi qua sáu agent.
+
+Bảng 3.2. Vết thực thi ca thường (rút gọn, bỏ các lượt giao việc).
+{{t:p.case.normal}}
+
+Mô hình ước lượng xác suất tiểu đường {{v:p.case.normal.pd}}, chỉ số nguy cơ {{v:p.case.normal.r}}, kết luận mức **{{v:p.case.normal.level}}**. Không luật nào kích hoạt. Phản biện chỉ ghi chú độ bất định vì hai lớp đầu có xác suất gần nhau.
+
+**Ca khẩn.** Anh Tuấn, 47 tuổi, tự thấy khỏe và có vận động, nhưng đường huyết đói 290 mg/dL kèm khát, tiểu nhiều, mệt.
+
+Bảng 3.3. Vết thực thi ca khẩn (rút gọn, bỏ các lượt giao việc).
+{{t:p.case.urgent}}
+
+Đây là ca cho thấy giá trị của hệ đa agent. Mô hình học sâu không có đường huyết trong đầu vào nên chỉ ước lượng {{v:p.case.urgent.pd}}; nếu dùng một mình, nó sẽ bỏ sót. Luật R1 bắt được số đo nguy hiểm, phản biện nêu mâu thuẫn, Thủ thư trích tài liệu, và mức cuối là **{{v:p.case.urgent.level}}** kèm lời khuyên đi khám trong ngày. Ca này cũng lộ một điểm yếu: Huấn luyện viên vẫn đưa ra lịch sinh hoạt từ mô phỏng, trong đó có bữa ăn nhẹ có đường, dù đường huyết đang rất cao. Lịch này không phù hợp cho ca khẩn; bản sau cần cho luật mức nguy hiểm chặn agent Huấn luyện viên (mục 7.4).
+
+**Dữ liệu lỗi.** Hồ sơ có tuổi ghi bằng chữ "năm mươi" bị chặn ngay ở bước chuẩn hóa: `{{v:p.case.bad.error}}`. Không agent nào được gọi; máy chủ trả mã 400 kèm thông báo.
+
+Bảng 3.4. Thời gian xử lý của từng agent trong hai ca (mili giây).
+{{t:p.case.timing}}
+
+## 3.7. Các quyết định thiết kế và lý do
+
+Bảng 3.5. Quyết định thiết kế, lý do và cái giá phải trả.
+| Quyết định | Phương án khác | Vì sao chọn | Cái giá |
+|---|---|---|---|
+| Điều phối tập trung | đấu thầu phi tập trung, phân cấp nhiều tầng | cần một nơi chịu trách nhiệm cuối cùng; thứ tự các bước phụ thuộc nhau | coordinator hỏng thì cả luồng dừng |
+| Luật an toàn được ghi đè mô hình | để mô hình tự quyết | bỏ sót người bệnh nguy hiểm hơn báo động nhầm; luật giải thích được | số báo động tăng |
+| Phản biện chỉ giữ hoặc nâng mức | cho phép hạ mức | không để một lập luận sai làm mất cảnh báo | nghiêng về thận trọng |
+| KG và tài liệu trong Neo4j, có bản dự phòng `kg.json` | chỉ dùng tệp; dùng thêm một cơ sở dữ liệu vector | truy vấn nhiều bước bằng Cypher, truy vết nguồn; vẫn chạy khi Neo4j tắt | phải giữ hai bản khớp nhau |
+| Trích nguyên văn là mặc định, Qwen là tùy chọn | luôn sinh bằng mô hình ngôn ngữ | không bịa, trả lời nhanh trên CPU | câu trả lời kém tự nhiên |
+| MLP viết suy luận bằng NumPy | nạp PyTorch khi phục vụ | khởi động nhanh, không cần thư viện nặng | phải tự kiểm tra khớp với bản huấn luyện |

@@ -36,7 +36,7 @@ Bảng 4.2. Các loại quan hệ.
 
 ![Hình 4.1. Lõi khái niệm tiểu đường trong Neo4j Browser (truy vấn MATCH (a:Concept)-[r]->(b:Concept) RETURN a, r, b).](../../../figures/neo4j/01_core_kg.png){w=15}
 
-**Hệ thống dùng KG như thế nào.** Mô-đun `project01/mas/neo4j_kb.py` kết nối Neo4j (thứ tự thử: biến môi trường, Docker trên máy, Neo4j Aura), tự nhận ra lược đồ và chạy ba loại truy vấn Cypher [@francis2018cypher]:
+**Hệ thống dùng KG như thế nào.** Trong bảy agent, **chỉ Thủ thư tri thức** đọc Neo4j. Agent này được gọi ở hai chỗ: khi hội chẩn (tìm bằng chứng cho hồ sơ) và ở tab Bản đồ tri thức, Hỏi bác sĩ (mở rộng câu hỏi). Mô-đun `project01/mas/neo4j_kb.py` kết nối Neo4j (thứ tự thử: biến môi trường, Docker trên máy, Neo4j Aura), tự nhận ra lược đồ và chạy ba loại truy vấn Cypher [@francis2018cypher]:
 
 1. **Nạp đồ thị** khi khởi động, dịch tên quan hệ về dạng nội bộ ngay trong Cypher:
 
@@ -164,3 +164,18 @@ Explain how RAG is integrated into your diabetes assistant. How does the system 
 
 **Kết quả.** Bộ câu kiểm tra an toàn: từ chối đúng {{v:p.safe.nohit}} câu ngoài phạm vi, {{v:p.safe.personal}} câu hỏi cá nhân, {{v:p.safe.emergency}} câu cấp cứu; câu trả lời trong phạm vi chứa đáp án ở {{v:p.ans.ref}} số câu (Mục 6.3). Điểm yếu: điểm cộng từ KG chưa cải thiện thứ hạng, và chế độ trích nguyên văn trả lời bằng tiếng Anh.
 :::
+
+## 4.3. Đường nối từ cơ sở tri thức tới RAG
+
+Cơ sở tri thức và RAG gặp nhau trong Neo4j: khái niệm và đoạn tài liệu là các nút của **cùng một đồ thị**, nên từ một câu hỏi có thể đi tới cả sự kiện lẫn bằng chứng. Tệp `neo4j_db/cypher_exam/Q28_Q47_kb_to_rag.cypher` viết đường đi này thành bốn bước.
+
+Bảng 4.7. Bốn bước từ câu hỏi tới ngữ cảnh, với câu "Which test is used to diagnose gestational diabetes?".
+| Bước | Cypher (rút gọn) | Kết quả |
+|---|---|---|
+| 1. Câu hỏi → khái niệm | `CALL db.index.fulltext.queryNodes('concept_names', $question)` | `disease:gestational`, `test:a1c`, `test:ogtt` |
+| 2. Khái niệm → sự kiện | `MATCH (d:Concept {id: $id})-[r]->(x:Concept) RETURN d.name, type(r), x.name, r.criterion` | gestational diabetes `DIAGNOSED_BY` Oral glucose tolerance test |
+| 3. Khái niệm → đoạn văn | `MATCH (s:Source)-[:HAS_PASSAGE]->(p:Passage)-[:MENTIONS]->(:Concept {id: $id})` xếp theo cosin với câu hỏi | 3 đoạn của NIDDK kèm URL |
+| 4. Gộp | `collect(...)` hai danh sách | sự kiện và bằng chứng cho mô hình ngôn ngữ |
+
+Hai nguồn bổ sung cho nhau: sự kiện ngắn, chính xác, có tiêu chí trên cạnh; đoạn văn có lời giải thích để trích dẫn. Bản đang chạy của Project 01 dùng bước 1 và 3 cùng việc mở rộng láng giềng (mục 4.1); việc đưa **sự kiện** vào lời dặn của mô hình ngôn ngữ được đo bằng thí nghiệm riêng ở mục 5.9.3 của tiểu luận và là hướng nâng cấp tiếp theo của project.
+

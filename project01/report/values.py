@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 
 from common.paths import RESULTS, ROOT
+from project01.report.cases import case_values
 from tieuluan.report.fmt import md_table, vn, vn_int, vn_pct
 
 RES = RESULTS / "project01"
@@ -317,7 +318,7 @@ def compare_values(v: dict, t: dict) -> None:
 
 def values() -> tuple[dict, dict]:
     v, t = {}, {}
-    for fn in (dl_values, kb_values, system_values, scenario_values, compare_values, cypher_values, trace_values):
+    for fn in (dl_values, kb_values, system_values, scenario_values, compare_values, cypher_values, trace_values, case_values):
         fn(v, t)
     return v, t
 

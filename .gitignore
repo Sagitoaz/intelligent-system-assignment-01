@@ -114,6 +114,10 @@ models/tieuluan/ch3_cnn/large/
 figures/equations/
 models/tieuluan/
 data/processed/stocks_daily_2015_2026.csv
+data/processed/cgmacros_glucose_15min.csv
+
+# Tài liệu của người khác, chỉ để đọc trên máy
+Tham khảo/
 results/project01/ask_embeddings.npy
 
 # Bản Markdown đọc/học của hai báo cáo (sinh bằng python -m reporting.to_markdown)

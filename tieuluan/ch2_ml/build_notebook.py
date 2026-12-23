@@ -1,7 +1,7 @@
 """Sinh và chạy notebook Chương 2: notebooks/tieuluan/ch2_hoc_may.ipynb
 
 Notebook nạp kết quả và mô hình đã lưu (results/, models/), chỉ huấn luyện lại các phiên bản nhỏ để minh họa,
-nên chạy xong trong vài phút. Cần chạy trước các thí nghiệm: exp_house, exp_diabetes, exp_mlp, exp_training, deploy.
+nên chạy xong trong vài phút. Cần chạy trước các thí nghiệm: exp_house, exp_diabetes, exp_mlp, exp_deep, exp_training, deploy.
 Chạy:  python -m tieuluan.ch2_ml.build_notebook
 """
 
@@ -55,7 +55,7 @@ from tieuluan.ch2_ml.models import (NumpyMLP, he_init, gradient_check, classific
 set_threads(3)
 pd.set_option("display.max_colwidth", 80)
 R = {name: json.loads((OUT / f"{name}.json").read_text(encoding="utf-8"))
-     for name in ("house", "diabetes", "mlp_three", "training", "deploy", "summary")}
+     for name in ("house", "diabetes", "deep_brfss", "deep_nhanes", "deep_house", "training", "deploy", "summary")}
 FIG = "figures/tieuluan/ch2_ml/"
 print("Đã nạp:", list(R))
 """),
@@ -142,25 +142,43 @@ print(f"p = {p:.3f}, L = {loss:.3f}, dL/dw = {delta * x:.3f} -> w = {w2:.4f}, L 
 print("Kiểm tra gradient:", gradient_check())
 """),
     ("md", """
-Kiến trúc MLP dùng cho tiểu đường: 52 đặc trưng → 32 → 16 → 1 (sigmoid). Đếm số tham số (trọng số + bias) của từng lớp:
+Mạng **sáu lớp có tham số** cho tiểu đường: 52 → 64 → 64 → 32 → 32 → 16 → 1, là hợp của các hàm
+`f = σ ∘ L6 ∘ R ∘ L5 ∘ R ∘ L4 ∘ R ∘ L3 ∘ R ∘ L2 ∘ R ∘ L1` (L: tuyến tính, R: ReLU, σ: sigmoid).
+Ô dưới đếm tham số từng lớp, rồi **tự ghép các hàm** và kiểm tra rằng kết quả trùng với `NumpyMLP`.
 """),
     ("code", """
 M, pre = diabetes_matrices(split, common=False)
-sizes = [M["train"].shape[1], 32, 16, 1]
-for (W, bias), name in zip(he_init(sizes), ["lớp ẩn 1", "lớp ẩn 2", "lớp ra"]):
-    print(f"{name}: W {W.shape}, b {bias.shape} -> {W.size + bias.size} tham số")
+sizes = [M["train"].shape[1], 64, 64, 32, 32, 16, 1]
+for k, (W, bias) in enumerate(he_init(sizes), 1):
+    print(f"L{k}: W {W.shape}, b {bias.shape} -> {W.size + bias.size} tham số")
 print("Tổng:", sum(W.size + bias.size for W, bias in he_init(sizes)))
-display(Image(FIG + "ch2_ann.png", width=650))
+
+linear = lambda W, b: (lambda a: a @ W + b)                 # hàm L
+relu = lambda z: np.maximum(z, 0)                           # hàm R
+sigmoid = lambda z: 1 / (1 + np.exp(-z))                    # hàm σ
+functions = []
+for W, bias in he_init(sizes):
+    functions += [linear(W, bias), relu]
+functions[-1] = sigmoid                                     # sau L6 là σ thay cho R
+a = M["test"][:5].astype(np.float64)
+for g in functions:                                         # hợp các hàm: đầu ra của hàm trước là đầu vào của hàm sau
+    a = g(a)
+print("Hợp các hàm:", a.ravel().round(6))
+print("NumpyMLP   :", NumpyMLP(sizes, params=he_init(sizes)).predict(M["test"][:5].astype(np.float64)).round(6))
+display(Image(FIG + "ch2_chain.png", width=900))
 """),
     ("md", """
-## 5. Một MLP, ba cách cài (câu 5)
+## 5. Mạng sáu lớp, ba cách cài, ba bộ dữ liệu (câu 5)
 
-Thí nghiệm đầy đủ (100 nghìn người, 12 epoch, cả Keras) nằm trong `exp_mlp.py`; kết quả ở bảng dưới.
+Thí nghiệm đầy đủ (NumPy, Keras, PyTorch trên BRFSS, NHANES và giá nhà) nằm trong `exp_deep.py`; kết quả ở bảng dưới.
 Ô tiếp theo chạy lại phiên bản nhỏ (20 nghìn người, 3 epoch) với NumPy và PyTorch, **chung trọng số khởi tạo và
 thứ tự lô**: hai bản cho xác suất gần như trùng nhau.
 """),
     ("code", """
-display(pd.DataFrame(R["mlp_three"]["runs"]).T[["test_auc", "test_pr_auc", "max_abs_diff_vs_numpy", "seconds"]])
+for name in ("deep_brfss", "deep_nhanes", "deep_house"):
+    runs = pd.DataFrame({**R[name]["runs"], **R[name]["baselines"]}).T
+    print(name)
+    display(runs[["r2_log", "mape", "seconds"] if name == "deep_house" else ["auc", "pr_auc", "seconds"]])
 
 rng = np.random.default_rng(0)
 idx = rng.choice(len(M["train"]), 20_000, replace=False)

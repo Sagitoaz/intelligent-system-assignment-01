@@ -99,7 +99,7 @@ def node_values(v: dict, t: dict) -> None:
         for c, x in zip(classes, pcs):
             v[f"ch6.pc.{SHORT[m]}.{CLASS_KEY[c]}"] = vn(x)
     g = load("graph")["settings"]["random4"]
-    pc_rows.append(["Độ thuần nhất cạnh của lớp (Bảng 6.4)"] + [vn(h) for h in g["per_class_homophily"]])
+    pc_rows.append(["Độ thuần nhất cạnh của lớp (Bảng 6.5)"] + [vn(h) for h in g["per_class_homophily"]])
     t["ch6.perclass"] = md_table(["Phương pháp"] + classes, pc_rows)
     tm = node["temporal3"]["runs"]
     v["ch6.gat_mlp_ratio"] = vn(np.mean([r["methods"]["GAT"]["seconds"] for r in tm]) /

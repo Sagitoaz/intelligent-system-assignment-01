@@ -476,9 +476,9 @@ class Writer:
                 self.picture(path, m[1], float(m[3]) if m[3] else 15.5)
                 i += 1
                 continue
-            if re.match(r"^Bảng\s+[\dA-Z]+\.\d+\.", s) and i + 1 < len(lines) and lines[i + 1].strip().startswith("|"):
-                caption = s
-                i += 1
+            if re.match(r"^Bảng\s+[\dA-Z]+\.\d+\.", s) and "".join(lines[i + 1:i + 3]).strip().startswith("|"):
+                caption = s                                  # chú thích có thể cách bảng một dòng trống
+                i += 1 if lines[i + 1].strip() else 2
                 rows = []
                 while i < len(lines) and lines[i].strip().startswith("|"):
                     cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]

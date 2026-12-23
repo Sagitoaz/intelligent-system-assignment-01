@@ -1,0 +1,537 @@
+{
+ "ch1": {
+  "rules": [
+   {
+    "set": "BRFSS 2025",
+    "n_test": 95834,
+    "method": "Luật: từ 3 yếu tố",
+    "auc": 0.7461790194468026,
+    "alarm": 0.3646200722081933,
+    "recall": 0.7004526807186306,
+    "precision": 0.2834044014537962
+   },
+   {
+    "set": "BRFSS 2025",
+    "n_test": 95834,
+    "method": "Hồi quy logistic",
+    "auc": 0.756458719855432,
+    "alarm": 0.4181814387378175,
+    "recall": 0.759230442778328,
+    "precision": 0.2678411019063779
+   },
+   {
+    "set": "NHANES 2021–2023",
+    "n_test": 1731,
+    "method": "Luật: từ 3 yếu tố",
+    "auc": 0.7431285503421746,
+    "alarm": 0.2784517619872906,
+    "recall": 0.5791139240506329,
+    "precision": 0.3796680497925311
+   },
+   {
+    "set": "NHANES 2021–2023",
+    "n_test": 1731,
+    "method": "Hồi quy logistic",
+    "auc": 0.7526177483562195,
+    "alarm": 0.2784517619872906,
+    "recall": 0.5791139240506329,
+    "precision": 0.3796680497925311
+   }
+  ],
+  "bands": {
+   "bình thường (< 5,7%)": 0.6013525229755505,
+   "tiền tiểu đường (5,7–6,4%)": 0.27362580197676434,
+   "tiểu đường (≥ 6,5%)": 0.1250216750476851
+  },
+  "n_brfss": 319444,
+  "n_nhanes": 5767,
+  "cols_brfss": 23,
+  "cols_nhanes": 32,
+  "rate_brfss": 0.1475219443783574,
+  "undiagnosed": 233,
+  "age_min": 0.013759261041085345,
+  "age_max": 0.23799415367483295,
+  "sample_brfss": [
+   [
+    "70-74",
+    "female",
+    "34.33",
+    "1.0",
+    "0.0",
+    "yes"
+   ],
+   [
+    "75-79",
+    "female",
+    "31.62",
+    "1.0",
+    "1.0",
+    "yes"
+   ],
+   [
+    "65-69",
+    "female",
+    "19.37",
+    "0.0",
+    "1.0",
+    "no"
+   ],
+   [
+    "50-54",
+    "male",
+    "26.87",
+    "0.0",
+    "1.0",
+    "no"
+   ]
+  ],
+  "sample_nhanes": [
+   [
+    "38",
+    "female",
+    "24.0",
+    "5.3",
+    "95.0",
+    "normal"
+   ],
+   [
+    "32",
+    "female",
+    "36.6",
+    "5.9",
+    "87.0",
+    "prediabetes"
+   ],
+   [
+    "73",
+    "female",
+    "49.6",
+    "5.4",
+    "104.0",
+    "prediabetes"
+   ],
+   [
+    "70",
+    "female",
+    "26.0",
+    "5.4",
+    "100.0",
+    "prediabetes"
+   ]
+  ]
+ },
+ "ch2": {
+  "n_nhanes": 5767,
+  "rate_nhanes": 0.1824172013178429,
+  "sample_house": [
+   [
+    "Levittown",
+    "Pennsylvania",
+    "4.0",
+    "3.0",
+    "2240.0",
+    "for_sale",
+    "430000.0"
+   ],
+   [
+    "Hyannis",
+    "Massachusetts",
+    "3.0",
+    "2.0",
+    "2372.0",
+    "for_sale",
+    "549000.0"
+   ],
+   [
+    "Absecon",
+    "New Jersey",
+    "2.0",
+    "2.0",
+    "1029.0",
+    "for_sale",
+    "102900.0"
+   ]
+  ],
+  "sample_nhanes": [
+   [
+    "33",
+    "female",
+    "27.6",
+    "88.3",
+    "129.7",
+    "4.9",
+    "0"
+   ],
+   [
+    "75",
+    "female",
+    "33.2",
+    "112.6",
+    "114.7",
+    "5.0",
+    "0"
+   ],
+   [
+    "69",
+    "male",
+    "23.6",
+    "100.7",
+    "113.0",
+    "8.9",
+    "1"
+   ],
+   [
+    "38",
+    "male",
+    "36.6",
+    "130.0",
+    "140.7",
+    "9.8",
+    "1"
+   ]
+  ],
+  "bmi_median": [
+   27.7,
+   32.2
+  ]
+ },
+ "ch3": {
+  "Fashion-MNIST": {
+   "counts": [
+    7000,
+    7000,
+    7000,
+    7000,
+    7000,
+    7000,
+    7000,
+    7000,
+    7000,
+    7000
+   ],
+   "mean": 0.2877920693277311,
+   "std": 0.3532739398010424,
+   "classes": [
+    "Áo phông",
+    "Quần dài",
+    "Áo len",
+    "Váy liền",
+    "Áo khoác",
+    "Dép quai",
+    "Áo sơ mi",
+    "Giày thể thao",
+    "Túi xách",
+    "Bốt cổ ngắn"
+   ],
+   "shape": [
+    1,
+    28,
+    28
+   ],
+   "row": [
+    123,
+    67,
+    85,
+    66,
+    124,
+    84,
+    121,
+    98
+   ],
+   "label": "Túi xách"
+  },
+  "CIFAR-10": {
+   "counts": [
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000,
+    6000
+   ],
+   "mean": 0.4754227705014297,
+   "std": 0.24905924844763808,
+   "classes": [
+    "máy bay",
+    "ô tô",
+    "chim",
+    "mèo",
+    "hươu",
+    "chó",
+    "ếch",
+    "ngựa",
+    "tàu thủy",
+    "xe tải"
+   ],
+   "shape": [
+    3,
+    32,
+    32
+   ],
+   "row": [
+    66,
+    126,
+    83,
+    107,
+    129,
+    119,
+    131,
+    149
+   ],
+   "label": "ô tô"
+  },
+  "DermaMNIST": {
+   "counts": [
+    327,
+    514,
+    1099,
+    115,
+    1113,
+    6705,
+    142
+   ],
+   "mean": 0.6228311174469788,
+   "std": 0.18284541042446945,
+   "classes": [
+    "Dày sừng quang hóa",
+    "Ung thư biểu mô tế bào đáy",
+    "Tổn thương dạng dày sừng lành tính",
+    "U xơ da",
+    "U hắc tố (melanoma)",
+    "Nốt ruồi sắc tố",
+    "Tổn thương mạch máu"
+   ],
+   "shape": [
+    3,
+    28,
+    28
+   ],
+   "row": [
+    167,
+    167,
+    168,
+    177,
+    192,
+    206,
+    211,
+    209
+   ],
+   "label": "Dày sừng quang hóa"
+  }
+ },
+ "ch4": {
+  "cgm": {
+   "n": 46217,
+   "people": 45,
+   "ac": 0.7997834360669657,
+   "floor": 0.02030510704207422,
+   "sample": [
+    127.3,
+    129.4,
+    122.9,
+    111.2,
+    99.3,
+    94.8,
+    96.2,
+    97.3
+   ],
+   "subject": 3,
+   "groups": {
+    "khỏe mạnh": {
+     "people": 15,
+     "mean": 84.50981587051962,
+     "sd": 25.286544515303323
+    },
+    "tiền tiểu đường": {
+     "people": 16,
+     "mean": 106.34426660150284,
+     "sd": 30.527076347062753
+    },
+    "tiểu đường": {
+     "people": 14,
+     "mean": 136.75443888393775,
+     "sd": 47.80878077008676
+    }
+   }
+  },
+  "pm25": {
+   "n": 38393,
+   "mean": 44.83328992264215,
+   "sd": 27.766297082083103,
+   "max": 232.8,
+   "ac": 0.570293507141123,
+   "sample": [
+    74.3,
+    70.3,
+    62.9,
+    58.9,
+    53.3,
+    46.1,
+    36.7,
+    33.5
+   ],
+   "over50": 0.330625
+  },
+  "stocks": {
+   "n": 56588,
+   "sd": 1.7847513009946898,
+   "ac": -0.04462017461491985,
+   "kurt": 14.80326194954912,
+   "sample": [
+    -1.7223,
+    -3.4238999999999997,
+    2.4973,
+    3.7407999999999997,
+    -1.5233999999999999,
+    -1.1025,
+    1.1025,
+    2.5975
+   ]
+  }
+ },
+ "ch56": {
+  "primekg": {
+   "nodes": 1457,
+   "edges": 5820,
+   "types": {
+    "Pathway": 559,
+    "Gene": 428,
+    "Phenotype": 308,
+    "Compound": 78,
+    "Exposure": 70,
+    "Disease": 14
+   },
+   "relations": {
+    "INTERACTS_WITH": 2304,
+    "CAUSES_SIDE_EFFECT": 1627,
+    "PARTICIPATES_IN": 955,
+    "TARGETS": 464,
+    "ASSOCIATES": 269,
+    "LINKED_TO": 81,
+    "TREATS": 53,
+    "CONTRAINDICATED_FOR": 46,
+    "RELATED_TO": 13,
+    "HAS_PHENOTYPE": 7,
+    "OFF_LABEL_FOR": 1
+   },
+   "mean_degree": 7.9890185312285515,
+   "median_degree": 1.0,
+   "hub": [
+    "type 2 diabetes mellitus",
+    343
+   ],
+   "sample": [
+    [
+     "Troglitazone",
+     "Compound",
+     "TREATS",
+     "type 2 diabetes mellitus",
+     "Disease"
+    ],
+    [
+     "Dichlorophen",
+     "Compound",
+     "CONTRAINDICATED_FOR",
+     "type 2 diabetes mellitus",
+     "Disease"
+    ],
+    [
+     "Etretinate",
+     "Compound",
+     "TARGETS",
+     "CRABP1",
+     "Gene"
+    ]
+   ]
+  },
+  "pubmed": {
+   "n": 19492,
+   "topics": {
+    "Type 2": 7333,
+    "Type 1": 6804,
+    "Gestational": 3713,
+    "Prediabetes": 1642
+   },
+   "sample": [
+    "42762711",
+    "Gestational",
+    "2027",
+    "Cord blood 25(OH)D in high-risk pregnancies: An ANCOVA-based analysis in hypertensive disorders, severe anaemi"
+   ]
+  },
+  "medquad": {
+   "n": 345,
+   "median_words": 206.0,
+   "sample": [
+    "exams and tests",
+    "How to diagnose Diabetic mastopathy ?",
+    "How is diabetic mastopathy diagnosed? The diagnosis of diabetic mastopathy should be considered in patients with long-standing ins"
+   ]
+  }
+ },
+ "ch7": {
+  "n": 4738,
+  "counts": [
+   2273,
+   1086,
+   505,
+   401,
+   216,
+   257
+  ],
+  "states": [
+   "Bình thường (A1C < 5,7%), BMI < 30",
+   "Bình thường (A1C < 5,7%), BMI ≥ 30",
+   "Tiền TĐ nhẹ (5,7–5,9%), BMI < 30",
+   "Tiền TĐ nhẹ (5,7–5,9%), BMI ≥ 30",
+   "Tiền TĐ nặng (6,0–6,4%), BMI < 30",
+   "Tiền TĐ nặng (6,0–6,4%), BMI ≥ 30"
+  ],
+  "policy": [
+   "Tư vấn lối sống nhẹ",
+   "Tư vấn lối sống nhẹ",
+   "Chương trình lối sống tích cực",
+   "Chương trình lối sống tích cực",
+   "Chương trình lối sống tích cực",
+   "Chương trình lối sống tích cực"
+  ],
+  "sample": [
+   [
+    "66",
+    "nam",
+    "5,7",
+    "29,4",
+    "Tiền TĐ nhẹ (5,7–5,9%), BMI < 30",
+    "Chương trình lối sống tích cực"
+   ],
+   [
+    "53",
+    "nữ",
+    "5,4",
+    "36,9",
+    "Bình thường (A1C < 5,7%), BMI ≥ 30",
+    "Tư vấn lối sống nhẹ"
+   ],
+   [
+    "43",
+    "nam",
+    "5,5",
+    "23,8",
+    "Bình thường (A1C < 5,7%), BMI < 30",
+    "Tư vấn lối sống nhẹ"
+   ],
+   [
+    "59",
+    "nữ",
+    "5,4",
+    "36,3",
+    "Bình thường (A1C < 5,7%), BMI ≥ 30",
+    "Tư vấn lối sống nhẹ"
+   ]
+  ]
+ }
+}

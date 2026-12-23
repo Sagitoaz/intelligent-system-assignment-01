@@ -77,7 +77,7 @@ for scenario, kw in {"không lỗi": {}, "25% agent hỏng": {"crash_fraction": 
 pd.DataFrame(rows).round(2)
 """),
     ("md", """
-Kết quả đầy đủ (100 seed, thêm thí nghiệm theo quy mô tới 96 agent) đã lưu sẵn; hình dưới là Hình 7.3 của báo cáo:
+Kết quả đầy đủ (100 seed, thêm thí nghiệm theo quy mô tới 96 agent) đã lưu sẵn; hình dưới là Hình 7.4 của báo cáo:
 khi hệ lớn, coordinator tập trung thành nút cổ chai, phi tập trung tốn thông điệp gấp nhiều lần.
 """),
     ("code", """

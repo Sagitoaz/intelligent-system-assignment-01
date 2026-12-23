@@ -1,0 +1,112 @@
+[
+ {
+  "title": "B1 – Liên kết câu hỏi với khái niệm trong KB bằng chỉ mục full-text",
+  "explain": "",
+  "cypher": "CALL db.index.fulltext.queryNodes('concept_names', $question) YIELD node, score\nWHERE node:Concept\nRETURN node.id AS ma, node.name AS ten, node.name_vi AS ten_vi, round(score, 2) AS diem\nORDER BY score DESC LIMIT 5",
+  "ms": 74.8,
+  "rows": [
+   {
+    "ma": "disease:gestational",
+    "ten": "gestational diabetes",
+    "ten_vi": "Tiểu đường thai kỳ",
+    "diem": 1.71
+   },
+   {
+    "ma": "test:a1c",
+    "ten": "A1C test",
+    "ten_vi": "Xét nghiệm A1C",
+    "diem": 1.71
+   },
+   {
+    "ma": "test:ogtt",
+    "ten": "Oral glucose tolerance test",
+    "ten_vi": "Nghiệm pháp dung nạp glucose (OGTT)",
+    "diem": 1.18
+   },
+   {
+    "ma": "risk:hx_gdm",
+    "ten": "History of gestational diabetes",
+    "ten_vi": "Từng bị tiểu đường thai kỳ",
+    "diem": 1.18
+   }
+  ]
+ },
+ {
+  "title": "B2 – Sự kiện trong KB: các bộ ba quanh khái niệm, kèm tiêu chí ghi trên cạnh",
+  "explain": "",
+  "cypher": "MATCH (d:Concept {id: 'disease:gestational'})-[r]->(x:Concept)\nRETURN d.name AS chu_ngu, type(r) AS vi_ngu, x.name AS tan_ngu, r.criterion AS tieu_chi",
+  "ms": 63.9,
+  "rows": [
+   {
+    "chu_ngu": "gestational diabetes",
+    "vi_ngu": "IS_A",
+    "tan_ngu": "Diabetes",
+    "tieu_chi": null
+   },
+   {
+    "chu_ngu": "gestational diabetes",
+    "vi_ngu": "DIAGNOSED_BY",
+    "tan_ngu": "Oral glucose tolerance test",
+    "tieu_chi": "theo ngưỡng thai kỳ"
+   }
+  ]
+ },
+ {
+  "title": "B3 – Bằng chứng: đoạn văn nhắc tới khái niệm, xếp theo độ gần nghĩa với câu hỏi",
+  "explain": "",
+  "cypher": "MATCH (s:Source)-[:HAS_PASSAGE]->(p:Passage)-[:MENTIONS]->(:Concept {id: 'disease:gestational'})\nWITH s, p, vector.similarity.cosine(p.embedding, $question_vector) AS diem\nRETURN p.id AS doan, p.title AS tieu_de, round(diem, 3) AS diem, s.url AS nguon\nORDER BY diem DESC LIMIT 3",
+  "ms": 127.4,
+  "rows": [
+   {
+    "doan": "passage:ndep-principles-pdf:10",
+    "tieu_de": "Guiding Principles for the Care of People with or at Risk for Diabetes",
+    "diem": 0.869,
+    "nguon": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf"
+   },
+   {
+    "doan": "passage:ndep-principles-pdf:20",
+    "tieu_de": "Guiding Principles for the Care of People with or at Risk for Diabetes",
+    "diem": 0.863,
+    "nguon": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf"
+   },
+   {
+    "doan": "passage:gestational-diabetes:20",
+    "tieu_de": "Gestational Diabetes",
+    "diem": 0.855,
+    "nguon": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/gestational/all-content"
+   }
+  ]
+ },
+ {
+  "title": "B4 – Gộp: một câu Cypher trả về sự kiện và bằng chứng cho RAG",
+  "explain": "",
+  "cypher": "MATCH (d:Concept {id: 'disease:gestational'})\nCALL (d) {\n  MATCH (d)-[r]->(x:Concept)\n  RETURN collect(d.name + ' ' + type(r) + ' ' + x.name + coalesce(' (' + r.criterion + ')', '')) AS su_kien\n}\nCALL (d) {\n  MATCH (s:Source)-[:HAS_PASSAGE]->(p:Passage)-[:MENTIONS]->(d)\n  WITH s, p, vector.similarity.cosine(p.embedding, $question_vector) AS diem ORDER BY diem DESC LIMIT 3\n  RETURN collect({doan: p.id, tieu_de: p.title, nguon: s.url}) AS bang_chung\n}\nRETURN d.name AS khai_niem, su_kien, bang_chung",
+  "ms": 227.6,
+  "rows": [
+   {
+    "khai_niem": "gestational diabetes",
+    "su_kien": [
+     "gestational diabetes IS_A Diabetes",
+     "gestational diabetes DIAGNOSED_BY Oral glucose tolerance test (theo ngưỡng thai kỳ)"
+    ],
+    "bang_chung": [
+     {
+      "nguon": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+      "doan": "passage:ndep-principles-pdf:10",
+      "tieu_de": "Guiding Principles for the Care of People with or at Risk for Diabetes"
+     },
+     {
+      "nguon": "https://www.niddk.nih.gov/-/media/Files/Health-Information/Health-Professionals/Diabetes/health-care-professionals/Guiding-Principles.pdf",
+      "doan": "passage:ndep-principles-pdf:20",
+      "tieu_de": "Guiding Principles for the Care of People with or at Risk for Diabetes"
+     },
+     {
+      "nguon": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/gestational/all-content",
+      "doan": "passage:gestational-diabetes:20",
+      "tieu_de": "Gestational Diabetes"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -80,7 +80,7 @@ display(Image(FIG / "ch3_conv_example.png", width=900))
 ## 2. Kiến trúc CNN nhỏ – câu 11
 
 Conv(1→8, 3×3) – ReLU – MaxPool – Conv(8→16, 3×3) – ReLU – MaxPool – Dense(784→10).
-Ô dưới in kích thước tensor sau từng lớp (chạy thử một ảnh giả) và số tham số; so với Bảng 3.2 trong báo cáo.
+Ô dưới in kích thước tensor sau từng lớp (chạy thử một ảnh giả) và số tham số; so với Bảng 3.3 trong báo cáo.
 """),
     ("code", """
 from tieuluan.ch3_cnn.models import SmallCNN, count_params
@@ -124,26 +124,31 @@ print(f"1 epoch trên 3.000 ảnh mất {time.perf_counter() - start:.1f} giây"
     ("md", """
 ## 4. Ba cách cài đặt và CNN so với MLP – câu 13
 
-Kết quả đầy đủ (20.000 ảnh, 5 epoch, cùng khởi tạo và cùng thứ tự lô cho NumPy, Keras, PyTorch) được nạp từ
-`fashion.json`. Sau đó là bảng CNN so với MLP và phép thử dịch ảnh: CNN giữ độ chính xác tốt hơn khi vật bị dịch.
-Cuối cùng nạp lại mô hình Keras đã lưu (định dạng `.keras`) để kiểm tra trên tập test.
+CNN **sáu lớp có tham số** là hợp của các hàm `softmax ∘ D6 ∘ R ∘ D5 ∘ F ∘ P ∘ R ∘ C4 ∘ R ∘ C3 ∘ P ∘ R ∘ C2 ∘ R ∘ C1`.
+Ô dưới cho một lô ảnh đi qua từng hàm và in kích thước, so gradient tự viết với PyTorch, rồi đọc kết quả đầy đủ trên
+ba bộ ảnh (`exp_deep.py`). Sau đó là bảng CNN so với MLP và phép thử dịch ảnh: CNN giữ độ chính xác tốt hơn khi vật bị dịch.
 """),
     ("code", """
+from tieuluan.ch3_cnn.exp_deep import DeepCNN, gradient_gap
+deep = DeepCNN(1, 28, 10)
+a = x[:4]
+print("x".ljust(10), a.shape)
+for layer in deep.layers:                              # hợp các hàm: đi lần lượt qua từng hàm
+    a = layer.forward(a)
+    print(type(layer).__name__.ljust(10), a.shape)
+print("Tổng tham số:", deep.n_params(), "| lệch gradient lớn nhất so với PyTorch:", gradient_gap(deep, x[:32], y[:32]))
+display(Image(FIG / "ch3_chain.png", width=900))
+for name in ("fashion", "cifar", "derma"):
+    res = load(f"deep_{name}")
+    print(name)
+    display(pd.DataFrame({**res["runs"], **res["baselines"]}).T[["accuracy", "macro_f1", "seconds"]])
+display(Image(FIG / "ch3_deep_curves.png", width=900))
+
 r = load("fashion")
-ti = r["three_impl"]
-display(pd.DataFrame({k: {"ĐCX kiểm tra": ti[k]["test_acc"], "giây/epoch (trung vị)": np.median(ti[k]["seconds"])}
-                      for k in ("numpy", "keras", "pytorch")}).T.round(4))
 rows = {k: {"tham số": v["n_params"], "ĐCX kiểm tra": v["test"]["acc"], **{f"dịch {s} px": v["shift_acc"][s] for s in "1234"}}
         for k, v in r["cnn_vs_mlp"].items() if k != "normalizer"}
 display(pd.DataFrame(rows).T.round(3))
 display(Image(FIG / "ch3_shift.png", width=650))
-
-import os
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-import keras
-km = keras.models.load_model(MOD / "fashion_keras_cnn.keras")
-xt = d["test"][0].astype(np.float32).transpose(0, 2, 3, 1) / 255
-print("Mô hình Keras nạp lại – ĐCX kiểm tra:", (km.predict(xt, verbose=0).argmax(1) == d["test"][1]).mean())
 """),
     ("md", """
 ## 5. CIFAR-10: kiến trúc, đặc trưng phân cấp, Grad-CAM – câu 13
@@ -160,7 +165,7 @@ display(Image(FIG / "ch3_cifar_curves.png", width=900))
 """),
     ("md", """
 Ô dưới nạp mô hình C đã huấn luyện, in vùng tiếp nhận của ba khối và vẽ **Grad-CAM** cho 6 ảnh kiểm tra đầu tiên:
-vùng đỏ là nơi mạng "nhìn" để đưa ra dự đoán. Hình cuối là các mảnh ảnh làm từng kênh kích hoạt mạnh nhất (Hình 3.9 trong báo cáo).
+vùng đỏ là nơi mạng "nhìn" để đưa ra dự đoán. Hình cuối là các mảnh ảnh làm từng kênh kích hoạt mạnh nhất (Hình 3.11 trong báo cáo).
 """),
     ("code", """
 from tieuluan.ch3_cnn.data import CIFAR_CLASSES

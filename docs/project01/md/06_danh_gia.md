@@ -68,9 +68,19 @@ Các agent ra quyết định đều rất nhanh: dự đoán {{v:p.lat.predicto
 
 **Kiểm thử tự động.** Các tệp `tests/test_project01*.py` kiểm tra hợp đồng dữ liệu của mô hình, luật an toàn, tính nhất quán KG, đồ thị đọc từ Neo4j khớp bản tệp, kịch bản hội chẩn và tranh luận tối đa hai vòng, chặn câu hỏi nguy hiểm, xuất PDF, độ tin cậy; toàn bộ đều qua sau khi nâng cấp dữ liệu lên BRFSS 2025.
 
+Bảng 6.4. Bộ kiểm thử tự động của project (chạy bằng `python -m pytest tests -k project01`).
+| Tệp | Số ca | Kiểm tra gì |
+|---|---|---|
+| `test_project01.py` | 8 | hợp đồng dữ liệu của mô hình, luật an toàn, kịch bản hội chẩn, tệp tĩnh |
+| `test_project01_ask.py` | 11 | truy hồi, từ chối câu ngoài phạm vi, câu hỏi cá nhân, cấp cứu, trích dẫn |
+| `test_project01_critic.py` | 6 | bốn phép thử của phản biện, tranh luận tối đa hai vòng, không hạ mức |
+| `test_project01_neo4j.py` | 9 | đồ thị trên Neo4j khớp bản tệp, tự chuyển dự phòng |
+| `test_project01_followup.py` | 6 | hàng đợi ưu tiên, theo dõi 14 ngày |
+| `test_project01_stt.py`, `_pdf.py`, `_trust.py` | 7, 3, 5 | giọng nói, xuất PDF, số liệu độ tin cậy |
+
 ## 6.7. Tổng hợp
 
-Bảng 6.4. Tóm tắt kết quả đánh giá.
+Bảng 6.5. Tóm tắt kết quả đánh giá.
 
 | Khía cạnh | Kết quả chính | Nhận định |
 |---|---|---|
@@ -86,7 +96,7 @@ How do you evaluate your Multi-Agent System? Discuss the evaluation of the Deep 
 :::
 
 :::answer
-**Trả lời ngắn.** Đánh giá theo sáu khía cạnh, mỗi khía cạnh một phép đo tự động (`project01/report/measure.py`, kết quả ở `results/project01/`), tổng hợp trong Bảng 6.4.
+**Trả lời ngắn.** Đánh giá theo sáu khía cạnh, mỗi khía cạnh một phép đo tự động (`project01/report/measure.py`, kết quả ở `results/project01/`), tổng hợp trong Bảng 6.5.
 
 1. **Mô hình học sâu** – tập kiểm tra BRFSS 2025 ({{v:p.dl.test_rows}} hồ sơ): AUC {{v:p.dl.auc}}, macro-F1 {{v:p.dl.f1}}, accuracy {{v:p.dl.acc}} (thấp hơn baseline "luôn không bệnh" {{v:p.dl.always_none}} nhưng baseline đó bỏ sót mọi ca); recall tiểu đường {{v:p.dl.recall_diabetes}}, tiền tiểu đường {{v:p.dl.recall_pre}}; kiểm định năm 2024 AUC {{v:p.dl.t_auc24}}; ECE {{v:p.dl.ece_dia}}; chênh lệch recall theo nhóm tuổi, giới.
 2. **Truy hồi** – hit@k, MRR trên {{v:p.qa}} câu có đoạn đáp án gắn tay: truy hồi lai hit@3 {{v:p.ret.hy.en_h3}} so với BM25 {{v:p.ret.bm25.h3}}; câu tiếng Việt {{v:p.ret.hy.vi_h3}}. Điểm cộng KG không cải thiện thứ hạng (MRR {{v:p.ret.grag.mrr}} so với {{v:p.ret.bm25.mrr}}).

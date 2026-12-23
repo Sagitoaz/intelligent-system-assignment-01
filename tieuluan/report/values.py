@@ -180,6 +180,38 @@ def appendix() -> dict:
     return {"appendix.commands": commands, "appendix.notebooks": listing}
 
 
+def kb_link() -> tuple[dict, dict]:
+    """Mục 5.9.3: sự kiện từ cơ sở tri thức giúp gì cho RAG với câu hỏi về quan hệ (results/.../kb_link.json)."""
+    d = json.loads((CH5 / "kb_link.json").read_text(encoding="utf-8"))
+    rows = d["rows"]
+    mean = lambda rs, k: sum(r[k] for r in rs if k in r) / max(1, sum(k in r for r in rs))   # noqa: E731
+    drug = [r for r in rows if r["intent"] in ("treats", "contraindicated", "targets")]
+    core = [r for r in rows if r not in drug]
+    keys = ["context_passages_top3", "context_passages_top5", "answer_recall_passages", "answer_recall_both"]
+    answered = [r for r in rows if "answer_recall_both" in r]
+    header = ["Nhóm câu hỏi", "Số câu", "3 đoạn văn", "5 đoạn văn"] + (["Qwen đọc 3 đoạn văn", "Qwen đọc sự kiện + 3 đoạn văn"] if answered else [])
+    t = {"kbl": md_table(header, [[name, len(rs)] + [vn_pct(mean(rs, k), 0) for k in keys if answered or not k.startswith("answer")]
+                                  for name, rs in (("Khái niệm (triệu chứng, xét nghiệm...)", core), ("Thuốc và gen (PrimeKG)", drug), ("Tất cả", rows))])}
+    a, b = mean(answered, keys[2]), mean(answered, keys[3])
+    v = {"kbl.n": len(rows), "kbl.top3": vn_pct(mean(rows, keys[0]), 0), "kbl.ans_passages": vn_pct(a, 0), "kbl.ans_both": vn_pct(b, 0)}
+    v["kbl.discussion"] = (
+        f"Ba đoạn văn tốt nhất chỉ chứa {v['kbl.top3']} số thực thể mà KB biết; với nhóm thuốc và gen con số này là {vn_pct(mean(drug, keys[0]), 0)}, vì tri thức đó "
+        f"nằm trong PrimeKG chứ không có trong các trang hướng dẫn cho người bệnh. "
+        + (f"Trên {len(answered)} câu đã chạy sinh câu trả lời bằng Qwen2.5-1.5B (int8), khi mô hình chỉ đọc đoạn văn thì câu trả lời nhắc tới "
+           f"{v['kbl.ans_passages']} số thực thể; khi đọc thêm sự kiện từ KB, tỉ lệ là {v['kbl.ans_both']}. " if answered else "")
+        + ((f"Mức tăng {vn(100 * (b - a), 0)} điểm phần trăm này là đóng góp thật của KB cho RAG: câu hỏi liệt kê cần tra cấu trúc, không chỉ tìm văn bản. "
+            if b - a > 0.05 else "Mô hình nhỏ chưa tận dụng được sự kiện, dù chúng đã có sẵn trong ngữ cảnh. ")
+           + "Phần còn thiếu chủ yếu do mô hình 1,5 tỉ tham số bỏ sót khi danh sách dài và do giới hạn độ dài câu trả lời; khi cần đủ danh sách, hệ thống nên hiển thị thẳng kết quả Cypher. " if answered else
+           "Vì vậy câu hỏi liệt kê cần tra cấu trúc trong KB, không chỉ tìm văn bản; hệ thống nên hiển thị thẳng kết quả Cypher cho loại câu hỏi này. ")
+        + "Giới hạn: ý định được nhận bằng mẫu câu tiếng Anh, bộ câu hỏi nhỏ và do nhóm soạn.")
+    v["kbl.cell"] = ("sự kiện từ KG nâng tỉ lệ thực thể đúng trong câu trả lời từ " + v["kbl.ans_passages"] + " lên " + v["kbl.ans_both"]
+                     if answered else "3 đoạn văn tốt nhất chỉ chứa " + v["kbl.top3"] + " thực thể mà KG biết về quan hệ")
+    v["kbl.abstract"] = (f"Với câu hỏi về quan hệ, ba đoạn văn tốt nhất chỉ chứa {v['kbl.top3']} số thực thể mà KG biết"
+                         + (f"; đưa thêm sự kiện từ KG vào lời dặn nâng tỉ lệ thực thể có trong câu trả lời từ {v['kbl.ans_passages']} lên {v['kbl.ans_both']}." if answered else
+                            ", nên KG là nguồn duy nhất trả lời đủ loại câu hỏi này."))
+    return v, t
+
+
 def all_values() -> tuple[dict, dict]:
     """Gom số liệu của mọi chương.
 
@@ -191,8 +223,14 @@ def all_values() -> tuple[dict, dict]:
 
     import tieuluan
 
+    from tieuluan.report import datasets, deep
+
     v, t = chapter5()
     v.update(appendix())
+    for part in (kb_link, datasets.values, deep.values):
+        pv, pt = part()
+        v.update(pv)
+        t.update(pt)
     for info in sorted(pkgutil.iter_modules(tieuluan.__path__), key=lambda m: m.name):
         if not info.name.startswith("ch") or info.name == "ch5_kg_rag":
             continue

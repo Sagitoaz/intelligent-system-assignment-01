@@ -1,0 +1,301 @@
+{
+ "thường": {
+  "events": [
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "speak",
+    "text": "Chào Bác Minh! Hồ sơ của bạn: 52 tuổi, nam, BMI 27.6. Mình sẽ mời từng chuyên gia xem hồ sơ nhé."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Mời Bác sĩ dữ liệu ước lượng nguy cơ trước."
+   },
+   {
+    "agent": "Bác sĩ dữ liệu",
+    "type": "tool",
+    "text": "Mô hình học từ 175.807 hồ sơ BRFSS 2025 ước lượng: không tiểu đường 45%, tiền tiểu đường 17%, tiểu đường 38%. Yếu tố đẩy nguy cơ lên nhiều nhất: …"
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Cảm ơn! Thủ thư tri thức hãy tra cứu giúp tài liệu liên quan."
+   },
+   {
+    "agent": "Thủ thư tri thức",
+    "type": "cite",
+    "text": "Mình đối chiếu 11 khái niệm trong đồ thị tri thức. Tài liệu NIDDK nói: “Insulin Resistance & Prediabetes — How do health care professionals diagnose …"
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Hộ lý an toàn hãy kiểm tra các dấu hiệu nguy hiểm."
+   },
+   {
+    "agent": "Hộ lý an toàn",
+    "type": "speak",
+    "text": "Không có luật cảnh báo nào được kích hoạt với hồ sơ này. Mình vẫn nhắc: đây không phải chẩn đoán."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Bác sĩ phản biện, nhờ bạn kiểm tra chéo kết luận của Bác sĩ dữ liệu."
+   },
+   {
+    "agent": "Bác sĩ phản biện",
+    "type": "debate",
+    "text": "Mình có một điểm cần hỏi lại. Hai nhóm đứng đầu chỉ cách nhau 8 điểm phần trăm: mô hình không chắc chắn."
+   },
+   {
+    "agent": "Bác sĩ dữ liệu",
+    "type": "debate",
+    "text": "Mình đồng ý đây là điểm yếu: mình chỉ ước lượng khả năng theo nhóm người có hồ sơ giống bạn, không phải kết quả xét nghiệm. Mức hiện tại của mình là …"
+   },
+   {
+    "agent": "Bác sĩ phản biện",
+    "type": "verdict",
+    "text": "Vậy mình ghi chú độ bất định này vào báo cáo và khuyên làm xét nghiệm xác nhận thay vì dựa riêng vào mô hình."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Huấn luyện viên hãy gợi ý một ngày sinh hoạt hợp lý."
+   },
+   {
+    "agent": "Huấn luyện viên",
+    "type": "speak",
+    "text": "Mình đã luyện bằng thử và sai trên hàng chục nghìn ngày mô phỏng. Với bạn, mình gợi ý: 7h đi bộ nhanh, 8h tập thể dục, 9h bữa nhẹ, 10h tập thể dục, …"
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Thư ký báo cáo, nhờ bạn tổng hợp hình và bảng."
+   },
+   {
+    "agent": "Thư ký báo cáo",
+    "type": "tool",
+    "text": "Mình vẽ biểu đồ nguy cơ, các yếu tố tác động, một ngày mô phỏng và lập các bảng tóm tắt."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "final",
+    "text": "Tóm tắt cho Bác Minh: Nguy cơ cao: nên đi xét nghiệm xác nhận sớm. Mình đã ghi lại lời khuyên và báo cáo bên dưới. Đây chỉ là công cụ học tập, không …"
+   }
+  ],
+  "level": "cao",
+  "risk": {
+   "none": 0.45210662484169006,
+   "pre": 0.1723407357931137,
+   "diabetes": 0.37555262446403503
+  },
+  "risk_index": 0.4617229998111725,
+  "timings": {
+   "predictor": 2.86,
+   "guardian": 0.06,
+   "critic": 6.89,
+   "knowledge": 11.79,
+   "coach": 26.35,
+   "doctor": 0.13,
+   "reporter": 1418.16,
+   "total": 1466.24,
+   "kb_backend": "neo4j"
+  },
+  "summary_keys": [
+   "risk",
+   "level",
+   "critique",
+   "level_color",
+   "headline",
+   "advice",
+   "red_flags",
+   "citations",
+   "kg_nodes",
+   "label",
+   "risk_index",
+   "bmi",
+   "timings_ms"
+  ],
+  "vector": [
+   1.0,
+   0.0,
+   27.6,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.0,
+   2.0,
+   2.0,
+   0.0,
+   1.0,
+   7.0,
+   4.0,
+   5.0
+  ],
+  "rules": []
+ },
+ "khẩn": {
+  "events": [
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "speak",
+    "text": "Chào Anh Tuấn! Hồ sơ của bạn: 47 tuổi, nam, BMI 28.4, đường huyết đói 290 mg/dL. Mình sẽ mời từng chuyên gia xem hồ sơ nhé."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Mời Bác sĩ dữ liệu ước lượng nguy cơ trước."
+   },
+   {
+    "agent": "Bác sĩ dữ liệu",
+    "type": "tool",
+    "text": "Mô hình học từ 175.807 hồ sơ BRFSS 2025 ước lượng: không tiểu đường 85%, tiền tiểu đường 9.7%, tiểu đường 5.5%."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Cảm ơn! Thủ thư tri thức hãy tra cứu giúp tài liệu liên quan."
+   },
+   {
+    "agent": "Thủ thư tri thức",
+    "type": "cite",
+    "text": "Mình đối chiếu 11 khái niệm trong đồ thị tri thức. Tài liệu NIDDK nói: “Insulin Resistance & Prediabetes — How do health care professionals diagnose …"
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Hộ lý an toàn hãy kiểm tra các dấu hiệu nguy hiểm."
+   },
+   {
+    "agent": "Hộ lý an toàn",
+    "type": "alert",
+    "text": "[R1] Đường huyết 290 mg/dL rất cao. Hãy đi khám hoặc đến cơ sở y tế trong ngày, đặc biệt nếu khát nhiều, tiểu nhiều, buồn nôn hoặc thở nhanh."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Bác sĩ phản biện, nhờ bạn kiểm tra chéo kết luận của Bác sĩ dữ liệu."
+   },
+   {
+    "agent": "Bác sĩ phản biện",
+    "type": "debate",
+    "text": "Mình phản biện Bác sĩ dữ liệu. Đường huyết đói 290 mg/dL ≥ 126 (ngưỡng tiểu đường của ADA) nhưng mô hình ước lượng nguy cơ trung bình (10%). Hai kết …"
+   },
+   {
+    "agent": "Bác sĩ dữ liệu",
+    "type": "debate",
+    "text": "Mình ước lượng từ 17 chỉ số khảo sát và không có đường huyết trong đầu vào, nên mình không thấy con số này. Với đúng những gì mình thấy, xác suất …"
+   },
+   {
+    "agent": "Hộ lý an toàn",
+    "type": "debate",
+    "text": "Luật R1 đã kích hoạt: Đường huyết 290 mg/dL rất cao. Hãy đi khám hoặc đến cơ sở y tế trong ngày, đặc biệt nếu khát nhiều, tiểu nhiều, buồn nôn hoặc …"
+   },
+   {
+    "agent": "Thủ thư tri thức",
+    "type": "cite",
+    "text": "Tài liệu tests-diagnosis:8 nói: “Fasting plasma glucose test. The fasting plasma glucose (FPG) test measures your blood glucose level at a single …"
+   },
+   {
+    "agent": "Bác sĩ phản biện",
+    "type": "verdict",
+    "text": "Kết luận phản biện: mức cao đã đủ thận trọng, nhưng mình ghi lại bất đồng này và đề nghị xét nghiệm xác nhận."
+   },
+   {
+    "agent": "Bác sĩ dữ liệu",
+    "type": "debate",
+    "text": "Mình chấp nhận. Mô hình chỉ cho biết khả năng theo dân số, còn xét nghiệm của bạn mới nói về chính bạn."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Huấn luyện viên hãy gợi ý một ngày sinh hoạt hợp lý."
+   },
+   {
+    "agent": "Huấn luyện viên",
+    "type": "speak",
+    "text": "Mình đã luyện bằng thử và sai trên hàng chục nghìn ngày mô phỏng. Với bạn, mình gợi ý: 10h ăn nhẹ có đường, 12h ăn nhẹ có đường, 14h bữa chính, 15h …"
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "handoff",
+    "text": "Thư ký báo cáo, nhờ bạn tổng hợp hình và bảng."
+   },
+   {
+    "agent": "Thư ký báo cáo",
+    "type": "tool",
+    "text": "Mình vẽ biểu đồ nguy cơ, các yếu tố tác động, một ngày mô phỏng và lập các bảng tóm tắt."
+   },
+   {
+    "agent": "Bác sĩ trưởng",
+    "type": "final",
+    "text": "Tóm tắt cho Anh Tuấn: Nguy cơ cao: nên đi xét nghiệm xác nhận sớm. Mình đã ghi lại lời khuyên và báo cáo bên dưới. Đây chỉ là công cụ học tập, không …"
+   }
+  ],
+  "level": "cao",
+  "risk": {
+   "none": 0.8481709361076355,
+   "pre": 0.09673017263412476,
+   "diabetes": 0.05509889870882034
+  },
+  "risk_index": 0.10346398502588272,
+  "timings": {
+   "predictor": 1.31,
+   "guardian": 0.06,
+   "critic": 102.35,
+   "knowledge": 7.38,
+   "coach": 27.27,
+   "doctor": 0.15,
+   "reporter": 1056.73,
+   "total": 1195.25,
+   "kb_backend": "neo4j"
+  },
+  "summary_keys": [
+   "risk",
+   "level",
+   "critique",
+   "level_color",
+   "headline",
+   "advice",
+   "red_flags",
+   "citations",
+   "kg_nodes",
+   "label",
+   "risk_index",
+   "bmi",
+   "timings_ms"
+  ],
+  "vector": [
+   0.0,
+   0.0,
+   28.4,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0,
+   2.0,
+   2.0,
+   0.0,
+   1.0,
+   6.0,
+   4.0,
+   5.0
+  ],
+  "rules": [
+   {
+    "id": "R1",
+    "level": "danger",
+    "text": "Đường huyết 290 mg/dL rất cao. Hãy đi khám hoặc đến cơ sở y tế trong ngày, đặc biệt nếu khát nhiều, tiểu …",
+    "basis": "Ngưỡng cảnh báo của demo (≥ 250 mg/dL); đường huyết ngẫu nhiên ≥ 200 mg/dL kèm triệu chứng gợi ý tiểu đường …"
+   }
+  ]
+ },
+ "dữ liệu lỗi": {
+  "error": "ValueError: could not convert string to float: 'năm mươi'"
+ }
+}
