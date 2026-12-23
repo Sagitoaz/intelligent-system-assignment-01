@@ -43,7 +43,7 @@ Các đề xuất dưới đây **chưa được cài đặt**:
 Bảng 7.2. Thứ tự ưu tiên của các cải tiến.
 | Giai đoạn | Việc cần làm | Vì sao trước |
 |---|---|---|
-| Ngắn hạn (dưới 3 tháng) | luật mức nguy hiểm chặn lịch sinh hoạt của Huấn luyện viên (mục 3.6); hiệu chuẩn xác suất; đưa sự kiện KG vào lời dặn của mô hình ngôn ngữ | sửa điểm yếu đã quan sát được, ít rủi ro |
+| Ngắn hạn (dưới 3 tháng) | luật mức nguy hiểm chặn lịch sinh hoạt của Huấn luyện viên (mục 3.6); hiệu chuẩn xác suất; hiển thị thẳng kết quả Cypher cho câu hỏi liệt kê (thuốc nào, gen nào) | sửa điểm yếu đã quan sát được, ít rủi ro |
 | Trung hạn (3–12 tháng) | mở rộng KG từ nguồn chuẩn có bác sĩ duyệt; tài liệu tiếng Việt; đăng nhập, phân quyền, HTTPS | điều kiện để người ngoài nhóm dùng thử |
 | Dài hạn (trên 1 năm) | tách agent thành dịch vụ dùng A2A, MCP; mô hình tin cậy giữa các agent; kiểm định trên dữ liệu Việt Nam | cần dữ liệu và hợp tác y tế |
 

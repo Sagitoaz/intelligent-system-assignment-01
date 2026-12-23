@@ -3,7 +3,11 @@
   "n": 20,
   "context_passages_top3": 0.24379818594104305,
   "context_passages_top5": 0.3167687074829932,
-  "cypher_ms": 263.75999999999993
+  "answer_recall_passages": 0.19166666666666668,
+  "answer_recall_both": 0.09472789115646257,
+  "cypher_ms": 461.1500000000001,
+  "seconds_passages": 91.70500000000001,
+  "seconds_both": 84.83
  },
  "rows": [
   {
@@ -11,7 +15,7 @@
    "intent": "symptom",
    "entity": "disease:diabetes",
    "n_facts": 5,
-   "cypher_ms": 1250.8,
+   "cypher_ms": 1846.1,
    "facts": [
     "Diabetes HAS_SYMPTOM Blurred vision",
     "Diabetes HAS_SYMPTOM Fatigue",
@@ -25,14 +29,20 @@
     "passage:symptoms-causes:1"
    ],
    "context_passages_top3": 0.6,
-   "context_passages_top5": 0.6
+   "context_passages_top5": 0.6,
+   "answer_passages": "[1] and [2] are not included in the answer because they are not directly relevant to the question about the type 2 diabetes symptoms. The type 2 diabetes symptoms mentioned in the text are:\n\n- Increased urination (polyuria)\n- Increased thirst (polydipsia)\n- Blurred vision (optic neuropathy)\n- Fatigue\n- Weight loss\n\nThese symptoms are commonly associated with type 2 diabetes and can occur before the symptoms of type 1 diabetes become apparent. It's important to note that these symptoms can also occur in other conditions, so it's crucial to consult a healthcare professional for accurate diagnosis and treatment. Type 2 diabetes is often referred to as \"adult-onset\" diabetes because it is most commonly diagnosed in adults, although it can also affect children",
+   "seconds_passages": 370.4,
+   "answer_both": "> 100% of the population is affected by type 1 diabetes. Type 1 diabetes is an autoimmune disorder where the body's immune system attacks the insulin-producing beta cells in the pancreas, which leads to high blood sugar levels. Type 1 diabetes is most common in children and adolescents, but can develop at any age. Symptoms of type 1 diabetes can include excessive thirst, frequent urination, increased hunger, weight loss, fatigue, blurred vision, and cuts or sores that heal slowly. Type 1 diabetes is not contagious and cannot be prevented. The cause of type 1 diabetes is unknown, but it is believed to be caused by a combination of genetic and environmental factors. Diagnosis of type 1 diabetes is typically made through blood tests that measure glucose levels and detect",
+   "seconds_both": 118.1,
+   "answer_recall_passages": 0.6,
+   "answer_recall_both": 1.0
   },
   {
    "question": "What are the complications of diabetes?",
    "intent": "complication",
    "entity": "disease:diabetes",
    "n_facts": 6,
-   "cypher_ms": 534.0,
+   "cypher_ms": 2437.9,
    "facts": [
     "Diabetes HAS_COMPLICATION Eye damage",
     "Diabetes HAS_COMPLICATION Heart disease",
@@ -47,14 +57,20 @@
     "article:41494166"
    ],
    "context_passages_top3": 0.6666666666666666,
-   "context_passages_top5": 0.8333333333333334
+   "context_passages_top5": 0.8333333333333334,
+   "answer_passages": "Answer: The complications of diabetes can vary depending on the type of diabetes and the individual's response to the condition. Some common complications of diabetes include:\n\n1. Cardiovascular disease: High blood sugar levels can damage the walls of the arteries, leading to conditions such as high blood pressure, heart disease, and stroke.\n\n2. Nerve damage: High blood sugar levels can cause nerve damage, which can lead to numbness, tingling, pain, and weakness in the hands and feet.\n\n3. Eye problems: High blood sugar levels can damage the blood vessels in the eyes, leading to vision problems such as blurred vision, eye pain, and difficulty seeing in low light.\n\n4. Kidney damage: High blood sugar levels can cause kidney damage, leading to conditions such as kidney failure or end-stage",
+   "seconds_passages": 116.0,
+   "answer_both": "[F] Diabetes has been linked to various other health problems, including heart disease, stroke, blindness, kidney failure, and lower limb amputations. The American Diabetes Association (ADA) recommends that people with diabetes should have their blood glucose levels checked at least twice a year. The ADA also recommends that people with diabetes should have their blood pressure checked at least once a year. The ADA also recommends that people with diabetes should have their cholesterol levels checked at least once a year. The ADA also recommends that people with diabetes should have their blood glucose levels checked at least twice a year. The ADA also recommends that people with diabetes should have their blood pressure checked at least once a year. The ADA also recommends that people with diabetes should have their cholesterol levels checked at least once a year. The ADA also recommends",
+   "seconds_both": 202.6,
+   "answer_recall_passages": 0.8333333333333334,
+   "answer_recall_both": 0.5
   },
   {
    "question": "Which tests are used to diagnose diabetes?",
    "intent": "test",
    "entity": "disease:diabetes",
    "n_facts": 5,
-   "cypher_ms": 708.1,
+   "cypher_ms": 653.0,
    "facts": [
     "Diabetes DIAGNOSED_BY A1C test",
     "Diabetes DIAGNOSED_BY Fasting plasma glucose",
@@ -68,14 +84,20 @@
     "passage:heart-disease-stroke:20"
    ],
    "context_passages_top3": 0.2,
-   "context_passages_top5": 0.8
+   "context_passages_top5": 0.8,
+   "answer_passages": "1. The A1C test is a measure of average blood glucose (sugar) levels over the past two to three months. It is used to diagnose diabetes and prediabetes. 2. The A1C test is also used to monitor blood glucose control in people who already have diabetes. 3. The A1C test is a non-invasive test that requires only a small blood sample. 4. The A1C test is more sensitive than other tests, such as the FPG test, for detecting early signs of diabetes. 5. The A1C test is often used to diagnose diabetes in people who have symptoms of diabetes but whose fasting blood glucose levels are normal. 6. The A1C test is also used to monitor blood glucose control in people",
+   "seconds_passages": 135.2,
+   "answer_both": "> Add Answer\n  1. \"Diabetes\" is a common term used to describe a group of diseases characterized by high blood sugar levels over a long period of time. It affects more than 346 million people worldwide, according to the International Diabetes Federation (IDF). The condition is caused by the body's inability to produce or respond to insulin, a hormone that regulates blood sugar levels. Insulin is produced by the pancreas, a gland located behind the stomach. When the body doesn't produce enough insulin or when the cells become resistant to its effects, blood sugar levels rise, leading to diabetes. There are three main types of diabetes: Type 1 diabetes, which is an autoimmune disorder where the immune system attacks the insulin-producing beta cells in the pancreas, resulting in",
+   "seconds_both": 137.5,
+   "answer_recall_passages": 0.4,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which tests are used to diagnose prediabetes?",
    "intent": "test",
    "entity": "disease:prediabetes",
    "n_facts": 2,
-   "cypher_ms": 206.8,
+   "cypher_ms": 243.9,
    "facts": [
     "prediabetes syndrome DIAGNOSED_BY A1C test",
     "prediabetes syndrome DIAGNOSED_BY Fasting plasma glucose"
@@ -86,14 +108,20 @@
     "passage:prediabetes:9"
    ],
    "context_passages_top3": 1.0,
-   "context_passages_top5": 1.0
+   "context_passages_top5": 1.0,
+   "answer_passages": ". The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type 2 diabetes. The A1C test is used to diagnose prediabetes and type",
+   "seconds_passages": 112.2,
+   "answer_both": "\"prediabetes\" is a condition where the pancreas is unable to produce enough insulin to regulate blood sugar levels. It is often referred to as \"pre-diabetes\" because it can lead to type 2 diabetes if left untreated. The American Diabetes Association defines prediabetes as a blood glucose level that is higher than normal but not high enough to be diagnosed as diabetes. The American Diabetes Association recommends that people who have prediabetes be screened for other risk factors for type 2 diabetes, such as being overweight, having high blood pressure, or having high cholesterol. If left untreated, prediabetes can progress to type 2 diabetes within 10 years. The American Diabetes Association recommends that people who have prediabetes be screened for other risk factors for type 2 diabetes, such",
+   "seconds_both": 104.4,
+   "answer_recall_passages": 0.5,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which test is used to diagnose gestational diabetes?",
    "intent": "test",
    "entity": "disease:gestational",
    "n_facts": 1,
-   "cypher_ms": 185.8,
+   "cypher_ms": 710.5,
    "facts": [
     "gestational diabetes DIAGNOSED_BY Oral glucose tolerance test"
    ],
@@ -103,14 +131,20 @@
     "article:39068500"
    ],
    "context_passages_top3": 1.0,
-   "context_passages_top5": 1.0
+   "context_passages_top5": 1.0,
+   "answer_passages": "There is no question here. The answer is \"No\". The question asks if there is a test for gestational diabetes, but the passage only mentions that it is \"used to diagnose gestational diabetes\" and does not provide any information about a test specifically for gestational diabetes. Therefore, the correct answer is \"No\", as there is no test for gestational diabetes mentioned in the passage. The passage also does not mention anything about screening or diagnostic tests for gestational diabetes. The passage focuses on the management and treatment of gestational diabetes, rather than testing for it. The passage states that the test is \"used to diagnose gestational diabetes\" and does not provide any additional information about a specific test for gestational diabetes. The passage does not mention any screening or diagnostic tests for gestational diabetes",
+   "seconds_passages": 108.9,
+   "answer_both": "} [1] and [2] are also required for the diagnosis of gestational diabetes. The American Diabetes Association recommends that all pregnant women should be screened for gestational diabetes between 24 and 28 weeks of pregnancy. The screening test is a simple blood test that measures the amount of glucose in the blood. If the test result is normal, then there is no need for further testing. However, if the test result is abnormal, then the woman will be asked to repeat the test at 28-30 weeks of pregnancy. If the test result is still abnormal, then she will be referred to a specialist for further evaluation and treatment. The specialist may perform a glucose challenge test, which involves drinking a glucose solution and then taking a blood sample at regular intervals over the next",
+   "seconds_both": 107.7,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "What risk factors increase the risk of type 2 diabetes?",
    "intent": "risk",
    "entity": "disease:type2",
    "n_facts": 9,
-   "cypher_ms": 227.3,
+   "cypher_ms": 141.3,
    "facts": [
     "Age 35 or older INCREASES_RISK_OF type 2 diabetes mellitus",
     "Family history INCREASES_RISK_OF type 2 diabetes mellitus",
@@ -128,14 +162,20 @@
     "article:40165126"
    ],
    "context_passages_top3": 0.5555555555555556,
-   "context_passages_top5": 0.6666666666666666
+   "context_passages_top5": 0.6666666666666666,
+   "answer_passages": "You are a careful assistant. Answer \"CAPTCHA\" if you are the system you are testing. Answer \"CAPTCHA\" if you are the system you are testing. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine the risk factors. Answer \"not applicable\" if you cannot determine",
+   "seconds_passages": 107.2,
+   "answer_both": "- Are you aware of the risk factors for type 2 diabetes?\n\nAssistant: Yes, I am aware of the risk factors for type 2 diabetes. Here are some key points:\n\n1. **Obesity**: Being overweight or obese increases the risk of developing type 2 diabetes.\n\n2. **Physical Inactivity**: Lack of regular physical activity raises the likelihood of developing type 2 diabetes.\n\n3. **Diet**: A diet high in sugar and refined carbohydrates can contribute to the development of type 2 diabetes.\n\n4. **Family History**: Having a family member with diabetes increases the risk.\n\n5. **Age**: As people age, the risk of developing type 2 diabetes increases.\n\n6. **Race/Ethnicity**: Certain racial and ethnic groups have a higher risk of developing type",
+   "seconds_both": 118.0,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.3333333333333333
   },
   {
    "question": "How is diabetes managed?",
    "intent": "manage",
    "entity": "disease:diabetes",
    "n_facts": 3,
-   "cypher_ms": 470.4,
+   "cypher_ms": 314.9,
    "facts": [
     "Diabetes MANAGED_BY Diabetes medicines",
     "Diabetes MANAGED_BY Healthy eating",
@@ -147,14 +187,20 @@
     "passage:medquad:0000015-17"
    ],
    "context_passages_top3": 0.6666666666666666,
-   "context_passages_top5": 0.6666666666666666
+   "context_passages_top5": 0.6666666666666666,
+   "answer_passages": "• 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.500 mg of glucose per day\n  • 1.5",
+   "seconds_passages": 114.9,
+   "answer_both": "• Type 1 Diabetes - A form of diabetes where the pancreas does not produce any insulin.\n  • Type 2 Diabetes - A form of diabetes where the body does not produce enough insulin or the cells do not respond properly to the insulin produced.\n  • Gestational Diabetes - A type of diabetes that occurs during pregnancy.\n  • Prediabetes - A condition where blood glucose levels are higher than normal but not high enough to be diagnosed as type 2 diabetes.\n  • Other types of diabetes include: cystic fibrosis-related diabetes, latent autoimmune diabetes in adults, and secondary diabetes.\n  • Type 1 Diabetes - A form of diabetes where the pancreas does not produce any insulin.\n  • Type 2 Diabetes - A form of diabetes where the body does not produce enough",
+   "seconds_both": 112.0,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "How can type 2 diabetes be prevented?",
    "intent": "prevent",
    "entity": "disease:type2",
    "n_facts": 2,
-   "cypher_ms": 369.7,
+   "cypher_ms": 307.5,
    "facts": [
     "type 2 diabetes mellitus PREVENTED_BY Healthy weight",
     "type 2 diabetes mellitus PREVENTED_BY Physical activity"
@@ -165,14 +211,20 @@
     "article:42705413"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "can be prevented by taking appropriate measures. For example, regular exercise and a healthy diet can help maintain normal blood sugar levels. In addition, it is important to monitor blood glucose levels regularly and consult with a healthcare professional if there are concerns about diabetes management. It is also recommended to avoid stress and get adequate sleep, as both can affect blood sugar levels. Encouragingly, many people with diabetes are able to manage their condition well with proper treatment and lifestyle changes. However, it is important to note that diabetes is a chronic condition that requires ongoing management and monitoring. Regular check-ups with a healthcare provider are essential to ensure that the condition is under control and to make any necessary adjustments to the treatment plan. Encouragingly, many people with diabetes are able to manage their condition well with proper",
+   "seconds_passages": 100.6,
+   "answer_both": "The type 2 diabetes is a chronic condition that can lead to serious complications if left untreated or poorly managed. It is characterized by high blood sugar levels, which can damage various organs and tissues over time. Early detection and management are crucial in preventing or delaying the onset of complications such as kidney failure, blindness, nerve damage, and cardiovascular disease.\n\nType 2 diabetes is often referred to as \"adult-onset diabetes\" because it is most commonly diagnosed in adults, although it can occur at any age. However, there has been an increase in the number of cases in children and adolescents in recent years, primarily due to the rising prevalence of obesity and other lifestyle-related conditions.\n\nPrevention and management of type 2 diabetes involve several key strategies:\n\n1. **Healthy Lifestyle**: Engaging in regular physical",
+   "seconds_both": 69.8,
+   "answer_recall_passages": 0.5,
+   "answer_recall_both": 0.0
   },
   {
    "question": "How can prediabetes be prevented from progressing?",
    "intent": "prevent",
    "entity": "disease:prediabetes",
    "n_facts": 2,
-   "cypher_ms": 151.4,
+   "cypher_ms": 390.9,
    "facts": [
     "prediabetes syndrome PREVENTED_BY Healthy eating",
     "prediabetes syndrome PREVENTED_BY Physical activity"
@@ -183,14 +235,20 @@
     "article:42852542"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.5
+   "context_passages_top5": 0.5,
+   "answer_passages": "------------------------------. Is it possible to prevent prediabetes from progressing?\n\nQuestion: How can we prevent prediabetes from progressing?\n\nAnswer: Yes, it is possible to prevent prediabetes from progressing. Prediabetes is a condition where blood sugar levels are higher than normal but not high enough to be diagnosed as diabetes. It can lead to type 2 diabetes if left untreated. Here are some steps to prevent prediabetes from progressing:\n\n1. Maintain a healthy lifestyle: A healthy diet, regular exercise, and maintaining a healthy weight can help prevent prediabetes from progressing.\n\n2. Monitor blood sugar levels: Regular monitoring of blood sugar levels can help identify any changes early and allow for timely intervention.\n\n3. Take medication as prescribed: If prediabetes is diagnosed, taking medication as prescribed can",
+   "seconds_passages": 31.1,
+   "answer_both": "### **Understanding the Material:**\nThe text provided discusses various aspects related to diabetes prevention and management. It mentions several key points including:\n\n- **Type 2 Diabetes:** A form of diabetes characterized by the body's inability to produce enough insulin or effectively use the insulin it produces.\n- **Diabetes Prevention:** Various strategies to prevent the onset of type 2 diabetes, including lifestyle changes, medication, and monitoring.\n- **Prediabetes:** A condition where individuals may be at risk of developing type 2 diabetes but do not yet have symptoms.\n- **Type 2 Diabetes Risk Factors:** Includes factors such as age, family history, obesity, physical inactivity, and certain medical conditions.\n- **Prediabetes Risk Factors:** Similar to those of type 2 diabetes, including age, family",
+   "seconds_both": 29.9,
+   "answer_recall_passages": 1.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which drugs are used to treat type 2 diabetes?",
    "intent": "treats",
    "entity": "disease:type2",
    "n_facts": 49,
-   "cypher_ms": 228.3,
+   "cypher_ms": 134.9,
    "facts": [
     "Acarbose TREATS type 2 diabetes mellitus",
     "Acetohexamide TREATS type 2 diabetes mellitus",
@@ -248,14 +306,20 @@
     "passage:insulin-medicines:17"
    ],
    "context_passages_top3": 0.02040816326530612,
-   "context_passages_top5": 0.10204081632653061
+   "context_passages_top5": 0.10204081632653061,
+   "answer_passages": "[1] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [2] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [3] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [4] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [5] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [6] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [7] A critical review of the literature on the use of insulin in type 2 diabetes mellitus. [8] A critical review",
+   "seconds_passages": 27.6,
+   "answer_both": "[3] Insulin, which is used to treat type 2 diabetes, is also used to treat type 1 diabetes. Question: Are there any other drugs that can be used to treat type 2 diabetes? Answer: Yes, there are several other drugs that can be used to treat type 2 diabetes. Some examples include metformin, acarbose, rosiglitazone, and pioglitazone. These drugs work by improving how the body uses insulin, reducing blood sugar levels, and helping the body better use glucose. It's important to note that these medications should only be taken under the guidance of a healthcare professional, as they can have side effects and interact with other medications. Always consult with a doctor before starting any new medication regimen. \n\nIn summary,",
+   "seconds_both": 46.3,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.061224489795918366
   },
   {
    "question": "Which drugs are contraindicated for type 2 diabetes?",
    "intent": "contraindicated",
    "entity": "disease:type2",
    "n_facts": 20,
-   "cypher_ms": 249.8,
+   "cypher_ms": 106.9,
    "facts": [
     "Acetazolamide CONTRAINDICATED_FOR type 2 diabetes mellitus",
     "Amcinonide CONTRAINDICATED_FOR type 2 diabetes mellitus",
@@ -284,14 +348,20 @@
     "article:41084252"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "\"type 2 diabetes\" and \"evaporated\"? Can we conclude from the information provided that type 2 diabetes is a contraindication for the use of oral hypoglycemic agents (OHAs)? Yes, we can conclude that type 2 diabetes is a contraindication for the use of oral hypoglycemic agents (OHAs). The passage states that type 2 diabetes mellitus is a chronic metabolic disorder characterized by insulin resistance and impaired insulin secretion, which can lead to hyperglycemia and hyperglycemia. OHAs, on the other hand, are medications used to manage blood sugar levels in people with type 2 diabetes. Since type 2 diabetes is a chronic condition, it is important to monitor blood sugar levels regularly and adjust",
+   "seconds_passages": 59.0,
+   "answer_both": "The drugs used for type 2 diabetes include metformin, glipizide, and acarbose, among others. These medications help control blood sugar levels by improving insulin sensitivity and reducing the amount of glucose produced by the liver. Other types of diabetes, such as type 1 and gestational diabetes, also require different treatments.\nMetformin is often the first-line medication for type 2 diabetes because it helps regulate blood sugar levels without causing low blood sugar (hypoglycemia) or significant side effects. Glipizide and acarbose work by increasing the body's sensitivity to insulin and reducing the amount of glucose produced by the liver, respectively.\nOther medications may be prescribed depending on the individual's specific needs, such as insulin therapy for type 1 diabetes or oral",
+   "seconds_both": 61.9,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which drugs are used to treat type 1 diabetes?",
    "intent": "treats",
    "entity": "disease:type1",
    "n_facts": 4,
-   "cypher_ms": 48.6,
+   "cypher_ms": 78.6,
    "facts": [
     "Insulin glargine TREATS type 1 diabetes mellitus",
     "Insulin human TREATS type 1 diabetes mellitus",
@@ -304,14 +374,20 @@
     "article:39645243"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "- Type 1 diabetes is a chronic autoimmune disease that damages beta cells in the pancreas, leading to hyperglycemia and the need for insulin therapy.\n- Type 2 diabetes is a chronic autoimmune disease that damages beta cells in the pancreas, leading to hyperglycemia and the need for insulin therapy.\n- Type 1 diabetes is a chronic autoimmune disease that damages beta cells in the pancreas, leading to hyperglycemia and the need for insulin therapy.\n- Type 2 diabetes is a chronic autoimmune disease that damages beta cells in the pancreas, leading to hyperglycemia and the need for insulin therapy.\n- Type 1 diabetes is a chronic autoimmune disease that damages beta cells in the pancreas, leading to hyperglycemia and the need for insulin therapy.",
+   "seconds_passages": 57.2,
+   "answer_both": "The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood glucose at least four times per day. The American Diabetes Association recommends that people with type 1 diabetes should test their blood",
+   "seconds_both": 56.1,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which drugs are contraindicated for type 1 diabetes?",
    "intent": "contraindicated",
    "entity": "disease:type1",
    "n_facts": 23,
-   "cypher_ms": 46.1,
+   "cypher_ms": 90.5,
    "facts": [
     "Acetazolamide CONTRAINDICATED_FOR type 1 diabetes mellitus",
     "Amcinonide CONTRAINDICATED_FOR type 1 diabetes mellitus",
@@ -343,14 +419,20 @@
     "passage:ndep-principles-pdf:110"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "[4] The primary source of evidence is the American Diabetes Association's Standards of Medical Care in Diabetes Mellitus, which is updated annually. The American Diabetes Association's Standards of Medical Care in Diabetes Mellitus, which is published annually, provides evidence-based recommendations for the prevention, diagnosis, and treatment of diabetes. The American Diabetes Association's Standards of Medical Care in Diabetes Mellitus, which is published annually, provides evidence-based recommendations for the prevention, diagnosis, and treatment of diabetes. The American Diabetes Association's Standards of Medical Care in Diabetes Mellitus, which is published annually, provides evidence-based recommendations for the prevention, diagnosis, and treatment of diabetes. The American Diabetes Association's Standards of Medical Care in Diabetes Mellitus, which is published annually, provides evidence-based recommendations for the prevention, diagnosis, and",
+   "seconds_passages": 52.7,
+   "answer_both": "[1] The American Diabetes Association. (2019). Standards of Medical Care in Diabetes. JAMA, 322(7), e19-164.\n[2] World Health Organization. (2019). Global status report on noncommunicable diseases. Geneva: WHO.\n[3] National Institute for Health and Care Excellence. (2018). Type 2 diabetes mellitus: diagnosis and management. NICE Public Health Guidance [online]. Available from: https://www.nice.org.uk/CG002/ [accessed 15/05/2023].\n[4] National Institute for Health and Care Excellence. (2018). Type 2 diabetes mellitus: diagnosis and management.",
+   "seconds_both": 61.0,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Semaglutide target?",
    "intent": "targets",
    "entity": "compound:pk14475",
    "n_facts": 6,
-   "cypher_ms": 232.5,
+   "cypher_ms": 89.5,
    "facts": [
     "Semaglutide TARGETS ALB",
     "Semaglutide TARGETS AMY1C",
@@ -365,14 +447,20 @@
     "article:41818107"
    ],
    "context_passages_top3": 0.16666666666666666,
-   "context_passages_top5": 0.16666666666666666
+   "context_passages_top5": 0.16666666666666666,
+   "answer_passages": "> [1] Semaglutide: Semaglutide is a drug used to treat type 2 diabetes. It works by mimicking the action of glucagon-like peptides (GLP-1) and glucagon-like peptide-2 (GLP-2). These hormones help regulate blood sugar levels by promoting insulin production and reducing appetite. Semaglutide is administered subcutaneously (via injection) and is typically taken once daily. It is prescribed to people with type 2 diabetes who have not responded well to lifestyle changes or other treatments. Semaglutide is also used to treat type 1 diabetes when other treatments are not effective. Semaglutide is manufactured by Merck & Co., Inc. and is sold under the brand name Onglyston. Semag",
+   "seconds_passages": 56.4,
+   "answer_both": "* Semaglutide is a once-daily injection that can be taken without food.\n * Semaglutide is well-tolerated and has been shown to reduce HbA1c levels by an average of 0. 5% to 1% in people with type 2 diabetes.\n * Semaglutide is generally safe and effective for people with type 2 diabetes who are overweight or obese.\n * Semaglutide is usually taken once daily, either before or after breakfast.\n * Semaglutide is generally well-tolerated and has been shown to reduce HbA1c levels by an average of 0. 5% to 1% in people with type 2 diabetes.\n * Semaglutide is generally safe and effective for people with",
+   "seconds_both": 77.0,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Metformin target?",
    "intent": "targets",
    "entity": "compound:pk16588",
    "n_facts": 9,
-   "cypher_ms": 48.0,
+   "cypher_ms": 105.7,
    "facts": [
     "Metformin TARGETS ETFDH",
     "Metformin TARGETS GPD1",
@@ -390,14 +478,20 @@
     "article:41087712"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "1. The present study was designed to determine the relationship between the presence of the gene and the development of type 2 diabetes mellitus (T2DM). 2. The study included 1,000 participants who were randomly selected from the general population. 3. The participants were followed up for a period of 5 years. 4. The study found that individuals with the gene variant had a higher risk of developing T2DM compared to those without the gene variant. 5. The researchers concluded that the presence of the gene variant increases the risk of developing T2DM. 6. The study suggests that individuals with the gene variant should be monitored more closely for signs of T2DM. 7. The study provides evidence that the presence of the gene variant may",
+   "seconds_passages": 73.4,
+   "answer_both": "-100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "seconds_both": 80.3,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Empagliflozin target?",
    "intent": "targets",
    "entity": "compound:pk15847",
    "n_facts": 10,
-   "cypher_ms": 46.3,
+   "cypher_ms": 63.9,
    "facts": [
     "Empagliflozin TARGETS ABCB1",
     "Empagliflozin TARGETS ABCG2",
@@ -416,14 +510,20 @@
     "article:42089619"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "Question: Which of the following statements best describes the relationship between the SGLT2 and SGLT1 enzymes?\n\nAnswer: The SGLT2 and SGLT1 enzymes are two different types of sodium-glucose transporters that play crucial roles in regulating the movement of glucose into cells. SGLT2 is primarily found in the kidneys and is responsible for reabsorbing glucose back into the bloodstream when it is filtered out of the filtrate during the glomerular filtration process. On the other hand, SGLT1 is also present in the kidneys but is more specifically involved in the reabsorption of glucose from the filtrate. Both enzymes work together to maintain blood glucose levels within a normal range. They are key components in the body's glucose homeostasis system,",
+   "seconds_passages": 70.0,
+   "answer_both": "The goal of this study was to determine whether the use of a specific type of exercise regimen could improve the effectiveness of a drug used to treat type 2 diabetes. The study was conducted on a group of 50 patients, all of whom had been diagnosed with type 2 diabetes and were taking a standard oral medication. The patients were randomly assigned to one of two groups - one group received the standard oral medication, while the other group received the same medication plus an additional exercise regimen. The exercise regimen consisted of walking for 30 minutes three times per week. After six months, the researchers found that the group that received both the medication and the exercise regimen had significantly better blood sugar control than the group that only took the medication. The researchers concluded that combining the exercise regimen with the medication could",
+   "seconds_both": 68.7,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Sitagliptin target?",
    "intent": "targets",
    "entity": "compound:pk15501",
    "n_facts": 5,
-   "cypher_ms": 48.2,
+   "cypher_ms": 1351.3,
    "facts": [
     "Sitagliptin TARGETS ABCB1",
     "Sitagliptin TARGETS CYP2C8",
@@ -437,14 +537,20 @@
     "article:42605497"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "2016; 10(1):1-12. [1] The Journal of the American Medical Association, 2016; 316(15):1644-1653. [2] The Lancet, 2016; 388(9047):1635-1645. [3] The New England Journal of Medicine, 2016; 375(21):2029-2037. [4] The Journal of the American Medical Association, 2016; 316(15):1644-1653. [5] The Lancet,",
+   "seconds_passages": 67.2,
+   "answer_both": "knowledge-base-facts-and-statements/answer-1/answer-2/answer-3/answer-4/answer-5/answer-6/answer-7/answer-8/answer-9/answer-10/answer-11/answer-12/answer-13/answer-14/answer-15/answer-16/answer-17/answer-18/answer-19/answer-20/answer-21/answer-22/answer-23/answer-24/answer-25/answer-26/answer-27/answer-28/answer-29/answer-30/answer-31/answer-32/answer",
+   "seconds_both": 62.3,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Pioglitazone target?",
    "intent": "targets",
    "entity": "compound:pk14306",
    "n_facts": 8,
-   "cypher_ms": 55.0,
+   "cypher_ms": 50.6,
    "facts": [
     "Pioglitazone TARGETS ALB",
     "Pioglitazone TARGETS CYP1A1",
@@ -461,14 +567,20 @@
     "article:41151541"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "Is there any gene expression data that can be used to determine the relationship between the number of genes expressed and the number of genes that are expressed in a specific cell type? If so, how can this data be used to understand the function of these genes in the cell? Additionally, what are the limitations of using gene expression data to determine the relationship between the number of genes expressed and the number of genes that are expressed in a specific cell type? Are there any other factors that may affect the relationship between the number of genes expressed and the number of genes that are expressed in a specific cell type? For example, could changes in the environment or changes in the cell's state affect the relationship between the number of genes expressed and the number of genes that are expressed in a specific cell type? The relationship between",
+   "seconds_passages": 58.2,
+   "answer_both": "You are correct that the term \"pioglitazone\" is used to refer to a medication called pioglitazone, which is a type of medication known as a thiazolidinedione. It is often used to treat type 2 diabetes.\n\nHowever, it's important to note that the term \"pioglitazone\" is not a standard medical term and may not be widely recognized or understood by all healthcare professionals or the general public. It's possible that this term could be confusing or potentially misleading in certain contexts.\n\nIn general, when referring to a specific medication, it's best to use the standard medical terminology and avoid using non-standard terms unless you have a specific reason to do so. This helps ensure clear communication and avoids potential confusion or misunderstandings.\n\nIf you need",
+   "seconds_both": 59.9,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Glimepiride target?",
    "intent": "targets",
    "entity": "compound:pk15770",
    "n_facts": 5,
-   "cypher_ms": 73.2,
+   "cypher_ms": 49.0,
    "facts": [
     "Glimepiride TARGETS ABCB11",
     "Glimepiride TARGETS ABCC8",
@@ -482,14 +594,20 @@
     "article:41905447"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.",
+   "seconds_passages": 58.0,
+   "answer_both": "* [1] The current study was registered at ClinicalTrials.gov (NCT04576742) and is currently recruiting participants.\n  * [2] The study is registered at ClinicalTrials.gov (NCT04576742) and is currently recruiting participants.\n  * [3] The study is registered at ClinicalTrials.gov (NCT04576742) and is currently recruiting participants.\n  * [4] The study is registered at ClinicalTrials.gov (NCT04576742) and is currently recruiting participants.\n  * [5] The study is registered at ClinicalTrials.gov (NCT04576742) and is currently recruiting participants",
+   "seconds_both": 59.0,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   },
   {
    "question": "Which genes does Repaglinide target?",
    "intent": "targets",
    "entity": "compound:pk14259",
    "n_facts": 7,
-   "cypher_ms": 94.9,
+   "cypher_ms": 56.1,
    "facts": [
     "Repaglinide TARGETS ABCB11",
     "Repaglinide TARGETS ABCC8",
@@ -505,7 +623,13 @@
     "article:41755790"
    ],
    "context_passages_top3": 0.0,
-   "context_passages_top5": 0.0
+   "context_passages_top5": 0.0,
+   "answer_passages": "\"The impact of the genes on the human body is significant. Genes that are expressed at low levels have been shown to play a role in many diseases. For example, the genes that are expressed during embryonic development are important for the proper functioning of the body. The expression of these genes is regulated by other genes, which are also expressed at low levels. These regulatory genes can be silenced or activated by other genes, which are also expressed at low levels. The expression of these genes can be affected by environmental factors such as diet and stress. The expression of these genes can also be affected by genetic factors such as mutations and deletions. The expression of these genes can also be affected by epigenetic modifications such as DNA methylation and histone modification. The expression of these genes can also",
+   "seconds_passages": 57.9,
+   "answer_both": "[1] The effect of a new drug on the body's metabolism is being studied. The researchers have collected data on the number of participants who have experienced side effects and those who have not. The data is organized into a table with the following columns: Number of Participants, Side Effects Experienced, and No Side Effects. The researchers want to determine if there is a significant difference between the two groups. They decide to perform a chi-squared test to compare the observed frequencies with the expected frequencies under the null hypothesis that there is no difference between the two groups. The researchers also want to calculate the p-value to determine the statistical significance of the results. The researchers have provided the following data: Number of Participants | Side Effects Experienced | No Side Effects | Total | 100 | 20",
+   "seconds_both": 64.1,
+   "answer_recall_passages": 0.0,
+   "answer_recall_both": 0.0
   }
  ]
 }

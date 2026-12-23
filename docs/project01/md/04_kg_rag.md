@@ -177,5 +177,5 @@ Bảng 4.7. Bốn bước từ câu hỏi tới ngữ cảnh, với câu "Which 
 | 3. Khái niệm → đoạn văn | `MATCH (s:Source)-[:HAS_PASSAGE]->(p:Passage)-[:MENTIONS]->(:Concept {id: $id})` xếp theo cosin với câu hỏi | 3 đoạn của NIDDK kèm URL |
 | 4. Gộp | `collect(...)` hai danh sách | sự kiện và bằng chứng cho mô hình ngôn ngữ |
 
-Hai nguồn bổ sung cho nhau: sự kiện ngắn, chính xác, có tiêu chí trên cạnh; đoạn văn có lời giải thích để trích dẫn. Bản đang chạy của Project 01 dùng bước 1 và 3 cùng việc mở rộng láng giềng (mục 4.1); việc đưa **sự kiện** vào lời dặn của mô hình ngôn ngữ được đo bằng thí nghiệm riêng ở mục 5.9.3 của tiểu luận và là hướng nâng cấp tiếp theo của project.
+Hai nguồn bổ sung cho nhau: sự kiện ngắn, chính xác, có tiêu chí trên cạnh; đoạn văn có lời giải thích để trích dẫn. Bản đang chạy của Project 01 dùng bước 1 và 3 cùng việc mở rộng láng giềng (mục 4.1); việc đưa **sự kiện** vào lời dặn của mô hình ngôn ngữ được đo ở mục 5.9.3 của tiểu luận: với Qwen 1,5 tỉ tham số, cách này không giúp mà còn làm câu trả lời kém đi, nên project giữ cách hiện tại là hiển thị sự kiện từ KG riêng, bên cạnh đoạn trích có nguồn.
 

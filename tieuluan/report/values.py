@@ -200,14 +200,21 @@ def kb_link() -> tuple[dict, dict]:
         + (f"Trên {len(answered)} câu đã chạy sinh câu trả lời bằng Qwen2.5-1.5B (int8), khi mô hình chỉ đọc đoạn văn thì câu trả lời nhắc tới "
            f"{v['kbl.ans_passages']} số thực thể; khi đọc thêm sự kiện từ KB, tỉ lệ là {v['kbl.ans_both']}. " if answered else "")
         + ((f"Mức tăng {vn(100 * (b - a), 0)} điểm phần trăm này là đóng góp thật của KB cho RAG: câu hỏi liệt kê cần tra cấu trúc, không chỉ tìm văn bản. "
-            if b - a > 0.05 else "Mô hình nhỏ chưa tận dụng được sự kiện, dù chúng đã có sẵn trong ngữ cảnh. ")
-           + "Phần còn thiếu chủ yếu do mô hình 1,5 tỉ tham số bỏ sót khi danh sách dài và do giới hạn độ dài câu trả lời; khi cần đủ danh sách, hệ thống nên hiển thị thẳng kết quả Cypher. " if answered else
+            if b - a > 0.05 else
+            "Như vậy đưa sự kiện vào lời dặn **không giúp** mô hình nhỏ này, thậm chí làm kém đi. Đọc từng câu trả lời thấy hai lý do: mô hình hay bắt chước "
+            "định dạng [F] rồi viết một đoạn chung chung thay vì liệt kê; với câu hỏi về thuốc, lời dặn có tới vài chục dòng sự kiện và mô hình bỏ qua cả sự kiện "
+            "lẫn đoạn văn, viết theo trí nhớ của nó (ví dụ trả lời semaglutide là thuốc tiêm mỗi ngày, trong khi dạng tiêm của thuốc này dùng mỗi tuần). "
+            "Với 20 câu hỏi, kết quả từng câu dao động mạnh, nên mức chênh chỉ có ý nghĩa tham khảo. " if b < a - 0.05 else "Mô hình nhỏ chưa tận dụng được sự kiện, dù chúng đã có sẵn trong ngữ cảnh. ")
+           + "Kết luận thực tế: KB vẫn là nguồn duy nhất có đủ đáp án cho câu hỏi liệt kê, nhưng với mô hình nhỏ chạy trên CPU, nên **hiển thị thẳng kết quả Cypher** "
+           "bên cạnh câu trả lời thay vì nhờ mô hình chép lại; một mô hình lớn hơn có thể cho kết quả khác. " if answered else
            "Vì vậy câu hỏi liệt kê cần tra cấu trúc trong KB, không chỉ tìm văn bản; hệ thống nên hiển thị thẳng kết quả Cypher cho loại câu hỏi này. ")
         + "Giới hạn: ý định được nhận bằng mẫu câu tiếng Anh, bộ câu hỏi nhỏ và do nhóm soạn.")
-    v["kbl.cell"] = ("sự kiện từ KG nâng tỉ lệ thực thể đúng trong câu trả lời từ " + v["kbl.ans_passages"] + " lên " + v["kbl.ans_both"]
+    trend = ("nâng tỉ lệ thực thể đúng trong câu trả lời từ {} lên {}" if b > a + 0.05 else
+             "không giúp Qwen 1,5 tỉ tham số (tỉ lệ thực thể đúng {} khi chỉ đọc đoạn văn, {} khi đọc thêm sự kiện)").format(v["kbl.ans_passages"], v["kbl.ans_both"])
+    v["kbl.cell"] = ("3 đoạn văn tốt nhất chỉ chứa " + v["kbl.top3"] + " thực thể mà KG biết; đưa sự kiện vào lời dặn " + trend
                      if answered else "3 đoạn văn tốt nhất chỉ chứa " + v["kbl.top3"] + " thực thể mà KG biết về quan hệ")
     v["kbl.abstract"] = (f"Với câu hỏi về quan hệ, ba đoạn văn tốt nhất chỉ chứa {v['kbl.top3']} số thực thể mà KG biết"
-                         + (f"; đưa thêm sự kiện từ KG vào lời dặn nâng tỉ lệ thực thể có trong câu trả lời từ {v['kbl.ans_passages']} lên {v['kbl.ans_both']}." if answered else
+                         + (f"; đưa thêm sự kiện từ KG vào lời dặn {trend}, nên với loại câu hỏi này hệ thống nên hiển thị thẳng kết quả Cypher." if answered else
                             ", nên KG là nguồn duy nhất trả lời đủ loại câu hỏi này."))
     return v, t
 
