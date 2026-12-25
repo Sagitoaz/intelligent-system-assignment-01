@@ -15,10 +15,10 @@
     if (r.dataset.ready) return;
     r.dataset.ready = '1';
     r.innerHTML =
-      '<div class="card hero q-hero"><h2>👥 Hàng đợi phòng khám</h2>' +
+      '<div class="card hero q-hero"><h2><i class="ic ic-users"></i>Hàng đợi phòng khám</h2>' +
       '<p class="muted">Phòng khám có nhiều người cùng chờ. <b>Agent phân loại</b> xem nhanh hồ sơ (không chạy cả buổi hội chẩn) rồi sắp ai nên khám trước. ' +
       'Bấm <b>Khám</b> để chuyển sang tab khám bệnh với hồ sơ đó.</p>' +
-      '<div class="btn-row"><button class="btn primary" id="qPrio">🧭 Agent phân loại: xếp theo mức khẩn</button><button class="btn" id="qOrig" hidden>↩ Về thứ tự đến khám</button></div>' +
+      '<div class="btn-row"><button class="btn primary" id="qPrio"><i class="ic ic-sort"></i>Agent phân loại: xếp theo mức khẩn</button><button class="btn" id="qOrig" hidden>↩ Về thứ tự đến khám</button></div>' +
       '<div id="qRule" class="q-rule" hidden></div></div>' +
       '<div id="qList" class="q-list"></div>' +
       '<div class="card q-follow" id="qFollow" hidden></div>' +
@@ -61,7 +61,7 @@
     $('#qList').innerHTML = items.map(function (p, i) {
       var col = p.level_color || LV[p.level] || '#7f95ad';
       var flags = p.red_flags.length ? p.red_flags.map(function (f) {
-        return '<span class="q-flag ' + (f.level === 'danger' ? 'danger' : 'warn') + '" title="' + esc(f.text) + '">' + (f.level === 'danger' ? '🚩 ' : '⚠️ ') + esc(f.id) + '</span>';
+        return '<span class="q-flag ' + (f.level === 'danger' ? 'danger' : 'warn') + '" title="' + esc(f.text) + '">' + (f.level === 'danger' ? '<i class="ic ic-flag"></i>' : '<i class="ic ic-warn"></i>') + esc(f.id) + '</span>';
       }).join('') : '<span class="q-flag none">Không có cờ đỏ</span>';
       var num = Q.order === 'prio' ? '<span class="q-rank" style="background:' + col + '">' + p.rank + '</span>' : '<span class="q-rank q-wait">' + (i + 1) + '</span>';
       var mini = ['none', 'pre', 'diabetes'].map(function (k, j) {
@@ -74,8 +74,8 @@
         '<div class="q-mini" aria-label="Ba xác suất: không, tiền, tiểu đường">' + mini + '</div>' +
         '<div class="q-meta">Chỉ số nguy cơ <b>' + (p.risk_index * 100).toFixed(0) + '%</b> · BMI ' + p.bmi + (p.fasting_glucose ? ' · đường huyết đói ' + Math.round(p.fasting_glucose) + ' mg/dL' : '') + '</div>' +
         '<div class="q-flags">' + flags + '</div>' +
-        (Q.order === 'prio' ? '<div class="q-why">🧭 ' + esc(p.reason) + '</div>' : '') +
-        '<div class="btn-row"><button class="btn primary sm" data-act="see">🩺 Khám</button><button class="btn sm" data-act="trend">📈 Xu hướng 4 tuần</button></div></div></div>';
+        (Q.order === 'prio' ? '<div class="q-why"><i class="ic ic-sort"></i>' + esc(p.reason) + '</div>' : '') +
+        '<div class="btn-row"><button class="btn primary sm" data-act="see"><i class="ic ic-steth"></i>Khám</button><button class="btn sm" data-act="trend"><i class="ic ic-trend"></i>Xu hướng 4 tuần</button></div></div></div>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#qList .q-card'), function (el) {
       var p = Q.list.filter(function (x) { return x.id === el.dataset.id; })[0];
@@ -136,8 +136,8 @@
     var changes = wk.changes.length ? '<ul class="q-chg">' + wk.changes.map(function (c) { return '<li class="' + (c.kind === 'đổi' ? 'chg' : c.kind === 'thêm' ? 'add' : 'del') + '"><b>' + esc(c.kind.toUpperCase()) + '</b> ' + esc(c.text) + '</li>'; }).join('') + '</ul>'
       : (Q.week === 1 ? '' : '<p class="muted"><b>Không có gợi ý nào đổi</b> so với tuần trước.</p>');
     f.innerHTML =
-      '<h3>📈 Xu hướng 4 tuần của ' + esc(d.name) + '</h3>' +
-      '<div class="q-sim">🧪 ' + esc(d.note) + '</div>' +
+      '<h3><i class="ic ic-trend"></i>Xu hướng 4 tuần của ' + esc(d.name) + '</h3>' +
+      '<div class="q-sim"><i class="ic ic-flask"></i>' + esc(d.note) + '</div>' +
       chart(d, Q.week) +
       '<div class="q-legend"><span><i style="background:#e8503a"></i>Đường huyết đói (mg/dL)</span><span><i class="dash" style="background:#7060d8"></i>Cân nặng (kg)</span>' +
       '<span><i class="zone" style="background:#d9f7ee"></i>dưới 100 ổn</span><span><i class="zone" style="background:#fff1c9"></i>100–125 tiền tiểu đường</span><span><i class="zone" style="background:#ffe0dc"></i>từ 126 mức tiểu đường</span></div>' +
@@ -145,12 +145,12 @@
       stat('Độ dốc đường huyết', (st.glucose_slope_per_week > 0 ? '+' : '') + st.glucose_slope_per_week + ' mg/dL mỗi tuần', st.glucose_slope_per_week > 2 ? '#e8503a' : st.glucose_slope_per_week < -2 ? '#0d9f8f' : '#2589e0') +
       stat('Ngày từ 126', st.pct_ge_126 + '% số ngày', '#e8503a') + stat('Ngày từ 100', st.pct_ge_100 + '% số ngày', '#e8a317') +
       stat('Cân nặng sau 4 tuần', (st.weight_change_4w > 0 ? '+' : '') + st.weight_change_4w + ' kg', '#7060d8') + '</div>' +
-      '<p class="q-comment">' + esc(d.comment) + ' <button class="btn sm" id="qSpeak">🔊 Đọc nhận xét</button></p>' +
+      '<p class="q-comment">' + esc(d.comment) + ' <button class="btn sm" id="qSpeak"><i class="ic ic-sound"></i>Đọc nhận xét</button></p>' +
       '<div class="q-slider"><label for="qWeek">Chọn tuần: <b id="qWeekLbl">Tuần ' + Q.week + '</b></label><input type="range" id="qWeek" min="1" max="4" step="1" value="' + Q.week + '"><div class="q-ticks"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>' +
       '<div class="q-week"><div class="q-wk-h">Tuần ' + Q.week + ': đường huyết đói trung bình <b>' + wk.mean_glucose.toFixed(0) + ' mg/dL</b>, cân nặng <b>' + wk.mean_weight.toFixed(1) + ' kg</b></div>' +
-      '<h4>🏃 Gợi ý của huấn luyện viên RL tuần này</h4><div class="q-chips">' + planChips(wk.plan) + '</div>' +
+      '<h4><i class="ic ic-run"></i>Gợi ý của huấn luyện viên RL tuần này</h4><div class="q-chips">' + planChips(wk.plan) + '</div>' +
       '<p class="q-fine">Kế hoạch là hành động RL chọn nhiều nhất trong 15 ngày mô phỏng cho bệnh nhân ảo dựng từ số liệu tuần này. Mô phỏng đồ chơi, không phải lời khuyên y khoa.</p>' +
-      (Q.week > 1 ? '<h4>🔄 Điều gì đổi so với tuần trước</h4>' + changes + '<ul class="q-why-l">' + wk.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '<p class="muted">Tuần đầu tiên: kéo thanh trượt sang tuần sau để xem gợi ý đổi thế nào.</p>') + '</div>' +
+      (Q.week > 1 ? '<h4><i class="ic ic-refresh"></i>Điều gì đổi so với tuần trước</h4>' + changes + '<ul class="q-why-l">' + wk.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '<p class="muted">Tuần đầu tiên: kéo thanh trượt sang tuần sau để xem gợi ý đổi thế nào.</p>') + '</div>' +
       '<p class="q-rln">' + esc(d.rl_note) + '</p>';
     $('#qWeek').oninput = function () { Q.week = +this.value; renderFollow(); var s = $('#qWeek'); if (s) s.focus(); };
     $('#qSpeak').onclick = function () { App.speakText(d.comment, 'coach'); };
@@ -165,8 +165,8 @@
     var old = el.querySelector('.q-pdf'); if (old) old.remove();
     var box = document.createElement('div');
     box.className = 'card q-pdf';
-    box.innerHTML = '<h3>📄 Báo cáo cho bệnh nhân</h3><p class="muted">Tải một tệp PDF gọn gàng: mức nguy cơ, cờ đỏ, lời khuyên, hình, bảng và nguồn trích dẫn.</p>' +
-      '<button class="btn primary" id="qPdfBtn">📄 Tải báo cáo PDF</button><span class="q-pdf-msg" id="qPdfMsg" role="status"></span>';
+    box.innerHTML = '<h3><i class="ic ic-doc"></i>Báo cáo cho bệnh nhân</h3><p class="muted">Tải một tệp PDF gọn gàng: mức nguy cơ, cờ đỏ, lời khuyên, hình, bảng và nguồn trích dẫn.</p>' +
+      '<button class="btn primary" id="qPdfBtn"><i class="ic ic-doc"></i>Tải báo cáo PDF</button><span class="q-pdf-msg" id="qPdfMsg" role="status"></span>';
     el.appendChild(box);
     box.querySelector('#qPdfBtn').onclick = function () {
       var btn = this, msg = box.querySelector('#qPdfMsg');

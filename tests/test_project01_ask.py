@@ -82,7 +82,7 @@ def test_refuses_off_topic(engine, q):
                                "Do I have diabetes?", "Should I stop my insulin?"])
 def test_refuses_personal_diagnosis_or_dose(engine, q):
     r = engine.ask(q, mode="retrieval")
-    assert r.get("refused") == "personal" and not r["citations"] and "bác sĩ" in r["answer"]
+    assert r.get("refused") == "personal" and not r["citations"] and ("doctor" if r["lang"] == "en" else "bác sĩ") in r["answer"]
 
 
 def test_emergency_is_redirected(engine):
@@ -120,15 +120,25 @@ def test_retrieval_eval_writes_artifact(engine):
         return dict(questions=n, hit_at_1=round(h1 / n, 3), hit_at_3=round(h3 / n, 3), hits_at_1=h1, hits_at_3=h3)
     en = run([(q["question"], q["gold_ids"]) for q in QA])
     vi = run([(VI[i], BY_ID[i]["gold_ids"]) for i in VI])
+    # Đường đi thật của tab Hỏi bác sĩ: envit5 dịch câu hỏi sang tiếng Anh, lấy 8 đoạn rồi xếp lại theo câu gần nghĩa nhất (cần mô hình dịch và mô hình vector)
+    reranked = None
+    if ask.VI.available and engine.retriever.dense is not None:
+        def score(items):
+            found = [([h["id"] for h in engine.retriever.best(q, 3, english=e)["hits"]], gold) for q, e, gold in items]
+            h1, h3 = (sum(any(x in gold for x in ids[:k]) for ids, gold in found) for k in (1, 3))
+            return dict(questions=len(found), hit_at_1=round(h1 / len(found), 3), hit_at_3=round(h3 / len(found), 3), hits_at_1=h1, hits_at_3=h3)
+        reranked = dict(english=score([(q["question"], None, q["gold_ids"]) for q in QA]), vietnamese=score([(q, ask.VI.to_english(q), BY_ID[i]["gold_ids"]) for i, q in VI.items()]))
     both = dict(questions=en["questions"] + vi["questions"], hits_at_1=en["hits_at_1"] + vi["hits_at_1"], hits_at_3=en["hits_at_3"] + vi["hits_at_3"])
     both["hit_at_1"], both["hit_at_3"] = round(both["hits_at_1"] / both["questions"], 3), round(both["hits_at_3"] / both["questions"], 3)
     hybrid = engine.retriever.dense is not None
     out = dict(corpus="data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl (228 đoạn, 3 PDF) = 720 đoạn", qa="data/chapter04/diabetes_qa_demo.json",
                retriever="hybrid: BM25 + mở rộng và cộng điểm bằng đồ thị tri thức + vector MiniLM (RRF)" if hybrid else "BM25 + mở rộng đồ thị tri thức (mô hình vector không nạp được)",
-               hybrid=hybrid, english=en, vietnamese=vi, combined=both,
+               hybrid=hybrid, english=en, vietnamese=vi, combined=both, reranked=reranked,
                note="Đoạn kỳ vọng do người viết gắn tay (gold_ids); một câu có thể có nhiều đoạn đúng nhưng chỉ tính các đoạn đã gắn nên số liệu là cận dưới. "
-                    "Câu tiếng Việt do người dịch tay từ 12 câu tiếng Anh và đi qua bảng thuật ngữ Việt-Anh, không qua Qwen.")
+                    "Câu tiếng Việt do người dịch tay từ 12 câu tiếng Anh và đi qua bảng thuật ngữ Việt-Anh, không qua Qwen. reranked: đường đi thật của tab Hỏi bác sĩ, câu Việt dịch bằng envit5, lấy 8 đoạn rồi xếp lại theo câu gần nghĩa nhất; "
+                    "mức cộng điểm 0,1 được chọn trên chính 52 câu này nên số liệu hơi lạc quan.")
     with open(os.path.join(ROOT, "project01", "artifacts", "ask_eval.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     assert en["questions"] == 40 and vi["questions"] == 12
     assert en["hit_at_3"] >= 0.5 and vi["hit_at_3"] >= 0.3
+    assert reranked is None or (reranked["english"]["hit_at_3"] >= en["hit_at_3"] and reranked["vietnamese"]["hit_at_3"] >= vi["hit_at_3"])

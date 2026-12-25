@@ -113,6 +113,8 @@ models/tieuluan/ch3_cnn/large/
 # Tiểu luận / Project thi vấn đáp: có thể dựng lại bằng mã nguồn, không đưa vào Git
 figures/equations/
 models/tieuluan/
+# Mô hình dịch envit5 (tải lại bằng python -m project01.train.build_translations --download)
+models/project01/
 data/processed/stocks_daily_2015_2026.csv
 data/processed/cgmacros_glucose_15min.csv
 

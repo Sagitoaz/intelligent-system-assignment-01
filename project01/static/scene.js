@@ -1,4 +1,4 @@
-/* Phòng khám AI - cảnh 3D low-poly (three r128). Xuất đối tượng toàn cục `Clinic`. */
+/* Phòng khám AI - cảnh 3D (three r128). Xuất đối tượng toàn cục `Clinic`. */
 (function (global) {
   'use strict';
   var T = THREE;
@@ -11,13 +11,14 @@
   };
   var TYPE_COLORS = {
     condition: '#e5483d', symptom: '#f59e0b', risk_factor: '#8b5cf6', test: '#2589e0',
-    treatment: '#16a34a', lifestyle: '#0d9f8f', complication: '#d6336c'
+    treatment: '#16a34a', lifestyle: '#0d9f8f', complication: '#d6336c', drug: '#f0843a', gene: '#8fa3d4'
   };
   var TYPE_LABELS = {
     condition: 'Bệnh', symptom: 'Triệu chứng', risk_factor: 'Yếu tố nguy cơ', test: 'Xét nghiệm',
-    treatment: 'Điều trị', lifestyle: 'Lối sống', complication: 'Biến chứng'
+    treatment: 'Điều trị', lifestyle: 'Lối sống', complication: 'Biến chứng', drug: 'Thuốc', gene: 'Gen'
   };
   var REL_VI = {
+    treats: 'dùng để điều trị', contraindicated_for: 'chống chỉ định với', off_label_for: 'dùng ngoài chỉ định cho', targets: 'tác động lên', associated_with: 'liên quan tới',
     raises_risk: 'làm tăng nguy cơ', progresses_to: 'tiến triển thành', symptom_of: 'là triệu chứng của',
     diagnoses: 'giúp chẩn đoán', treats: 'điều trị', prevents: 'giúp phòng ngừa', supports: 'hỗ trợ',
     leads_to: 'dẫn đến', causes: 'gây ra', reduces_risk: 'giảm nguy cơ', indicates: 'gợi ý', measures: 'đo', is_a: 'là một loại', treated_by: 'được điều trị bằng', diagnosed_by: 'được chẩn đoán bằng', complication_of: 'là biến chứng của', monitors: 'theo dõi', helps: 'giúp ích cho', prevented_by: 'được ngăn ngừa nhờ', risk_factor_for: 'là yếu tố nguy cơ của'
@@ -25,16 +26,16 @@
   function relVi(r) { return REL_VI[r] || String(r || '').replace(/_/g, ' '); }
 
   var DEFAULT_AGENTS = {
-    doctor: { name: 'Bác sĩ trưởng', role: 'Điều phối, kết luận', color: '#2589e0', pos: [0, -3.2], kind: 'doctor' },
-    predictor: { name: 'Bác sĩ dữ liệu', role: 'Deep Learning', color: '#7060d8', pos: [-5.3, -3.0], kind: 'predictor' },
-    knowledge: { name: 'Thủ thư tri thức', role: 'KB + RAG', color: '#0d9f8f', pos: [5.3, -3.0], kind: 'knowledge' },
-    coach: { name: 'Huấn luyện viên', role: 'Reinforcement learning', color: '#f0603a', pos: [-4.7, 1.7], kind: 'coach' },
-    guardian: { name: 'Hộ lý an toàn', role: 'Luật cảnh báo', color: '#e8a317', pos: [4.8, 1.6], kind: 'guardian' },
-    reporter: { name: 'Thư ký báo cáo', role: 'Sinh hình và bảng', color: '#e8508a', pos: [-2.9, -3.6], kind: 'reporter' },
-    critic: { name: 'Bác sĩ phản biện', role: 'Kiểm tra chéo', color: '#8a5cf0', pos: [2.9, -3.6], kind: 'critic' }
+    doctor: { name: 'Bác sĩ trưởng', role: 'Điều phối, kết luận', color: '#2589e0', pos: [0, -3.5], kind: 'doctor' },
+    predictor: { name: 'Bác sĩ dữ liệu', role: 'Deep Learning', color: '#7060d8', pos: [-4.95, -2.7], kind: 'predictor' },
+    knowledge: { name: 'Thủ thư tri thức', role: 'KB + RAG', color: '#0d9f8f', pos: [4.95, -2.7], kind: 'knowledge' },
+    coach: { name: 'Huấn luyện viên', role: 'Reinforcement learning', color: '#f0603a', pos: [-5.0, 2.15], kind: 'coach' },
+    guardian: { name: 'Hộ lý an toàn', role: 'Luật cảnh báo', color: '#e8a317', pos: [5.0, 2.15], kind: 'guardian' },
+    reporter: { name: 'Thư ký báo cáo', role: 'Sinh hình và bảng', color: '#e8508a', pos: [-2.6, -3.25], kind: 'reporter' },
+    critic: { name: 'Bác sĩ phản biện', role: 'Kiểm tra chéo', color: '#8a5cf0', pos: [2.6, -3.25], kind: 'critic' }
   };
-  var FACE_POINT = new T.Vector3(0, 0, 5);
-  var PATIENT_SPOT = new T.Vector3(1.8, 0, 0.8);
+  var FACE_POINT = new T.Vector3(0, 0, 6);
+  var PATIENT_SPOT = new T.Vector3(1.05, 0, 1.0);
   var PATIENT_DOOR = new T.Vector3(5.7, 0, 4.7);
 
   /* ---------- tiện ích ---------- */
@@ -43,13 +44,14 @@
   var chars = {}, patient = null, fxList = [], monitors = [], boardState = { tex: null, ctx: null, canvas: null };
   var mode = 'clinic', tween = null, speakerId = null, started = false, W = 800, H = 600;
   var alertState = { until: 0, color: '#f59e0b', level: 'warn' };
-  var siren = null, sirenLight = null, hemi = null;
-  var kgRadius = 7, kgData = null, kgLayout2d = null, kgNodeMeshes = [], kgHighlight = null, kgSelected = null, kgEdgeLabels = [], onPick = null;
+  var standMon = null, siren = null, sirenLight = null, hemi = null;
+  var kgRadius = 7, kgData = null, kgLayout2d = null, kgNodeMeshes = [], kgHighlight = null, kgSelected = null, onPick = null;
   var raycaster = new T.Raycaster(), mouse = new T.Vector2(), pointerDown = null, hoverId = null;
   var glucoseState = { value: 112, zone: 'ok', hour: 6, series: [] };
 
+  var stdMats = [];  // mọi vật liệu, để chỉnh độ phản chiếu môi trường theo ngày/đêm
   function stdMat(color, o) {
-    return new T.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.62, metalness: 0.04 }, o || {}));
+    var m = new T.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.62, metalness: 0.02 }, o || {})); stdMats.push(m); return m;
   }
   function add(parent, geo, mat, x, y, z, noShadow) {
     var m = new T.Mesh(geo, mat);
@@ -60,7 +62,11 @@
   function B(w, h, d) { return new T.BoxGeometry(w, h, d); }
   function Sp(r, a, b, c, d, e, f) { return new T.SphereGeometry(r, a || 20, b || 14, c, d, e, f); }
   function Cy(rt, rb, h, s, hs, oe, ts, tl) { return new T.CylinderGeometry(rt, rb, h, s || 20, hs, oe, ts, tl); }
-  function shade(hex, l) { var c = new T.Color(hex); var hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s, Math.max(0, Math.min(1, hsl.l + l))); return '#' + c.getHexString(); }
+  // Màu viết dạng #rrggbb (sRGB) được đổi sang tuyến tính khi vào vật liệu, rồi đổi lại lúc xuất hình: sáng tối chuyển mềm và đúng màu.
+  ['setStyle', 'setHex'].forEach(function (k) { var old = T.Color.prototype[k]; T.Color.prototype[k] = function (v) { old.call(this, v); return this.convertSRGBToLinear(); }; });
+  /** Màu giữ nguyên giá trị sRGB, dùng để tính toán trên mã màu và làm màu nền. */
+  function raw(hex) { var n = parseInt(hex.slice(1), 16); return new T.Color().setRGB((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); }
+  function shade(hex, l) { var c = raw(hex), q = {}; c.getHSL(q); c.setHSL(q.h, q.s, clamp(q.l + l, 0, 1)); return '#' + c.getHexString(); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -70,7 +76,7 @@
   function canvasTex(w, h, draw) {
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var ctx = c.getContext('2d'); if (draw) draw(ctx, w, h);
-    var tex = new T.CanvasTexture(c); tex.anisotropy = 4; tex.minFilter = T.LinearFilter;
+    var tex = new T.CanvasTexture(c); tex.anisotropy = 4; tex.minFilter = T.LinearFilter; tex.encoding = T.sRGBEncoding;
     return { canvas: c, ctx: ctx, tex: tex };
   }
   function rrect(ctx, x, y, w, h, r) {
@@ -83,218 +89,52 @@
   function makeSign(name, role, color) {
     var ct = canvasTex(512, 170);
     function draw(n, r) {
-      var ctx = ct.ctx; ctx.clearRect(0, 0, 512, 170);
-      ctx.fillStyle = '#ffffff'; rrect(ctx, 6, 6, 500, 158, 26); ctx.fill();
-      ctx.lineWidth = 8; ctx.strokeStyle = color; rrect(ctx, 6, 6, 500, 158, 26); ctx.stroke();
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(52, 85, 22, 0, 7); ctx.fill();
-      ctx.fillStyle = '#16213e'; ctx.font = 'bold 50px ' + FONT; ctx.textBaseline = 'middle';
-      ctx.fillText(n, 90, 66, 400);
-      ctx.fillStyle = shade(color, -0.22); ctx.font = 'bold 31px ' + FONT; ctx.fillText(r, 90, 122, 400);
-      ct.tex.needsUpdate = true;
+      var ctx = ct.ctx; ctx.clearRect(0, 0, 512, 170); ctx.fillStyle = color; rrect(ctx, 14, 34, 12, 104, 6); ctx.fill();
+      ctx.fillStyle = '#14213c'; ctx.font = 'bold 60px ' + FONT; ctx.textBaseline = 'middle'; ctx.fillText(n, 48, 62, 456);
+      ctx.fillStyle = shade(color, -0.2); ctx.font = '600 37px ' + FONT; ctx.fillText(r, 48, 120, 456); ct.tex.needsUpdate = true;
     }
     draw(name, role);
-    var m = new T.Mesh(new T.PlaneGeometry(1.7, 0.565), new T.MeshBasicMaterial({ map: ct.tex, transparent: true }));
+    var m = new T.Mesh(new T.PlaneGeometry(1.72, 0.571), new T.MeshBasicMaterial({ map: ct.tex, transparent: true }));
     m.userData.redraw = draw; return m;
   }
 
-  /* ---------- robot ---------- */
-  function buildRobot(id, hex, kind) {
-    var root = new T.Group(), rig = new T.Group(); root.add(rig);
-    var u = { rig: rig, mats: [], eyes: [], blinkAt: 2, blink: 0, phase: Math.random() * 6, color: hex };
-    function glowMat(c, o) { var m = stdMat(c, Object.assign({ roughness: 0.38, emissive: hex, emissiveIntensity: 0.04 }, o || {})); u.mats.push(m); return m; }
-    var main = glowMat(hex), white = glowMat('#ffffff'), light = glowMat(shade(hex, 0.25)), dark = stdMat('#25304a', { roughness: 0.5 });
-    var skin = glowMat('#fff3e6');
-    var bw = 0.62, headY = 2.12, shoulderY = 1.5;
-
-    [-1, 1].forEach(function (s) { add(rig, Cy(0.13, 0.15, 0.42, 12), dark, s * 0.25, 0.3, 0); add(rig, B(0.36, 0.14, 0.5), main, s * 0.25, 0.07, 0.06); });
-
-    var head = new T.Group(); head.position.set(0, headY, 0); rig.add(head); u.head = head;
-
-    if (kind === 'doctor') {
-      add(rig, Cy(0.52, 0.62, 1.1, 24), main, 0, 1.0, 0);
-      add(rig, Cy(0.5, 0.6, 1.1, 24, 1, false, -0.9, 1.8), white, 0, 1.0, 0.02);
-      add(rig, Cy(0.54, 0.54, 0.12, 24), main, 0, 1.52, 0);
-      add(rig, B(0.5, 0.06, 0.04), main, 0, 1.18, 0.57).rotation.z = 0;
-      var cross = add(rig, B(0.26, 0.08, 0.04), stdMat('#e5342d'), 0.28, 1.35, 0.55); add(rig, B(0.08, 0.26, 0.04), stdMat('#e5342d'), 0.28, 1.35, 0.55);
-      var st = add(rig, new T.TorusGeometry(0.3, 0.035, 8, 24), dark, 0, 1.45, 0.3); st.rotation.x = 1.2;
-      add(head, Sp(0.5, 24, 16), skin, 0, 0, 0);
-      add(head, Cy(0.52, 0.52, 0.14, 24), main, 0, 0.3, 0);  // viền mũ
-      add(head, Sp(0.5, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), white, 0, 0.12, 0).scale.set(1.04, 0.95, 1.04);
-      var mir = add(head, Cy(0.14, 0.14, 0.03, 20), stdMat('#d8e6f2', { metalness: 0.7, roughness: 0.2 }), 0, 0.32, 0.48); mir.rotation.x = Math.PI / 2;
-    } else if (kind === 'predictor') {
-      add(rig, B(1.1, 1.05, 0.8), main, 0, 1.0, 0);
-      add(rig, B(0.82, 0.62, 0.05), dark, 0, 1.05, 0.42);
-      [0.3, 0.55, 0.8].forEach(function (h, i) { add(rig, B(0.16, h * 0.5, 0.05), glowMat(['#7fe3ff', '#ffe27f', '#ff9db5'][i], { emissiveIntensity: 0.5, emissive: ['#7fe3ff', '#ffe27f', '#ff9db5'][i] }), -0.25 + i * 0.25, 0.84 + h * 0.25, 0.46); });
-      add(head, B(1.0, 0.8, 0.84), main, 0, 0, 0);
-      add(head, B(0.8, 0.52, 0.06), dark, 0, 0.02, 0.43);
-      add(head, Cy(0.03, 0.03, 0.4, 8), dark, 0, 0.6, 0);
-      u.antenna = add(head, Sp(0.1, 14, 10), glowMat('#ffe27f', { emissive: '#ffcc33', emissiveIntensity: 0.6 }), 0, 0.84, 0);
-      [-1, 1].forEach(function (s) { add(head, B(0.1, 0.3, 0.3), light, s * 0.55, 0, 0); });
-    } else if (kind === 'knowledge') {
-      var bd = add(rig, Sp(0.7, 24, 16), main, 0, 1.0, 0); bd.scale.set(1, 0.95, 0.85);
-      var bl = add(rig, Sp(0.46, 20, 14), white, 0, 0.92, 0.3); bl.scale.set(1, 1, 0.55);
-      add(head, Sp(0.52, 24, 16), light, 0, 0, 0).scale.set(1.08, 0.95, 0.95);
-      [-1, 1].forEach(function (s) { var g = add(head, new T.TorusGeometry(0.17, 0.035, 8, 20), dark, s * 0.21, 0.07, 0.46); g.rotation.y = 0; });
-      add(head, B(0.1, 0.03, 0.03), dark, 0, 0.07, 0.47);
-      add(head, B(0.95, 0.07, 0.95), dark, 0, 0.5, 0).rotation.y = 0.4;
-      add(head, Cy(0.28, 0.3, 0.16, 4), dark, 0, 0.42, 0).rotation.y = 0.4;
-      var tas = add(head, Sp(0.07, 10, 8), glowMat('#ffd35c'), 0.52, 0.36, 0.2);
-      var bk = new T.Group(); bk.position.set(0.0, 1.05, 0.62); rig.add(bk); u.book = bk;
-      add(bk, B(0.62, 0.46, 0.1), stdMat('#ffcf5a'), 0, 0, 0); add(bk, B(0.56, 0.4, 0.04), stdMat('#fffaf0'), 0, 0, 0.07);
-    } else if (kind === 'coach') {
-      add(rig, Cy(0.42, 0.55, 1.15, 24), main, 0, 1.02, 0);
-      add(rig, B(0.34, 0.9, 0.04), white, 0, 1.02, 0.52);
-      add(rig, B(0.8, 0.12, 0.62), white, 0, 1.5, 0).scale.set(1, 1, 1);
-      add(head, Sp(0.47, 24, 16), skin, 0, 0, 0);
-      var hb = add(head, new T.TorusGeometry(0.46, 0.07, 10, 28), main, 0, 0.14, 0); hb.rotation.x = Math.PI / 2;
-      add(head, Sp(0.1, 10, 8), white, 0.42, 0.14, 0.12);
-      var wh = add(rig, Cy(0.07, 0.07, 0.12, 10), glowMat('#ffe27f'), -0.2, 1.4, 0.45); wh.rotation.z = Math.PI / 2;
-      var dumb = new T.Group(); u.dumbbell = dumb; dumb.position.set(0, -0.62, 0.1);
-      add(dumb, Cy(0.04, 0.04, 0.5, 8), dark, 0, 0, 0).rotation.z = Math.PI / 2;
-      [-1, 1].forEach(function (s) { add(dumb, Cy(0.14, 0.14, 0.1, 14), dark, s * 0.24, 0, 0).rotation.z = Math.PI / 2; });
-    } else if (kind === 'guardian') {
-      add(rig, B(1.15, 1.1, 0.75), main, 0, 1.0, 0);
-      var sh = add(rig, Cy(0.36, 0.36, 0.06, 6), white, 0, 1.05, 0.4); sh.rotation.x = Math.PI / 2; sh.rotation.y = Math.PI / 6;
-      add(rig, B(0.12, 0.34, 0.04), main, 0, 1.05, 0.44); add(rig, B(0.34, 0.12, 0.04), main, 0, 1.05, 0.44);
-      add(head, Sp(0.48, 24, 16), skin, 0, 0, 0);
-      var hat = add(head, Sp(0.52, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), main, 0, 0.12, 0);
-      add(head, Cy(0.58, 0.58, 0.06, 24), main, 0, 0.14, 0.04);
-      add(head, B(0.12, 0.5, 0.04), white, 0, 0.3, 0.02).rotation.x = -0.4;
-    } else if (kind === 'critic') {
-      add(rig, Cy(0.46, 0.6, 1.1, 24), main, 0, 1.0, 0);
-      add(rig, B(0.5, 0.9, 0.04), white, 0, 1.0, 0.54);
-      add(rig, B(0.12, 0.3, 0.05), dark, 0, 1.35, 0.56);
-      add(head, Sp(0.48, 24, 16), skin, 0, 0, 0);
-      add(head, Cy(0.5, 0.5, 0.1, 24), dark, 0, 0.36, 0);
-      var mono = add(head, new T.TorusGeometry(0.16, 0.03, 8, 20), glowMat('#ffd35c'), 0.2, 0.07, 0.47);
-      var lens = add(rig, new T.TorusGeometry(0.2, 0.04, 8, 20), dark, 0.62, 0.8, 0.45); lens.rotation.y = 0.3;
-      add(rig, Cy(0.03, 0.03, 0.4, 8), dark, 0.62, 0.55, 0.45).rotation.z = 0.25;
-    } else { // reporter
-      add(rig, Cy(0.38, 0.62, 1.1, 24), main, 0, 1.0, 0);
-      add(rig, Cy(0.4, 0.4, 0.1, 24), white, 0, 1.5, 0);
-      add(head, Sp(0.48, 24, 16), skin, 0, 0, 0);
-      add(head, Cy(0.5, 0.52, 0.12, 24), main, 0.06, 0.4, 0).rotation.z = -0.12;
-      add(head, Sp(0.42, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), main, 0.06, 0.38, 0).scale.set(1.15, 0.7, 1.15);
-      var pen = add(head, Cy(0.025, 0.025, 0.4, 8), glowMat('#ffd35c'), -0.46, 0.05, 0.1); pen.rotation.z = 0.5;
-      var cb = new T.Group(); cb.position.set(0.0, 1.0, 0.55); rig.add(cb); u.book = cb;
-      add(cb, B(0.5, 0.64, 0.05), white, 0, 0, 0); add(cb, B(0.4, 0.5, 0.02), stdMat('#ffe6ef'), 0, 0, 0.04);
-      [0.15, 0, -0.15].forEach(function (y) { add(cb, B(0.3, 0.03, 0.02), main, 0, y, 0.06); });
-    }
-
-    /* mắt + miệng */
-    var eyeMat = kind === 'predictor' ? stdMat('#7fe3ff', { emissive: '#4fd8ff', emissiveIntensity: 0.9 }) : stdMat('#1d2740', { roughness: 0.3 });
-    var ez = kind === 'predictor' ? 0.47 : kind === 'knowledge' ? 0.47 : 0.43;
-    [-1, 1].forEach(function (s) {
-      var e = new T.Mesh(Sp(0.075, 12, 10), eyeMat); e.position.set(s * 0.19, 0.06, ez); e.scale.set(1, 1.35, 0.6); head.add(e); u.eyes.push(e);
-      if (kind !== 'predictor') {
-        var h = new T.Mesh(Sp(0.025, 8, 6), new T.MeshBasicMaterial({ color: '#ffffff' })); h.position.set(s * 0.19 + 0.02, 0.1, ez + 0.04); head.add(h);
-        var ch = new T.Mesh(Sp(0.06, 10, 8), stdMat('#ff9db0', { roughness: 0.9 })); ch.position.set(s * 0.3, -0.07, ez - 0.07); ch.scale.set(1.2, 0.7, 0.4); head.add(ch);
-      }
-    });
-    var mouth = new T.Mesh(Sp(0.06, 10, 8), stdMat(kind === 'predictor' ? '#7fe3ff' : '#8b2d4a', kind === 'predictor' ? { emissive: '#4fd8ff', emissiveIntensity: 0.7 } : {}));
-    mouth.position.set(0, -0.12, ez - 0.01); mouth.scale.set(1.5, 0.5, 0.5); head.add(mouth); u.mouth = mouth;
-
-    /* tay */
-    u.arms = [];
-    [-1, 1].forEach(function (s) {
-      var piv = new T.Group(); piv.position.set(s * (kind === 'predictor' || kind === 'guardian' ? 0.68 : kind === 'knowledge' ? 0.72 : 0.6), shoulderY, 0); rig.add(piv);
-      add(piv, Cy(0.1, 0.09, 0.6, 12), kind === 'doctor' ? white : main, 0, -0.3, 0);
-      add(piv, Sp(0.13, 12, 10), kind === 'doctor' ? skin : light, 0, -0.64, 0);
-      u.arms.push(piv);
-    });
-    if (u.dumbbell) u.arms[1].add(u.dumbbell);
-
-    /* vòng sáng dưới chân + vệ tinh "đang làm việc" */
-    var ring = new T.Mesh(new T.RingGeometry(0.85, 1.05, 40), new T.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; root.add(ring); u.ring = ring;
-    var orb = new T.Group(); orb.position.set(0, headY + 0.85, 0); orb.visible = false; rig.add(orb); u.orb = orb;
-    for (var i = 0; i < 3; i++) { var o = new T.Mesh(Sp(0.08, 10, 8), new T.MeshBasicMaterial({ color: hex })); o.position.set(Math.cos(i * 2.09) * 0.38, 0, Math.sin(i * 2.09) * 0.38); orb.add(o); }
-
-    root.userData = u; return root;
-  }
-
-  /* ---------- bệnh nhân ---------- */
-  function buildPatient() {
-    var root = new T.Group(), rig = new T.Group(); root.add(rig);
-    var u = { rig: rig, eyes: [], blinkAt: 3, blink: 0, phase: 1, color: '#2589e0' };
-    var skinM = stdMat('#ffd9b8'), hairM = stdMat('#3b2a22'), pantsM = stdMat('#3a4668'), shirtM = stdMat('#2589e0', { roughness: 0.55 });
-    u.shirtM = shirtM; u.hairM = hairM;
-    u.legs = [];
-    [-1, 1].forEach(function (s) {
-      var lp = new T.Group(); lp.position.set(s * 0.2, 0.85, 0); rig.add(lp);
-      add(lp, Cy(0.15, 0.13, 0.8, 12), pantsM, 0, -0.4, 0); add(lp, B(0.3, 0.12, 0.48), stdMat('#fafafa'), 0, -0.82, 0.08);
-      u.legs.push(lp);
-    });
-    var torso = new T.Group(); rig.add(torso); u.torso = torso;
-    add(torso, Cy(0.44, 0.5, 1.0, 20), shirtM, 0, 1.3, 0);
-    var belly = add(torso, Sp(0.5, 18, 12), shirtM, 0, 1.0, 0.1); belly.scale.set(0.9, 0.7, 0.6); u.belly = belly;
-    var skirt = add(rig, Cy(0.5, 0.8, 0.42, 20), pantsM, 0, 0.94, 0); skirt.visible = false; u.skirt = skirt;
-    u.arms = [];
-    [-1, 1].forEach(function (s) {
-      var piv = new T.Group(); piv.position.set(s * 0.58, 1.7, 0); torso.add(piv);
-      add(piv, Cy(0.1, 0.09, 0.7, 12), shirtM, 0, -0.35, 0); add(piv, Sp(0.12, 12, 10), skinM, 0, -0.74, 0);
-      u.arms.push(piv);
-    });
-    var food = new T.Group(); food.visible = false; food.position.set(0, -0.82, 0.08); u.arms[1].add(food); u.food = food;
-    var head = new T.Group(); head.position.set(0, 2.38, 0); rig.add(head); u.head = head;
-    add(head, Sp(0.46, 24, 16), skinM, 0, 0, 0);
-    var hair = add(head, Sp(0.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.6), hairM, 0, 0.05, -0.07); u.hair = hair;
-    var longHair = add(head, B(0.95, 1.0, 0.3), hairM, 0, -0.25, -0.34); longHair.visible = false; u.longHair = longHair;
-    var bun = add(head, Sp(0.2, 12, 10), hairM, 0, 0.52, -0.1); bun.visible = false; u.bun = bun;
-    [-1, 1].forEach(function (s) {
-      var e = new T.Mesh(Sp(0.07, 12, 10), stdMat('#1d2740', { roughness: 0.3 })); e.position.set(s * 0.17, 0.03, 0.42); e.scale.set(1, 1.35, 0.6); head.add(e); u.eyes.push(e);
-      var h = new T.Mesh(Sp(0.022, 8, 6), new T.MeshBasicMaterial({ color: '#fff' })); h.position.set(s * 0.17 + 0.02, 0.07, 0.46); head.add(h);
-      var ch = new T.Mesh(Sp(0.06, 10, 8), stdMat('#ff9db0', { roughness: 0.9 })); ch.position.set(s * 0.28, -0.08, 0.36); ch.scale.set(1.2, 0.7, 0.4); head.add(ch);
-    });
-    var mouth = new T.Mesh(Sp(0.06, 10, 8), stdMat('#9b3350')); mouth.position.set(0, -0.14, 0.42); mouth.scale.set(1.4, 0.45, 0.5); head.add(mouth); u.mouth = mouth;
-    var zz = canvasTex(256, 128, function (ctx) { ctx.fillStyle = '#2f5bd8'; ctx.font = 'bold 90px ' + FONT; ctx.textBaseline = 'middle'; ctx.fillText('Z z z', 20, 64); });
-    var zs = new T.Sprite(new T.SpriteMaterial({ map: zz.tex, transparent: true })); zs.scale.set(1.2, 0.6, 1); zs.position.set(0.7, 3.1, 0); zs.visible = false; rig.add(zs); u.zzz = zs;
-    root.userData = u;
-    root.userData.state = 'idle'; root.userData.stateT = 0; root.userData.move = null; root.userData.pose = { aLx: 0, aRx: 0, aLz: -0.12, aRz: 0.12, lLx: 0, lRx: 0, lLz: 0, lRz: 0, y: 0, rz: 0, hx: 0, hz: 0 };
-    root.userData.foodKind = 'normal_meal';
-    return root;
-  }
-
-  function setFood(u, kind) {
-    var f = u.food; while (f.children.length) f.remove(f.children[0]);
-    if (kind === 'sweet') { add(f, Cy(0.16, 0.16, 0.09, 16), stdMat('#f4a6c8'), 0, 0.05, 0.06); add(f, Cy(0.17, 0.17, 0.05, 16), stdMat('#ff5fa2'), 0, 0.1, 0.06); add(f, Sp(0.04, 8, 6), stdMat('#fff'), 0.06, 0.14, 0.06); }
-    else if (kind === 'light_meal') { add(f, Sp(0.13, 12, 10), stdMat('#74c93c'), 0, 0.05, 0.05); add(f, Cy(0.01, 0.01, 0.1, 6), stdMat('#5a3a1a'), 0, 0.2, 0.05); }
-    else if (kind === 'heavy_meal') { add(f, Cy(0.2, 0.2, 0.08, 16), stdMat('#d9a05b'), 0, 0.05, 0.08); add(f, Cy(0.21, 0.21, 0.07, 16), stdMat('#6b3a1e'), 0, 0.12, 0.08); add(f, Cy(0.2, 0.2, 0.03, 16), stdMat('#7bd13b'), 0, 0.16, 0.08); add(f, Cy(0.2, 0.2, 0.08, 16), stdMat('#d9a05b'), 0, 0.22, 0.08); }
-    else { add(f, Cy(0.2, 0.16, 0.08, 16), stdMat('#ffffff'), 0, 0.02, 0.08); add(f, Sp(0.16, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), stdMat('#fff4dd'), 0, 0.05, 0.08); }
-  }
+  /* ---------- mô hình 3D: xem models.js ---------- */
+  var M = global.ClinicModels({ T: T, stdMat: stdMat, add: add, canvasTex: canvasTex, shade: shade, FONT: FONT });
+  var buildRobot = M.buildRobot, buildPatient = M.buildPatient, setFood = M.setFood;
 
   var ACTION_STATE = { rest: 'rest', sweet: 'eat', light_meal: 'eat', normal_meal: 'eat', heavy_meal: 'eat', walk: 'walk', workout: 'workout', skip: 'skip' };
 
   function updatePatient(t, dt) {
     var u = patient.userData, p = u.pose, s = u.state;
     u.stateT += dt;
-    var tp = { aLx: 0, aRx: 0, aLz: -0.12, aRz: 0.12, lLx: 0, lRx: 0, lLz: 0, lRz: 0, y: Math.sin(t * 1.8 + 1) * 0.015, rz: 0, hx: 0, hz: 0 };
+    var tp = { aLx: 0, aRx: 0, aLz: -0.08, aRz: 0.08, lLx: 0, lRx: 0, lLz: 0, lRz: 0, eL: -0.2, eR: -0.2, y: Math.sin(t * 1.8 + 1) * 0.008, rz: 0, hx: 0, hz: 0 };
     var closed = false;
     if (s === 'walk') {
       var w = Math.sin(u.stateT * 7);
-      tp.lLx = w * 0.7; tp.lRx = -w * 0.7; tp.aLx = -w * 0.6; tp.aRx = w * 0.6; tp.y = Math.abs(Math.sin(u.stateT * 7)) * 0.07;
+      tp.lLx = w * 0.45; tp.lRx = -w * 0.45; tp.aLx = -w * 0.45; tp.aRx = w * 0.45; tp.eL = tp.eR = -0.55; tp.y = Math.abs(w) * 0.03;
     } else if (s === 'eat') {
       var e = 0.5 + 0.5 * Math.sin(u.stateT * 5.5);
-      tp.aRx = -1.35 - 0.8 * e; tp.aRz = 0.1; tp.hx = 0.1 * e; tp.aLx = -0.4;
+      tp.aRx = -0.75 - 0.3 * e; tp.eR = -1.35 - 0.65 * e; tp.aRz = 0.02; tp.hx = 0.08 * e; tp.aLx = -0.3; tp.eL = -0.7;
     } else if (s === 'workout') {
       var ph = Math.sin(u.stateT * 6.5), ab = 0.5 + 0.5 * ph;
-      tp.aLz = -(0.2 + 2.6 * ab); tp.aRz = 0.2 + 2.6 * ab; tp.lLz = -0.45 * ab; tp.lRz = 0.45 * ab; tp.y = Math.abs(ph) * 0.38;
+      tp.aLz = -(0.2 + 2.6 * ab); tp.aRz = 0.2 + 2.6 * ab; tp.lLz = -0.28 * ab; tp.lRz = 0.28 * ab; tp.y = Math.abs(ph) * 0.2;
     } else if (s === 'rest') {
       var st = 0.5 + 0.5 * Math.sin(u.stateT * 1.6);
       tp.aLz = -(0.3 + 2.3 * st); tp.aRz = 0.3 + 2.3 * st; tp.hx = 0.15; tp.hz = 0.12 * Math.sin(u.stateT * 1.2); tp.y = -0.04; closed = true;
     } else if (s === 'skip') {
       tp.aLz = -0.7; tp.aRz = 0.7; tp.y = Math.max(0, Math.sin(u.stateT * 5)) * 0.05; tp.hz = 0.18 * Math.sin(u.stateT * 3.5); tp.rz = 0.05 * Math.sin(u.stateT * 3.5);
     } else if (s === 'wave') {
-      tp.aRz = 2.4 + 0.4 * Math.sin(u.stateT * 8);
+      tp.aRz = 2.5 + 0.22 * Math.sin(u.stateT * 8); tp.eR = 0;
     }
     var k = Math.min(1, dt * 9);
     Object.keys(tp).forEach(function (key) { p[key] = lerp(p[key], tp[key], k); });
     u.arms[0].rotation.x = p.aLx; u.arms[1].rotation.x = p.aRx;
     u.arms[0].rotation.z = p.aLz; u.arms[1].rotation.z = p.aRz;
+    u.fores[0].rotation.x = p.eL; u.fores[1].rotation.x = p.eR;
     u.legs[0].rotation.x = p.lLx; u.legs[1].rotation.x = p.lRx; u.legs[0].rotation.z = p.lLz; u.legs[1].rotation.z = p.lRz;
     u.rig.position.y = p.y; u.rig.rotation.z = p.rz;
     u.food.visible = (s === 'eat');
-    u.zzz.visible = (s === 'rest'); if (u.zzz.visible) u.zzz.position.y = 3.1 + Math.sin(u.stateT * 2) * 0.12;
+    u.zzz.visible = (s === 'rest'); if (u.zzz.visible) u.zzz.position.y = 2.85 + Math.sin(u.stateT * 2) * 0.12;
     u.closed = closed;
     // di chuyển
     if (u.move) {
@@ -312,16 +152,16 @@
   function updateChar(c, t, dt) {
     var u = c.userData, speaking = c.userData.speaking, working = c.userData.working;
     var ph = t + u.phase;
-    var bounce = Math.sin(ph * 1.7) * 0.025;
-    var arm0 = -0.1 - Math.sin(ph * 1.3) * 0.03, arm1 = 0.1 + Math.sin(ph * 1.3 + 1) * 0.03;
+    var bounce = Math.sin(ph * 1.7) * 0.007;
+    var arm0 = -0.07 - Math.sin(ph * 1.3) * 0.015, arm1 = 0.07 + Math.sin(ph * 1.3 + 1) * 0.015;
     var ax0 = 0, ax1 = 0;
     var glow = 0.05;
     if (speaking) {
-      bounce = Math.abs(Math.sin(t * 8)) * 0.12; glow = 0.38 + 0.2 * Math.sin(t * 6);
-      arm1 = 0.9 + 0.5 * Math.sin(t * 5); ax1 = -0.5; arm0 = -0.25;
+      bounce = Math.sin(t * 3.2) * 0.012; glow = 0.17 + 0.05 * Math.sin(t * 4);
+      arm1 = 0.24 + 0.16 * Math.sin(t * 2.6); ax1 = -0.5 + 0.18 * Math.sin(t * 3.4); arm0 = -0.12; ax0 = -0.12 + 0.08 * Math.sin(t * 2.1);
       u.mouth.scale.y = 0.4 + Math.abs(Math.sin(t * 13)) * 1.0;
     } else u.mouth.scale.y = lerp(u.mouth.scale.y, 0.5, 0.3);
-    if (working) { glow = 0.25 + 0.15 * Math.sin(t * 9); }
+    if (working) { glow = 0.14 + 0.06 * Math.sin(t * 6); }
     u.rig.position.y = lerp(u.rig.position.y, bounce, 0.4);
     u.arms[0].rotation.z = lerp(u.arms[0].rotation.z, arm0, 0.2); u.arms[1].rotation.z = lerp(u.arms[1].rotation.z, arm1, 0.2);
     u.arms[0].rotation.x = lerp(u.arms[0].rotation.x, ax0, 0.2); u.arms[1].rotation.x = lerp(u.arms[1].rotation.x, ax1, 0.2);
@@ -329,14 +169,13 @@
     u.ring.material.opacity = lerp(u.ring.material.opacity, speaking ? 0.55 + 0.25 * Math.sin(t * 6) : 0, 0.2);
     u.ring.scale.setScalar(1 + (speaking ? 0.08 * Math.sin(t * 6) : 0));
     u.orb.visible = !!working; if (working) { u.orb.rotation.y += dt * 4; }
-    if (u.antenna) u.antenna.material.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 5 + u.phase);
-    if (u.book && speaking) u.book.rotation.z = Math.sin(t * 4) * 0.12; else if (u.book) u.book.rotation.z *= 0.9;
+    if (u.book && speaking) u.book.rotation.z = Math.sin(t * 2.4) * 0.04; else if (u.book) u.book.rotation.z *= 0.9;
     // quay đầu
     var target;
     if (c.userData.look && c.userData.look !== c) {
       var dx = c.userData.look.position.x - c.position.x, dz = c.userData.look.position.z - c.position.z;
       target = angDiff(c.rotation.y, Math.atan2(dx, dz));
-    } else target = Math.sin(t * 0.45 + u.phase * 2) * 0.35 * (Math.sin(t * 0.17 + u.phase) > 0 ? 1 : 0.3);
+    } else target = Math.sin(t * 0.45 + u.phase * 2) * 0.24 * (Math.sin(t * 0.17 + u.phase) > 0 ? 1 : 0.3);
     u.head.rotation.y = lerp(u.head.rotation.y, clamp(target, -0.9, 0.9), 0.07);
     u.head.rotation.x = lerp(u.head.rotation.x, working ? -0.2 : (speaking ? 0.06 * Math.sin(t * 8) : 0), 0.12);
     // chớp mắt
@@ -349,121 +188,123 @@
   }
 
   /* ---------- đồ vật phòng khám ---------- */
-  function buildRoom() {
-    var g = new T.Group(); clinic = g; scene.add(g);
-    // sàn
-    var floorTex = canvasTex(512, 512, function (ctx) {
-      for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) { ctx.fillStyle = (i + j) % 2 ? '#bfe8d6' : '#e3f6ee'; ctx.fillRect(i * 64, j * 64, 64, 64); }
-      ctx.strokeStyle = '#a5d4c0'; ctx.lineWidth = 3; for (var k = 0; k <= 8; k++) { ctx.beginPath(); ctx.moveTo(k * 64, 0); ctx.lineTo(k * 64, 512); ctx.moveTo(0, k * 64); ctx.lineTo(512, k * 64); ctx.stroke(); }
-    });
-    floorTex.tex.wrapS = floorTex.tex.wrapT = T.RepeatWrapping; floorTex.tex.repeat.set(7, 6.5);
-    var floor = new T.Mesh(new T.PlaneGeometry(14.4, 13.4), new T.MeshLambertMaterial({ map: floorTex.tex }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.7); floor.receiveShadow = true; g.add(floor);
-    // thảm tròn
-    var rug = add(g, Cy(3.5, 3.5, 0.03, 48), stdMat('#ffd9e2', { roughness: 0.95 }), 0, 0.02, 0.4, true);
-    add(g, Cy(3.0, 3.0, 0.035, 48), stdMat('#ffeff3', { roughness: 0.95 }), 0, 0.025, 0.4, true);
-    add(g, Cy(2.6, 2.6, 0.04, 48), stdMat('#cfe9ff', { roughness: 0.95 }), 0, 0.03, 0.4, true);
-    // tường
-    var wallBack = add(g, B(14.6, 6.8, 0.3), stdMat('#bcdcff'), 0, 3.4, -6.15); wallBack.castShadow = false;
-    add(g, B(14.6, 1.3, 0.34), stdMat('#fff0dd'), 0, 0.65, -6.1, true);
-    add(g, B(14.6, 0.12, 0.38), stdMat('#ffffff'), 0, 1.32, -6.08, true);
-    var wallL = add(g, B(0.3, 6.8, 13.4), stdMat('#bfeed7'), -7.15, 3.4, 0.6); wallL.castShadow = false;
-    add(g, B(0.34, 1.3, 13.4), stdMat('#fff0dd'), -7.1, 0.65, 0.6, true);
-    var wallR = add(g, B(0.3, 6.8, 13.4), stdMat('#ffd6bd'), 7.15, 3.4, 0.6); wallR.castShadow = false;
-    add(g, B(0.34, 1.3, 13.4), stdMat('#fff0dd'), 7.1, 0.65, 0.6, true);
-    // cửa sổ (tường trái + phải)
-    var skyTex = canvasTex(256, 256, function (ctx) { var gr = ctx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#7cc8ff'); gr.addColorStop(1, '#f3fbff'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256); ctx.fillStyle = 'rgba(255,255,255,.95)'; [[60, 80, 36], [100, 72, 44], [150, 88, 34], [190, 180, 30], [220, 170, 24]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, 7); ctx.fill(); }); ctx.fillStyle = '#9fd98b'; ctx.fillRect(0, 205, 256, 51); });
-    function windowAt(x, z, side) {
-      var wg = new T.Group(); wg.position.set(x, 3.3, z); wg.rotation.y = side * Math.PI / 2; g.add(wg);
-      add(wg, B(2.6, 2.4, 0.1), stdMat('#ffffff'), 0, 0, 0, true);
-      var pane = new T.Mesh(new T.PlaneGeometry(2.3, 2.1), new T.MeshBasicMaterial({ map: skyTex.tex })); pane.position.z = 0.07; wg.add(pane);
-      add(wg, B(0.08, 2.1, 0.06), stdMat('#ffffff'), 0, 0, 0.1, true); add(wg, B(2.3, 0.08, 0.06), stdMat('#ffffff'), 0, 0, 0.1, true);
-      add(wg, B(2.8, 0.1, 0.3), stdMat('#ffffff'), 0, -1.25, 0.12, true);
+  /* ---------- ngày và đêm (chế độ Sống 24 giờ) ---------- */
+  var skyTex = null, clockTex = null, lamps = [], glows = [], lights = {}, dayGoal = 1, dayNow = 1, skyHour = 12;
+  /** Độ sáng của trời theo giờ: 0 là đêm, 1 là ban ngày; chuyển dần lúc 5–7 giờ và 17–19 giờ. */
+  function daylight(h) { h = ((h % 24) + 24) % 24; return h < 12 ? clamp((h - 5) / 2, 0, 1) : 1 - clamp((h - 17) / 2, 0, 1); }
+  function mix(a, b, k) { return '#' + raw(a).lerp(raw(b), k).getHexString(); }
+  function drawSky(hour) {
+    var ctx = skyTex.ctx, k = daylight(hour), dusk = 1 - Math.abs(2 * k - 1), i, gr = ctx.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, mix(mix('#0b1640', '#7cc8ff', k), '#6d6bc4', dusk * 0.6)); gr.addColorStop(1, mix(mix('#24356e', '#f3fbff', k), '#ffab73', dusk));
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256);
+    var rnd = mulberry(11); ctx.fillStyle = 'rgba(255,255,255,' + (0.95 * (1 - k)) + ')';
+    for (i = 0; i < 46; i++) { ctx.beginPath(); ctx.arc(rnd() * 256, rnd() * 190, 0.8 + rnd() * 1.7, 0, 7); ctx.fill(); }
+    if (k < 0.5) { ctx.fillStyle = '#fff4c9'; ctx.beginPath(); ctx.arc(190, 62, 27, 0, 7); ctx.fill(); ctx.fillStyle = mix('#0b1640', '#24356e', 0.25); ctx.beginPath(); ctx.arc(178, 54, 24, 0, 7); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.95 * k) + ')';
+    [[60, 80, 36], [100, 72, 44], [150, 88, 34], [190, 180, 30], [220, 170, 24]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, 7); ctx.fill(); });
+    [[mix('#1b2a55', '#c3d6e8', k), 12, 40, 64], [mix('#141f42', '#a5bfd8', k), 9, 24, 44]].forEach(function (q, d) {
+      for (var x = -4, n = 0; x < 256; n++) { var w = 14 + rnd() * 20, ht = q[2] + rnd() * q[3], y = 256 - ht; ctx.fillStyle = q[0]; ctx.fillRect(x, y, w, ht); ctx.fillStyle = k < 0.55 ? 'rgba(255,221,140,.85)' : 'rgba(255,255,255,.35)'; for (var a = x + 3; a < x + w - 3; a += 5) for (var b = y + 5; b < 250; b += 7) if (rnd() < (k < 0.55 ? 0.42 : 0.6)) ctx.fillRect(a, b, 2, 3); x += w + (d ? 5 : 1); }
+    }); skyTex.tex.needsUpdate = true;
+  }
+  function drawClock(hour) {
+    var ctx = clockTex.ctx, i, a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(128, 128, 120, 0, 7); ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = '#24314f'; ctx.stroke();
+    ctx.strokeStyle = '#16213e'; ctx.lineCap = 'round'; ctx.lineWidth = 6;
+    for (i = 0; i < 12; i++) { a = i * Math.PI / 6; ctx.beginPath(); ctx.moveTo(128 + Math.cos(a) * 98, 128 + Math.sin(a) * 98); ctx.lineTo(128 + Math.cos(a) * 110, 128 + Math.sin(a) * 110); ctx.stroke(); }
+    ctx.lineWidth = 10; [[hour / 12, 52], [hour % 1, 78]].forEach(function (q) { a = q[0] * Math.PI * 2 - Math.PI / 2; ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128 + Math.cos(a) * q[1], 128 + Math.sin(a) * q[1]); ctx.stroke(); });
+    clockTex.tex.needsUpdate = true;
+  }
+  /** Bản đồ môi trường kiểu phòng chụp: trần sáng, tường ấm, vài tấm đèn; nhờ nó kim loại, kính và nhựa bóng có phản chiếu. */
+  function studioLight() {
+    var sc = new T.Scene(), pm = new T.PMREMGenerator(renderer), g = new T.SphereGeometry(20, 24, 16), col = [], p = g.attributes.position, a = raw('#c9b79f'), b = raw('#e9eef6'), c = raw('#f8fbff'), q = new T.Color();
+    for (var i = 0; i < p.count; i++) { var y = p.getY(i) / 20; if (y < 0) q.copy(b).lerp(a, -y); else q.copy(b).lerp(c, y); col.push(q.r * 0.75, q.g * 0.75, q.b * 0.75); }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); sc.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    [[0, 14, 4, 9, 5, 5], [-13, 6, 5, 4, 7, 3.2], [13, 7, 6, 4, 7, 2.6]].forEach(function (e) { var m = new T.Mesh(new T.PlaneGeometry(e[3], e[4]), new T.MeshBasicMaterial({ side: T.DoubleSide })); m.material.color.setRGB(e[5], e[5], e[5]); m.position.set(e[0], e[1], e[2]); m.lookAt(0, 0, 0); sc.add(m); });
+    var t = pm.fromScene(sc, 0.03).texture; pm.dispose(); return t;
+  }
+  /** Chuyển dần ánh sáng phòng về đúng mức của giờ hiện tại. */
+  function applyDaylight(dt) {
+    if (Math.abs(dayNow - dayGoal) < 0.002 && lights.set === dayGoal) return;
+    dayNow = lerp(dayNow, dayGoal, 1 - Math.exp(-dt * 2.2)); if (Math.abs(dayNow - dayGoal) < 0.002) { dayNow = dayGoal; lights.set = dayGoal; }
+    var k = dayNow; hemi.intensity = lerp(0.1, 0.24, k); hemi.color.set(mix('#7f95e0', '#ffffff', k)); lights.amb.intensity = 0.03; stdMats.forEach(function (m) { m.envMapIntensity = lerp(0.1, 0.5, k); });
+    lights.sun.intensity = lerp(0.16, 0.62, k); lights.sun.color.set(mix('#8fa8ff', '#fff4e0', k));
+    lamps.forEach(function (l) { l.intensity = lerp(1.0, 0, k); });
+    glows.forEach(function (m) { m.color.set(mix('#ffe3b0', '#ffffff', k)); });
+    if (mode !== 'kg') scene.background.copy(raw(mix('#101c42', '#e4edf6', k)));
+  }
+
+  /* ---------- pháo giấy và vòng sáng dưới chân người đang nói ---------- */
+  function confetti() {
+    var g = new T.Group(), cols = ['#f0603a', '#e8a317', '#0d9f8f', '#2589e0', '#7060d8', '#e8508a'], bits = [], i, t0 = performance.now(); clinic.add(g);
+    for (i = 0; i < 150; i++) {
+      var m = new T.Mesh(new T.PlaneGeometry(0.13, 0.2), new T.MeshBasicMaterial({ color: cols[i % 6], side: T.DoubleSide }));
+      m.position.set((Math.random() - 0.5) * 9, 5 + Math.random() * 3.5, (Math.random() - 0.3) * 6); m.userData = { v: 1.1 + Math.random() * 1.3, w: Math.random() * 6, s: 3 + Math.random() * 5 }; g.add(m); bits.push(m);
     }
-    windowAt(-6.95, -2.4, 1); windowAt(-6.95, 3.4, 1); windowAt(6.95, -2.4, -1);
-    // cửa ra vào (tường phải)
-    var door = new T.Group(); door.position.set(6.95, 0, 4.7); door.rotation.y = -Math.PI / 2; g.add(door);
-    add(door, B(2.0, 3.6, 0.12), stdMat('#fff6cf'), 0, 1.8, 0, true);
-    add(door, B(1.6, 3.3, 0.05), stdMat('#b8e4ff', { emissive: '#8fd0ff', emissiveIntensity: 0.4 }), 0, 1.7, 0.07, true);
-    add(door, B(2.2, 0.16, 0.22), stdMat('#ffb347'), 0, 3.65, 0.05, true);
-    var dsign = canvasTex(256, 64, function (ctx) { ctx.fillStyle = '#ffb347'; ctx.fillRect(0, 0, 256, 64); ctx.fillStyle = '#fff'; ctx.font = 'bold 40px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LỐI VÀO', 128, 34); });
-    var dm = new T.Mesh(new T.PlaneGeometry(1.6, 0.4), new T.MeshBasicMaterial({ map: dsign.tex })); dm.position.set(0, 3.9, 0.17); door.add(dm);
-    // bảng đồ thị tri thức
-    var board = new T.Group(); board.position.set(0, 4.4, -5.95); g.add(board); clinic.userData.board = board;
-    add(board, B(10.2, 4.3, 0.18), stdMat('#f0a04b'), 0, 0, 0, true);
-    boardState = canvasTex(2048, 860);
-    var bm = new T.Mesh(new T.PlaneGeometry(9.8, 4.11), new T.MeshBasicMaterial({ map: boardState.tex })); bm.position.z = 0.1; board.add(bm);
-    drawBoard();
-    // đồng hồ + áp phích
-    var clk = canvasTex(256, 256, function (ctx) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(128, 128, 120, 0, 7); ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = '#e8508a'; ctx.stroke(); ctx.strokeStyle = '#16213e'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(128, 128); ctx.lineTo(128, 56); ctx.moveTo(128, 128); ctx.lineTo(176, 150); ctx.stroke(); for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(128 + Math.cos(a) * 98, 128 + Math.sin(a) * 98); ctx.lineTo(128 + Math.cos(a) * 110, 128 + Math.sin(a) * 110); ctx.stroke(); } });
-    var cm = new T.Mesh(new T.CircleGeometry(0.55, 32), new T.MeshBasicMaterial({ map: clk.tex })); cm.position.set(-5.4, 5.4, -5.96); g.add(cm);
-    var poster = canvasTex(256, 360, function (ctx) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 256, 360); ctx.fillStyle = '#2589e0'; ctx.fillRect(0, 0, 256, 70); ctx.fillStyle = '#fff'; ctx.font = 'bold 34px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('SỐNG KHỎE', 128, 48); ctx.fillStyle = '#e5342d'; ctx.beginPath(); ctx.moveTo(128, 250); ctx.bezierCurveTo(20, 170, 60, 100, 128, 160); ctx.bezierCurveTo(196, 100, 236, 170, 128, 250); ctx.fill(); ctx.fillStyle = '#16213e'; ctx.font = 'bold 28px ' + FONT; ctx.fillText('Ăn rau mỗi ngày', 128, 300); ctx.fillText('Đi bộ 30 phút', 128, 336); });
-    var pm = new T.Mesh(new T.PlaneGeometry(1.4, 1.97), new T.MeshBasicMaterial({ map: poster.tex })); pm.position.set(5.7, 4.2, -5.96); g.add(pm);
-    add(g, B(1.5, 2.07, 0.06), stdMat('#ffb347'), 5.7, 4.2, -5.99, true);
-    // đèn treo
-    [-4.8, 4.8].forEach(function (x) {
-      add(g, Cy(0.015, 0.015, 1.2, 6), stdMat('#555'), x, 6.3, -0.5, true);
-      add(g, Cy(0.2, 0.8, 0.5, 20), stdMat(x < 0 ? '#ffd166' : '#ffb3c7'), x, 5.5, -0.5, true);
-      add(g, Sp(0.2, 12, 10), new T.MeshBasicMaterial({ color: '#fffbe0' }), x, 5.2, -0.5, true);
+    fxList.push({ update: function (dt) {
+      var t = (performance.now() - t0) / 1000;
+      bits.forEach(function (m) { if (m.position.y > 0.05) { m.position.y -= m.userData.v * dt; m.position.x += Math.sin(t * 2 + m.userData.w) * dt * 0.5; m.rotation.x = t * m.userData.s; m.rotation.y = t * m.userData.s * 0.7; } });
+      if (t < 7.5) return true; clinic.remove(g); bits.forEach(function (m) { m.geometry.dispose(); m.material.dispose(); }); return false;
+    } });
+  }
+  var halo = null;
+  function updateHalo(t) {
+    if (!halo) { halo = new T.Mesh(new T.RingGeometry(0.6, 0.72, 48), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); halo.rotation.x = -Math.PI / 2; clinic.add(halo); }
+    var c = speakerId === 'patient' ? patient : chars[speakerId]; halo.visible = !!c; if (!c) return;
+    halo.position.set(c.position.x, 0.09, c.position.z); halo.scale.setScalar(1.15 + 0.12 * Math.sin(t * 4)); halo.material.color.set(c.userData.color || '#2589e0'); halo.material.opacity = 0.6 + 0.25 * Math.sin(t * 4);
+  }
+
+  function buildRoom() {
+    var g = new T.Group(); clinic = g; scene.add(g); var HT = 7.7, white = stdMat('#fbfcfe', { roughness: 0.8 }), wall = stdMat('#f1f5f9', { roughness: 0.9 }), side = stdMat('#f4f7fb', { roughness: 0.9, emissive: '#e6eef7', emissiveIntensity: 0.13 }), low = stdMat('#d5e1ec', { roughness: 0.8 }), oak = stdMat('#c9a27a', { roughness: 0.7 }), frameM = stdMat('#3b4763', { roughness: 0.5 }), i;
+    // sàn gạch khổ lớn, hơi bóng; ở giữa là vòng tròn hội chẩn
+    var floorTex = canvasTex(1024, 1024, function (ctx) {
+      var rnd = mulberry(5), a, b, k; ctx.fillStyle = '#e8ecf1'; ctx.fillRect(0, 0, 1024, 1024);
+      for (a = 0; a < 4; a++) for (b = 0; b < 4; b++) { var v = Math.floor(rnd() * 7); ctx.fillStyle = 'rgb(' + (229 + v) + ',' + (233 + v) + ',' + (238 + v) + ')'; ctx.fillRect(a * 256, b * 256, 256, 256); }
+      for (k = 0; k < 5200; k++) { ctx.fillStyle = rnd() < 0.5 ? 'rgba(120,136,160,.13)' : 'rgba(255,255,255,.4)'; ctx.fillRect(rnd() * 1024, rnd() * 1024, 1 + rnd() * 2.4, 1 + rnd() * 2.4); }
+      ctx.strokeStyle = 'rgba(140,156,180,.5)'; ctx.lineWidth = 3; for (a = 0; a <= 4; a++) { ctx.beginPath(); ctx.moveTo(a * 256, 0); ctx.lineTo(a * 256, 1024); ctx.moveTo(0, a * 256); ctx.lineTo(1024, a * 256); ctx.stroke(); }
     });
-    // quầy tiếp tân
-    var rc = new T.Group(); rc.position.set(-2.6, 0, 5.4); g.add(rc);
-    add(rc, B(3.2, 1.05, 0.9), stdMat('#fff6e3'), 0, 0.52, 0); add(rc, B(3.4, 0.1, 1.1), stdMat('#ff9f68'), 0, 1.08, 0.02);
-    add(rc, B(3.2, 0.2, 0.92), stdMat('#ffb347'), 0, 0.15, 0.01, true);
-    var rs = makeSign('Tiếp tân', 'Xin mời đăng ký', '#ff8a4c'); rs.position.set(0, 0.62, 0.46); rc.add(rs);
-    add(rc, B(0.5, 0.35, 0.05), stdMat('#25304a'), -0.9, 1.32, -0.1); add(rc, B(0.12, 0.2, 0.1), stdMat('#25304a'), -0.9, 1.15, -0.1);
-    add(rc, Cy(0.12, 0.1, 0.18, 12), stdMat('#ffd166'), 1.1, 1.2, 0); add(rc, Sp(0.1, 10, 8), stdMat('#ff6b6b'), 1.1, 1.36, 0);
-    // giường khám (tường trái)
-    var bed = new T.Group(); bed.position.set(-6.0, 0, 0.2); g.add(bed);
-    add(bed, B(1.5, 0.5, 3.2), stdMat('#ffffff'), 0, 0.5, 0); add(bed, B(1.6, 0.18, 3.3), stdMat('#7fd6f5'), 0, 0.82, 0);
-    add(bed, B(1.4, 0.16, 3.0), stdMat('#fffaf0'), 0, 0.98, 0.1); add(bed, B(1.2, 0.18, 0.7), stdMat('#ffffff'), 0, 1.1, -1.25);
-    [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { add(bed, Cy(0.07, 0.07, 0.4, 8), stdMat('#9aa5b8'), a * 0.7, 0.2, b * 1.5); }); });
-    // cây
-    function plant(x, z, s) { var p = new T.Group(); p.position.set(x, 0, z); p.scale.setScalar(s); g.add(p); add(p, Cy(0.38, 0.28, 0.6, 14), stdMat('#ff9f68'), 0, 0.3, 0); [[0, 1.0, 0, 0.5], [0.3, 1.3, 0.1, 0.4], [-0.3, 1.25, -0.1, 0.42], [0.05, 1.6, 0.05, 0.32]].forEach(function (b) { add(p, Sp(b[3], 14, 10), stdMat(['#4caf50', '#66bb6a', '#43a047', '#7bd17f'][Math.floor(b[1] * 3) % 4]), b[0], b[1], b[2]); }); }
-    plant(-6.4, 5.4, 1); plant(6.3, 6.0, 1.15); plant(2.9, -4.7, 0.85); plant(-6.4, -5.2, 0.9);
-    // tủ + máy lọc nước cạnh bàn
-    var cab = add(g, B(1.2, 1.5, 0.7), stdMat('#ffffff'), 3.4, 0.75, -5.5); add(g, B(1.0, 0.04, 0.02), stdMat('#cfe0ee'), 3.4, 1.1, -5.14, true);
-    add(g, Cy(0.16, 0.16, 0.3, 10), stdMat('#7fd6f5', { transparent: true, opacity: 0.8 }), 3.4, 1.7, -5.5);
+    floorTex.tex.wrapS = floorTex.tex.wrapT = T.RepeatWrapping; floorTex.tex.repeat.set(2.4, 2.23); floorTex.tex.anisotropy = 8;
+    var floor = new T.Mesh(new T.PlaneGeometry(14.4, 13.4), stdMat('#c3ccd6', { map: floorTex.tex, roughness: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.7); floor.receiveShadow = true; g.add(floor);
+    add(g, Cy(2.75, 2.75, 0.02, 64), stdMat('#a9bfd2', { roughness: 0.55 }), 0, 0.012, 1.0, true); add(g, Cy(2.52, 2.52, 0.024, 64), stdMat('#c4d3e0', { roughness: 0.5 }), 0, 0.014, 1.0, true);
+    var led = new T.Mesh(new T.RingGeometry(2.6, 2.66, 72), new T.MeshBasicMaterial({ color: '#58b4e8' })); led.rotation.x = -Math.PI / 2; led.position.set(0, 0.03, 1.0); g.add(led);
+    // tường, phào và dải đèn hắt
+    add(g, B(14.6, HT, 0.3), wall, 0, HT / 2, -6.15).castShadow = false;
+    [-1, 1].forEach(function (s) {
+      add(g, B(0.3, HT, 13.4), side, s * 7.15, HT / 2, 0.6).castShadow = false; add(g, B(0.34, 1.15, 13.4), low, s * 7.1, 0.58, 0.6, true); add(g, B(0.38, 0.06, 13.4), oak, s * 7.08, 1.18, 0.6, true); add(g, B(0.4, 0.14, 13.4), frameM, s * 7.06, 0.07, 0.6, true);
+      var strip = new T.MeshBasicMaterial({ color: '#ffffff' }); glows.push(strip); add(g, B(0.09, 0.09, 12.8), strip, s * 6.93, HT - 0.12, 0.6, true);
+    });
+    add(g, B(14.6, 1.15, 0.34), low, 0, 0.58, -6.1, true); add(g, B(14.6, 0.06, 0.38), oak, 0, 1.18, -6.08, true); add(g, B(14.6, 0.14, 0.4), frameM, 0, 0.07, -6.06, true);
+    var top = new T.MeshBasicMaterial({ color: '#ffffff' }); glows.push(top); add(g, B(13.8, 0.09, 0.09), top, 0, HT - 0.12, -5.93, true);
+    // hai mảng nan gỗ hai bên màn hình lớn
+    [-1, 1].forEach(function (s) { add(g, B(1.75, HT - 1.5, 0.05), stdMat('#8a6849', { roughness: 0.9 }), s * 6.05, 1.25 + (HT - 1.5) / 2, -5.98, true); for (i = 0; i < 11; i++) add(g, B(0.09, HT - 1.5, 0.1), oak, s * 6.05 - 0.78 + i * 0.156, 1.25 + (HT - 1.5) / 2, -5.93, true); });
+    // tên phòng khám trên tường
+    var name = canvasTex(1536, 128, function (ctx) { ctx.fillStyle = '#2378d6'; rrect(ctx, 306, 14, 100, 100, 26); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(344, 32, 24, 64); ctx.fillRect(324, 52, 64, 24); ctx.fillStyle = '#1b2c4d'; ctx.font = 'bold 82px ' + FONT; ctx.textBaseline = 'middle'; ctx.fillText('PHÒNG KHÁM AI', 440, 68); });
+    var nm = new T.Mesh(new T.PlaneGeometry(6.6, 0.55), new T.MeshBasicMaterial({ map: name.tex, transparent: true })); nm.position.set(0, 7.12, -5.97); g.add(nm);
+    // cửa sổ cao nhìn ra thành phố
+    skyTex = canvasTex(256, 256); drawSky(12);
+    [[-6.97, -3.2, 1], [-6.97, 4.0, 1], [6.97, -2.9, -1]].forEach(function (w) {
+      var wg = new T.Group(); wg.position.set(w[0], 3.95, w[1]); wg.rotation.y = w[2] * Math.PI / 2; g.add(wg); add(wg, B(3.0, 4.3, 0.1), frameM, 0, 0, 0, true);
+      var pane = new T.Mesh(new T.PlaneGeometry(2.84, 4.14), new T.MeshBasicMaterial({ map: skyTex.tex })); pane.position.z = 0.06; wg.add(pane); add(wg, B(0.06, 4.14, 0.05), frameM, 0, 0, 0.09, true); add(wg, B(2.84, 0.06, 0.05), frameM, 0, 0.9, 0.09, true); add(wg, B(3.2, 0.09, 0.34), white, 0, -2.2, 0.14, true);
+    });
+    // cửa kính ra vào (tường phải)
+    var door = new T.Group(); door.position.set(6.96, 0, 4.7); door.rotation.y = -Math.PI / 2; g.add(door); add(door, B(2.5, 4.3, 0.1), frameM, 0, 2.15, 0, true); [-1, 1].forEach(function (s) { add(door, B(1.12, 4.1, 0.05), stdMat('#cfe6f5', { roughness: 0.15, emissive: '#bfe0f4', emissiveIntensity: 0.25 }), s * 0.59, 2.1, 0.05, true); add(door, B(0.04, 0.9, 0.08), stdMat('#c3cedb', { metalness: 0.85, roughness: 0.25 }), s * 0.12, 2.0, 0.12, true); });
+    var dsign = canvasTex(512, 96, function (ctx) { ctx.fillStyle = '#1f7a5c'; rrect(ctx, 0, 0, 512, 96, 18); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 52px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LỐI VÀO', 256, 50); }), dm = new T.Mesh(new T.PlaneGeometry(1.7, 0.32), new T.MeshBasicMaterial({ map: dsign.tex, transparent: true })); dm.position.set(0, 4.62, 0.1); door.add(dm);
+    // màn hình lớn: đồ thị tri thức, hoặc kết quả xét nghiệm
+    var board = new T.Group(); board.position.set(0, 4.45, -5.93); g.add(board); clinic.userData.board = board; add(board, M.RB(10.06, 4.36, 0.14, 0.06), stdMat('#10182c', { roughness: 0.3 }), 0, 0, 0, true);
+    boardState = canvasTex(2048, 860); var bm = new T.Mesh(new T.PlaneGeometry(9.8, 4.11), new T.MeshBasicMaterial({ map: boardState.tex })); bm.position.z = 0.08; board.add(bm); drawBoard();
+    // đồng hồ
+    clockTex = canvasTex(256, 256); drawClock(10.2); var cm = new T.Mesh(new T.CircleGeometry(0.46, 40), new T.MeshBasicMaterial({ map: clockTex.tex })); cm.position.set(-6.05, 5.7, -5.85); g.add(cm);
+    // đèn buổi tối (không có chao đèn để khỏi che màn hình)
+    [-4.2, 4.2].forEach(function (x) { var bulb = new T.PointLight('#ffe0b0', 0, 15, 1.6); bulb.position.set(x, 6.2, 0.6); g.add(bulb); lamps.push(bulb); });
+    M.furniture(g);
   }
 
   /* bàn làm việc cho từng nhân vật */
   function buildDesk(id, def) {
     var g = new T.Group(), p = chars[id].position;
     var dir = new T.Vector3(FACE_POINT.x - p.x, 0, FACE_POINT.z - p.z).normalize();
-    g.position.set(p.x + dir.x * 1.2, 0, p.z + dir.z * 1.2);
+    g.position.set(p.x + dir.x * 0.95, 0, p.z + dir.z * 0.95);
     g.rotation.y = Math.atan2(dir.x, dir.z);
-    var c = def.color;
-    add(g, B(1.9, 0.78, 0.9), stdMat(shade(c, 0.32)), 0, 0.39, 0);
-    add(g, B(2.0, 0.1, 1.04), stdMat('#ffffff'), 0, 0.82, 0);
-    add(g, B(2.0, 0.12, 0.92), stdMat(c), 0, 0.06, 0, true);
-    var sign = makeSign(def.name, def.role, c); sign.position.set(0, 0.42, 0.455); g.add(sign); chars[id].userData.sign = sign;
-    var k = def.kind;
-    if (k === 'doctor') {
-      add(g, B(0.5, 0.04, 0.34), stdMat('#fffaf0'), -0.5, 0.88, 0.05); add(g, Cy(0.05, 0.05, 0.14, 8), stdMat('#e5342d'), 0.6, 0.94, 0);
-      var tor = add(g, new T.TorusGeometry(0.16, 0.025, 8, 18), stdMat('#25304a'), 0.2, 0.92, 0.1); tor.rotation.x = Math.PI / 2;
-    } else if (k === 'predictor') {
-      add(g, B(0.9, 0.55, 0.06), stdMat('#25304a'), 0, 1.22, -0.12).rotation.x = -0.1; add(g, B(0.16, 0.25, 0.1), stdMat('#25304a'), 0, 0.98, -0.16);
-      var sc = canvasTex(256, 140, function (ctx) { ctx.fillStyle = '#0f2748'; ctx.fillRect(0, 0, 256, 140); [['#7fe3ff', 90], ['#ffe27f', 55], ['#ff9db5', 100], ['#a0f0c0', 70]].forEach(function (b, i) { ctx.fillStyle = b[0]; ctx.fillRect(24 + i * 56, 130 - b[1], 36, b[1]); }); });
-      var sm = new T.Mesh(new T.PlaneGeometry(0.82, 0.45), new T.MeshBasicMaterial({ map: sc.tex })); sm.position.set(0, 1.22, -0.085); sm.rotation.x = -0.1; g.add(sm);
-    } else if (k === 'knowledge') {
-      [['#ff7a59', 0.5], ['#ffd166', 0.42], ['#5ec8a0', 0.55], ['#7da7ff', 0.38]].forEach(function (b, i) { add(g, B(b[1], 0.1, 0.34), stdMat(b[0]), -0.55 + i * 0.02, 0.92 + i * 0.1, 0.0).rotation.y = i * 0.15; });
-      add(g, Cy(0.04, 0.04, 0.5, 8), stdMat('#25304a'), 0.6, 1.1, -0.1); add(g, Sp(0.16, 12, 10), stdMat('#fff2a8', { emissive: '#ffd84a', emissiveIntensity: 0.6 }), 0.6, 1.4, -0.1);
-    } else if (k === 'coach') {
-      [-0.45, -0.1].forEach(function (x, i) { var d = new T.Group(); d.position.set(x, 0.95, 0.05); d.rotation.y = i; g.add(d); add(d, Cy(0.03, 0.03, 0.4, 8), stdMat('#25304a'), 0, 0, 0).rotation.z = Math.PI / 2; [-1, 1].forEach(function (s) { add(d, Cy(0.1, 0.1, 0.08, 12), stdMat(i ? '#ffd166' : '#ff7a59'), s * 0.2, 0, 0).rotation.z = Math.PI / 2; }); });
-      add(g, Cy(0.09, 0.09, 0.3, 12), stdMat('#7fd6f5'), 0.6, 1.0, 0);
-    } else if (k === 'guardian') {
-      add(g, Cy(0.2, 0.26, 0.16, 16), stdMat('#25304a'), 0.55, 0.95, 0);
-      siren = add(g, Sp(0.21, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#ffb199', emissive: '#e5342d', emissiveIntensity: 0.1, transparent: true, opacity: 0.95 }), 0.55, 1.03, 0);
-      sirenLight = new T.PointLight('#ff3b30', 0, 7, 2); sirenLight.position.set(0.55, 1.5, 0.2); g.add(sirenLight);
-      add(g, B(0.5, 0.04, 0.34), stdMat('#fffaf0'), -0.5, 0.88, 0.05); add(g, B(0.12, 0.12, 0.02), stdMat('#e5342d'), -0.5, 0.91, 0.05);
-    } else if (k === 'critic') {
-      var beam2 = add(g, B(0.9, 0.04, 0.05), stdMat('#25304a'), 0, 1.22, 0); add(g, Cy(0.03, 0.03, 0.34, 8), stdMat('#25304a'), 0, 1.04, 0);
-      [-0.4, 0.4].forEach(function (x, i) { add(g, Cy(0.17, 0.17, 0.03, 16), stdMat(i ? '#ff9db5' : '#7fe3ff'), x, 1.0 + (i ? 0 : -0.04), 0); });
-      add(g, B(0.4, 0.04, 0.3), stdMat('#fffaf0'), -0.55, 0.88, 0.12);
-    } else {
-      add(g, B(0.7, 0.3, 0.5), stdMat('#ffffff'), -0.35, 1.0, -0.05); add(g, B(0.5, 0.04, 0.4), stdMat('#fffaf0'), -0.35, 1.19, 0.12).rotation.x = -0.3;
-      add(g, B(0.4, 0.2, 0.3), stdMat('#fffaf0'), 0.5, 0.95, 0.05);
-    }
+    var reg = {}; M.desk(g, def, reg); if (reg.siren) { siren = reg.siren; sirenLight = reg.sirenLight; }
+    var sign = makeSign(def.name, def.role, def.color); sign.position.set(0, 0.66, 0.306); g.add(sign); chars[id].userData.sign = sign;
     clinic.add(g); return g;
   }
 
@@ -472,9 +313,8 @@
     var g = new T.Group();
     var cvs = canvasTex(1024, Math.round(1024 * h / w));
     var mon = { ct: cvs, w: 1024, h: Math.round(1024 * h / w), group: g };
-    var frame = add(g, B(w + 0.18, h + 0.18, 0.12), stdMat('#25304a'), 0, 0, 0);
+    M.monitor(g, w, h, standing);
     var screen = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: cvs.tex })); screen.position.z = 0.07; g.add(screen);
-    if (standing) { add(g, Cy(0.05, 0.05, 1.4, 10), stdMat('#9aa5b8'), 0, -h / 2 - 0.7, -0.02); add(g, Cy(0.45, 0.5, 0.08, 20), stdMat('#25304a'), 0, -h / 2 - 1.4, -0.02); }
     monitors.push(mon); drawMonitor(mon); return g;
   }
   function drawMonitor(mon) {
@@ -504,29 +344,44 @@
   }
 
   /* ---------- bảng đồ thị trên tường ---------- */
+  var boardExtra = null, boardShow = null;
   function drawBoard() {
     var ctx = boardState.ctx, W2 = 2048, H2 = 860;
-    var bg = ctx.createLinearGradient(0, 0, W2, H2); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#eaf4ff');
+    if (boardShow) { ctx.save(); boardShow(ctx, W2, H2, FONT); ctx.restore(); boardState.tex.needsUpdate = true; return; }
+    var bg = ctx.createLinearGradient(0, 0, W2, H2); bg.addColorStop(0, '#0c1730'); bg.addColorStop(1, '#14264a');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W2, H2);
-    ctx.fillStyle = '#16213e'; ctx.font = 'bold 64px ' + FONT; ctx.textBaseline = 'middle'; ctx.fillText('Đồ thị tri thức', 40, 54);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px ' + FONT; ctx.textBaseline = 'middle'; ctx.fillText('Đồ thị tri thức', 40, 54); if (boardExtra) { ctx.font = 'bold 34px ' + FONT; ctx.fillStyle = '#9db4e0'; ctx.fillText(boardExtra.total + ' nút, gồm cả thuốc và gen', 40, 108); }
     // chú giải
     var lx = W2 - 40;
-    Object.keys(TYPE_COLORS).reverse().forEach(function (k) { ctx.font = 'bold 34px ' + FONT; var tw = ctx.measureText(TYPE_LABELS[k]).width; lx -= tw; ctx.fillStyle = '#16213e'; ctx.fillText(TYPE_LABELS[k], lx, 54); lx -= 26; ctx.fillStyle = TYPE_COLORS[k]; ctx.beginPath(); ctx.arc(lx, 54, 12, 0, 7); ctx.fill(); lx -= 26; });
-    if (!kgData || !kgLayout2d) { ctx.fillStyle = '#5b6b8a'; ctx.font = 'bold 48px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('Đang tải đồ thị tri thức...', W2 / 2, H2 / 2 + 30); ctx.textAlign = 'left'; boardState.tex.needsUpdate = true; return; }
+    Object.keys(TYPE_COLORS).filter(function (k) { return k !== 'drug' && k !== 'gene'; }).reverse().forEach(function (k) { ctx.font = 'bold 34px ' + FONT; var tw = ctx.measureText(TYPE_LABELS[k]).width; lx -= tw; ctx.fillStyle = '#dbe6fb'; ctx.fillText(TYPE_LABELS[k], lx, 54); lx -= 26; ctx.fillStyle = TYPE_COLORS[k]; ctx.beginPath(); ctx.arc(lx, 54, 12, 0, 7); ctx.fill(); lx -= 26; });
+    if (!kgData || !kgLayout2d) { ctx.fillStyle = '#9db4e0'; ctx.font = 'bold 48px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('Đang tải đồ thị tri thức...', W2 / 2, H2 / 2 + 30); ctx.textAlign = 'left'; boardState.tex.needsUpdate = true; return; }
     var hl = kgHighlight; var X = function (p) { return 190 + p[0] * (W2 - 380); }, Y = function (p) { return 150 + p[1] * (H2 - 230); };
+    if (boardExtra) boardExtra.dots.forEach(function (d) {
+      var p = kgLayout2d[d.home]; if (!p) return; var x = X(p), y = Y(p), q = x + Math.cos(d.a) * d.r * 1.25, w = y + Math.sin(d.a) * d.r; if (w < 125 || w > H2 - 8) return;
+      ctx.globalAlpha = hl ? 0.35 : 0.8; ctx.strokeStyle = 'rgba(140,165,225,.2)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(q, w); ctx.stroke(); ctx.fillStyle = d.gene ? '#8fa3d4' : '#f0843a'; ctx.beginPath(); ctx.arc(q, w, d.gene ? 5.5 : 8.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    });
     kgData.edges.forEach(function (e) {
       var a = kgLayout2d[e.source], b = kgLayout2d[e.target]; if (!a || !b) return;
       var on = hl && hl[e.source] && hl[e.target];
-      ctx.strokeStyle = on ? '#ff8a00' : 'rgba(70,90,130,0.55)'; ctx.lineWidth = on ? 7 : 3; ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
+      ctx.strokeStyle = on ? '#ffc04d' : 'rgba(140,165,220,0.5)'; ctx.lineWidth = on ? 7 : 3; ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
     });
+    var deg = {}, used = []; kgData.edges.forEach(function (e) { deg[e.source] = (deg[e.source] || 0) + 1; deg[e.target] = (deg[e.target] || 0) + 1; });
     kgData.nodes.forEach(function (n) {
-      var p = kgLayout2d[n.id]; if (!p) return; var on = hl && hl[n.id], dim = hl && !on;
-      var x = X(p), y = Y(p), r = on ? 30 : 20;
+      var p = kgLayout2d[n.id]; if (!p) return; var on = hl && hl[n.id], x = X(p), y = Y(p), r = on ? 30 : 20;
       if (on) { ctx.fillStyle = 'rgba(255,170,0,0.35)'; ctx.beginPath(); ctx.arc(x, y, 54, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,170,0,0.55)'; ctx.beginPath(); ctx.arc(x, y, 42, 0, 7); ctx.fill(); }
-      ctx.globalAlpha = dim ? 0.45 : 1; ctx.fillStyle = TYPE_COLORS[n.type] || '#667'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
-      ctx.font = 'bold ' + (on ? 42 : 33) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#ffffff'; ctx.strokeText(n.vi || n.label, x, y - r - 16);
-      ctx.fillStyle = on ? '#b45300' : '#16213e'; ctx.fillText(n.vi || n.label, x, y - r - 16); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+      ctx.globalAlpha = hl && !on ? 0.45 : 1; ctx.fillStyle = TYPE_COLORS[n.type] || '#667'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); ctx.globalAlpha = 1;
+      used.push([x - r, y - r, x + r, y + r]);
+    });
+    // nhãn: ưu tiên nút đang sáng rồi tới nút nhiều quan hệ; thử trên, dưới, phải, trái; không còn chỗ trống thì bỏ (tab Bản đồ tri thức có đủ nhãn)
+    kgData.nodes.slice().sort(function (a, b) { return (hl ? !!hl[b.id] - !!hl[a.id] : 0) || (deg[b.id] || 0) - (deg[a.id] || 0); }).forEach(function (n) {
+      var p = kgLayout2d[n.id]; if (!p) return; var on = hl && hl[n.id], x = X(p), y = Y(p), r = on ? 30 : 20, fs = on ? 42 : 33, tx = n.vi || n.label;
+      ctx.font = 'bold ' + fs + 'px ' + FONT; var w = ctx.measureText(tx).width, tries = [[x - w / 2, y - r - 18], [x - w / 2, y + r + 24], [x + r + 12, y], [x - r - 12 - w, y]], k, q, box;
+      for (k = 0; k < 4; k++) {
+        q = tries[k]; box = [q[0] - 4, q[1] - fs / 2, q[0] + w + 4, q[1] + fs / 2];
+        if (box[0] > 8 && box[2] < W2 - 8 && box[1] > 90 && box[3] < H2 - 6 && !used.some(function (u) { return box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1]; })) break;
+      }
+      if (k === 4) return;
+      used.push(box); ctx.globalAlpha = hl && !on ? 0.45 : 1; ctx.lineWidth = 9; ctx.strokeStyle = '#0f1d3b'; ctx.strokeText(tx, q[0], q[1]); ctx.fillStyle = on ? '#ffd483' : '#eaf1ff'; ctx.fillText(tx, q[0], q[1]); ctx.globalAlpha = 1;
     });
     boardState.tex.needsUpdate = true;
   }
@@ -564,63 +419,92 @@
   }
 
   /* ---------- đồ thị 3D ---------- */
-  function textSprite(text, opt) {
-    opt = opt || {};
-    var fs = opt.size || 40, c = document.createElement('canvas'), ctx = c.getContext('2d');
-    ctx.font = 'bold ' + fs + 'px ' + FONT; var tw = Math.ceil(ctx.measureText(text).width) + 36; c.width = tw; c.height = fs + 28;
-    ctx = c.getContext('2d'); ctx.font = 'bold ' + fs + 'px ' + FONT; ctx.textBaseline = 'middle';
-    ctx.fillStyle = opt.bg || 'rgba(255,255,255,0.96)'; rrect(ctx, 3, 3, c.width - 6, c.height - 6, c.height / 2.4); ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = opt.border || '#16213e'; ctx.stroke();
-    ctx.fillStyle = opt.color || '#16213e'; ctx.fillText(text, 18, c.height / 2 + 2);
-    var tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter;
-    var sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: opt.depthTest !== false })); var sc = (opt.world || 0.02);
-    sp.scale.set(c.width * sc, c.height * sc, 1); return sp;
+  var kgLinks = [], kgShowRel = true, kgTick = 0, glowTex = null, KG_BG = '#0d1730';
+  /** Chữ trắng viền tối, cỡ không đổi theo khoảng cách (sizeAttenuation = false) nên luôn đọc được. */
+  function plainLabel(text, px, color) {
+    var c = document.createElement('canvas'), ctx = c.getContext('2d'), fs = 44, f = '600 ' + fs + 'px ' + FONT; ctx.font = f; c.width = Math.ceil(ctx.measureText(text).width) + 24; c.height = 64;
+    ctx = c.getContext('2d'); ctx.font = f; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 11; ctx.strokeStyle = KG_BG; ctx.strokeText(text, 12, 33); ctx.fillStyle = color; ctx.fillText(text, 12, 33);
+    var tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter; tex.encoding = T.sRGBEncoding;
+    var sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false })); sp.renderOrder = 6; sp.userData = { w: c.width, h: c.height, px: px }; return sp;
   }
-
+  function kgRadiusOf(n) { return 0.24 + Math.min(n, 12) * 0.045; }
+  var kgMats = {}, kgTubes = null, kgCones = null, kgDots = [], UP = new T.Vector3(0, 1, 0), kgBig = false;
+  /** Ba vật liệu cho mỗi loại nút (thường, sáng, mờ), dùng chung giữa mọi nút để đồ thị hàng trăm nút vẫn mượt. */
+  function kgMat(type, state) {
+    var k = type + state, col = TYPE_COLORS[type] || '#667788'; if (kgMats[k]) return kgMats[k];
+    return kgMats[k] = stdMat(col, { roughness: 0.35, emissive: col, emissiveIntensity: state === 'on' ? 0.7 : 0.38, transparent: state === 'dim', opacity: state === 'dim' ? 0.16 : 1, depthWrite: state !== 'dim' });
+  }
+  /** data.nodes[i].pos (bán kính khoảng 1) nếu máy chủ đã tính sẵn; không có thì tự xếp bằng forceLayout. */
   function buildKG(data) {
-    if (kgGroup) { scene.remove(kgGroup); }
-    kgGroup = new T.Group(); kgGroup.visible = (mode === 'kg'); scene.add(kgGroup);
-    kgNodeMeshes = []; kgEdgeLabels = [];
-    var lay = forceLayout(data.nodes, data.edges, 3, 11), scale = 1.0, maxR = 0.01;
-    lay.P.forEach(function (p) { maxR = Math.max(maxR, Math.hypot(p[0], p[1], p[2])); }); scale = 9 / maxR; kgRadius = 9;
-    var deg = {}; data.edges.forEach(function (e) { deg[e.source] = (deg[e.source] || 0) + 1; deg[e.target] = (deg[e.target] || 0) + 1; });
-    var posById = {};
+    if (kgGroup) { scene.remove(kgGroup); kgGroup.traverse(function (o) { if (o.userData.own && o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+    kgGroup = new T.Group(); kgGroup.visible = (mode === 'kg'); scene.add(kgGroup); kgNodeMeshes = []; kgLinks = []; kgDots = []; hoverId = null; kgSelected = null; kgBig = data.nodes.length > 150;
+    if (!glowTex) glowTex = canvasTex(128, 128, function (ctx) { var g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.35, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128); }).tex;
+    var rnd = mulberry(3), star = [], i; for (i = 0; i < 900; i++) { var u = rnd() * 2 - 1, q = rnd() * 6.283, w = Math.sqrt(1 - u * u), R = 44 + rnd() * 24; star.push(R * w * Math.cos(q), R * u, R * w * Math.sin(q)); }
+    var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(star, 3)); kgGroup.add(new T.Points(sg, new T.PointsMaterial({ color: '#9db4e6', size: 0.18, transparent: true, opacity: 0.7 })));
+    var P = data.nodes[0].pos ? data.nodes.map(function (n) { return n.pos; }) : forceLayout(data.nodes, data.edges, 3, 11).P, maxR = 0.01; if (!data.nodes[0].pos) P.forEach(function (p) { maxR = Math.max(maxR, Math.hypot(p[0], p[1], p[2])); }); else maxR = 1;
+    kgRadius = kgBig ? 11.5 : 9; var scale = kgRadius / maxR, deg = {}, posById = {}, ball = Sp(1, kgBig ? 18 : 28, kgBig ? 12 : 20), radius = {};
+    data.edges.forEach(function (e) { deg[e.source] = (deg[e.source] || 0) + 1; deg[e.target] = (deg[e.target] || 0) + 1; });
     data.nodes.forEach(function (n, i) {
-      var p = lay.P[i], v = new T.Vector3(p[0] * scale, p[1] * scale, p[2] * scale), col = TYPE_COLORS[n.type] || '#667';
-      posById[n.id] = v;
-      var r = 0.3 + Math.min(deg[n.id] || 0, 9) * 0.05;
-      var m = new T.Mesh(Sp(r, 24, 18), stdMat(col, { roughness: 0.35, emissive: col, emissiveIntensity: 0.12 })); m.position.copy(v); m.userData = { id: n.id, r: r, node: n, baseScale: 1 };
-      kgGroup.add(m); kgNodeMeshes.push(m);
-      var lab = textSprite(n.vi || n.label, { size: 44, border: col, world: 0.0058, color: '#10192f' }); lab.position.copy(v).add(new T.Vector3(0, r + 0.36, 0)); lab.renderOrder = 5; m.userData.label = lab; kgGroup.add(lab);
-      var halo = new T.Mesh(Sp(r * 1.45, 20, 14), new T.MeshBasicMaterial({ color: '#ffb300', transparent: true, opacity: 0.0, depthWrite: false })); halo.position.copy(v); kgGroup.add(halo); m.userData.halo = halo;
+      var p = P[i], v = new T.Vector3(p[0] * scale, p[1] * scale, p[2] * scale), d = deg[n.id] || 0, r = n.type === 'gene' ? 0.1 + Math.min(d, 12) * 0.012 : n.type === 'drug' ? 0.17 + Math.min(d, 20) * 0.007 : kgRadiusOf(d); posById[n.id] = v; radius[n.id] = r;
+      var m = new T.Mesh(ball, kgMat(n.type, '')); m.position.copy(v); m.scale.setScalar(r); m.userData = { id: n.id, r: r, node: n, deg: d, baseScale: 1, core: n.type !== 'gene' && n.type !== 'drug' }; kgGroup.add(m); kgNodeMeshes.push(m);
+      if (m.userData.core || !kgBig) { var h = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: TYPE_COLORS[n.type] || '#667788', transparent: true, depthWrite: false, blending: T.AdditiveBlending })); h.position.copy(v); kgGroup.add(h); m.userData.halo = h; }
     });
-    data.edges.forEach(function (e) {
-      var a = posById[e.source], b = posById[e.target]; if (!a || !b) return;
-      var dir = new T.Vector3().subVectors(b, a), len = dir.length(); var mid = new T.Vector3().addVectors(a, b).multiplyScalar(0.5);
-      var cyl = new T.Mesh(Cy(0.04, 0.04, len, 6), new T.MeshBasicMaterial({ color: '#5b6f99' })); cyl.position.copy(mid);
-      cyl.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize()); kgGroup.add(cyl); e._mesh = cyl;
-      var tr = 0.3 + Math.min(deg[e.target] || 0, 9) * 0.05, cone = new T.Mesh(new T.ConeGeometry(0.12, 0.3, 10), new T.MeshBasicMaterial({ color: '#33456e' }));
-      cone.position.copy(b).addScaledVector(dir.clone().normalize(), -(tr + 0.16)); cone.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize()); kgGroup.add(cone);
-      var lbl = textSprite(relVi(e.rel), { size: 28, bg: 'rgba(255,248,225,0.97)', border: '#e0a43a', world: 0.0048, depthTest: false }); lbl.position.copy(mid); lbl.renderOrder = 4; lbl.userData.src = e.source; lbl.userData.dst = e.target; kgGroup.add(lbl); kgEdgeLabels.push(lbl);
+    var good = data.edges.filter(function (e) { return posById[e.source] && posById[e.target] && e.source !== e.target; }), mat = new T.MeshBasicMaterial({ color: '#ffffff' }), o = new T.Object3D();
+    kgTubes = new T.InstancedMesh(Cy(0.02, 0.02, 1, 5), mat, good.length); kgCones = new T.InstancedMesh(new T.ConeGeometry(0.08, 0.22, 8), mat, good.length); kgTubes.frustumCulled = kgCones.frustumCulled = false; kgGroup.add(kgTubes, kgCones);
+    good.forEach(function (e, i) {
+      var a = posById[e.source], b = posById[e.target], dir = new T.Vector3().subVectors(b, a), len = dir.length(), unit = dir.clone().normalize(), thin = kgBig && !REL_CORE[e.rel] ? 0.45 : 1; o.quaternion.setFromUnitVectors(UP, unit);
+      o.position.addVectors(a, b).multiplyScalar(0.5); o.scale.set(thin, len, thin); o.updateMatrix(); kgTubes.setMatrixAt(i, o.matrix);
+      o.position.copy(b).addScaledVector(unit, -(radius[e.target] + 0.13 * thin)); o.scale.setScalar(thin); o.updateMatrix(); kgCones.setMatrixAt(i, o.matrix);
+      kgLinks.push({ s: e.source, t: e.target, rel: e.rel, a: a, b: b, phase: (i % 7) / 7, label: null });
     });
+    var dg = Sp(0.07, 8, 6), dm = new T.MeshBasicMaterial({ color: '#ffe9b8' }); for (i = 0; i < 70; i++) { var dot = new T.Mesh(dg, dm); dot.visible = false; kgGroup.add(dot); kgDots.push(dot); }
+    applyKgHighlight();
   }
+  var REL_CORE = {}; Object.keys(REL_VI).forEach(function (k) { REL_CORE[k] = ['treats', 'contraindicated_for', 'off_label_for', 'targets', 'associated_with'].indexOf(k) < 0; });
 
+  /** Cạnh đang nổi bật: chạm vào nút đang chọn/rê chuột, hoặc nối hai nút trong kết quả tìm kiếm. */
+  function kgLinkOn(l) { var f = hoverId || kgSelected; return f ? (l.s === f || l.t === f) : !!(kgHighlight && kgHighlight[l.s] && kgHighlight[l.t]); }
   function applyKgHighlight() {
+    if (!kgTubes) return;
+    var focus = hoverId || kgSelected, near = null, col = new T.Color(), n = 0;
+    if (focus) { near = {}; near[focus] = true; kgLinks.forEach(function (l) { if (l.s === focus) near[l.t] = true; if (l.t === focus) near[l.s] = true; }); }
+    var lit = near || kgHighlight;
     kgNodeMeshes.forEach(function (m) {
-      var on = kgHighlight && kgHighlight[m.userData.id], sel = kgSelected === m.userData.id, dim = kgHighlight && !on;
-      m.material.transparent = !!dim; m.material.opacity = dim ? 0.3 : 1; m.material.emissiveIntensity = on ? 0.7 : 0.12;
-      m.userData.baseScale = (on || sel) ? 1.55 : 1; m.userData.label.material.opacity = dim ? 0.35 : 1;
-      m.userData.halo.material.opacity = (on || sel) ? 0.35 : 0;
+      var u = m.userData, on = !!(lit && lit[u.id]), dim = !!lit && !on; u.lit = on; u.dim = dim; m.material = kgMat(u.node.type, dim ? 'dim' : on ? 'on' : '');
+      u.baseScale = u.id === focus ? 1.45 : on ? (u.core ? 1.2 : 1.55) : 1; if (u.halo) u.halo.material.opacity = dim ? 0.1 : on ? 0.95 : 0.55;
     });
-    kgEdgeLabels.forEach(function (l) { var on = kgHighlight && kgHighlight[l.userData.src] && kgHighlight[l.userData.dst]; l.material.opacity = kgHighlight ? (on ? 1 : 0.28) : 1; });
-    kgData && kgData.edges.forEach(function (e) { if (e._mesh) e._mesh.material.color.set(kgHighlight && kgHighlight[e.source] && kgHighlight[e.target] ? '#ff8a00' : '#5b6f99'); });
+    kgLinks.forEach(function (l, i) { l.on = kgLinkOn(l); if (l.on) n++; col.set(l.on ? '#ffc65c' : lit ? '#1b2847' : REL_CORE[l.rel] ? '#52689c' : '#2c3d68'); kgTubes.setColorAt(i, col); kgCones.setColorAt(i, col); });
+    kgTubes.instanceColor.needsUpdate = kgCones.instanceColor.needsUpdate = true; kgFew = n <= 45; kgTick = 0;
+  }
+  var kgFew = true;
+  /** Mỗi vài khung hình: xếp nhãn theo độ quan trọng (thử trên rồi dưới nút), nhãn nào đè lên nhãn đã đặt thì ẩn. */
+  function placeKgLabels() {
+    var used = [], v = new T.Vector3(), k = 2 * Math.tan(camera.fov * Math.PI / 360) / H, focus = hoverId || kgSelected, all = [], close = camera.position.distanceTo(controls.target) < kgRadius * 1.3;
+    kgNodeMeshes.forEach(function (m) {
+      var u = m.userData, want = !u.dim && (u.core || u.lit || !kgBig || (u.node.type === 'drug' && (close || u.deg > 11)) || u.deg > 14); if (!want) { if (u.label) u.label.visible = false; return; }
+      if (!u.label) { u.label = plainLabel(u.node.vi || u.node.label, u.core ? (u.deg > 5 ? 19 : 15.5) : 13.5, u.node.type === 'gene' ? '#b9c9ef' : '#f1f6ff'); u.label.userData.own = true; u.label.position.copy(m.position); kgGroup.add(u.label); }
+      all.push({ s: u.label, at: m.position, r: m.scale.x, p: (u.id === focus ? 1000 : 0) + (u.lit ? 100 : 0) + (u.core ? 40 : 0) + Math.min(u.deg, 30) });
+    });
+    kgLinks.forEach(function (l) {
+      if (!l.on || !kgShowRel || !kgFew) { if (l.label) l.label.visible = false; return; }
+      if (!l.label) { l.label = plainLabel(relVi(l.rel), 13, '#ffd98a'); l.label.userData.own = true; l.label.position.addVectors(l.a, l.b).multiplyScalar(0.5); kgGroup.add(l.label); }
+      all.push({ s: l.label, at: l.label.position, r: 0, p: 60 });
+    });
+    all.sort(function (a, b) { return b.p - a.p; }).forEach(function (o) {
+      var u = o.s.userData, h = u.px * 64 / 44, w = u.w / 64 * h; o.s.visible = false;
+      o.s.scale.set(w * k, h * k, 1); v.copy(o.at); var dist = v.distanceTo(camera.position), lift = o.r ? o.r / (dist * k) + 3 : -h / 2; v.project(camera); if (v.z > 1) return;
+      var x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, spot = [y - lift, y + lift + h].map(function (b) { return [x - w / 2, b - h, x + w / 2, b]; }).filter(function (box) {
+        return !used.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] - 3 && box[3] > q[1] + 3; });
+      })[0];
+      if (!spot) return; used.push(spot); o.s.center.set(0.5, (spot[3] - y) / h); o.s.visible = true;
+    });
   }
 
   /* ---------- camera ---------- */
   function homeView() {
-    var asp = W / Math.max(H, 1), d = 13.6 * Math.max(1, 1.5 / asp);
-    if (mode === 'kg') return { pos: new T.Vector3(0, 3, Math.max(12, kgRadius * 2.0) * Math.max(1, 1.5 / asp)), tgt: new T.Vector3(0, 0, 0) };
-    var tgt = new T.Vector3(0, 1.8, -0.4), pol = 1.28;
+    var asp = W / Math.max(H, 1), d = 21.5 * Math.max(1, 1.32 / asp);
+    if (mode === 'kg') return { pos: new T.Vector3(0, 3, Math.max(12, kgRadius * 2.3) * Math.max(1, 1.5 / asp)), tgt: new T.Vector3(0, 0, 0) };
+    var tgt = new T.Vector3(0, 2.95, -0.9), pol = 1.3;
     return { pos: new T.Vector3(0, tgt.y + d * Math.cos(pol), tgt.z + d * Math.sin(pol)), tgt: tgt };
   }
   function flyTo(pos, tgt, ms) {
@@ -628,29 +512,30 @@
   }
   function flyToChar(id, ms) {
     var c = id === 'patient' ? patient : chars[id]; if (!c) return;
-    var asp = W / Math.max(H, 1), d = 7.4 * Math.max(1, 1.5 / asp), az = clamp(c.rotation.y * 0.7, -0.7, 0.7), pol = 1.33;
-    var tgt = new T.Vector3(c.position.x, 1.9, c.position.z - 0.2);
+    var asp = W / Math.max(H, 1), d = 13.5 * Math.max(1, 1.32 / asp), az = clamp(c.rotation.y * 0.7, -0.7, 0.7), pol = 1.33;
+    var tgt = new T.Vector3(c.position.x * 0.9, 2.2, c.position.z - 0.2);
     var pos = new T.Vector3(tgt.x + Math.sin(az) * Math.sin(pol) * d, tgt.y + Math.cos(pol) * d, tgt.z + Math.cos(az) * Math.sin(pol) * d);
     flyTo(pos, tgt, ms);
   }
   function flyToBoard(ms) {
-    var asp = W / Math.max(H, 1), d = 11.5 * Math.max(1, 1.5 / asp);
-    var tgt = new T.Vector3(1.0, 3.2, -4.5), pol = 1.35;
+    var asp = W / Math.max(H, 1), d = 17 * Math.max(1, 1.32 / asp);
+    var tgt = new T.Vector3(0.6, 3.7, -4.5), pol = 1.38;
     flyTo(new T.Vector3(tgt.x, tgt.y + d * Math.cos(pol), tgt.z + d * Math.sin(pol)), tgt, ms);
   }
   function flyHome(ms) { var h = homeView(); flyTo(h.pos, h.tgt, ms); }
   function flyLife(ms) {
-    var asp = W / Math.max(H, 1), d = 11 * Math.max(1, 1.5 / asp), tgt = new T.Vector3(0.0, 1.9, 0.0), pol = 1.3;
+    var asp = W / Math.max(H, 1), d = 20.4 * Math.max(1, 1.32 / asp), tgt = new T.Vector3(0.0, 2.75, -0.6), pol = 1.3;
     flyTo(new T.Vector3(tgt.x, tgt.y + d * Math.cos(pol), tgt.z + d * Math.sin(pol)), tgt, ms);
   }
 
   function applyControlLimits() {
+    camera.fov = mode === 'kg' ? 42 : 28; camera.updateProjectionMatrix();
     if (mode === 'kg') {
       controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity; controls.minPolarAngle = 0.15; controls.maxPolarAngle = Math.PI - 0.15;
-      controls.minDistance = 4; controls.maxDistance = 40; controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
+      controls.minDistance = 4; controls.maxDistance = 46; controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
     } else {
       controls.minAzimuthAngle = -1.0; controls.maxAzimuthAngle = 1.0; controls.minPolarAngle = 0.62; controls.maxPolarAngle = 1.5;
-      controls.minDistance = 3.5; controls.maxDistance = 26; controls.autoRotate = false;
+      controls.minDistance = 5; controls.maxDistance = 34; controls.autoRotate = false;
     }
   }
 
@@ -687,7 +572,7 @@
     Object.keys(bubbles).forEach(function (id) {
       var b = bubbles[id]; if (!b.visible) return;
       var c = id === 'patient' ? patient : chars[id]; if (!c || mode === 'kg') { b.el.style.visibility = 'hidden'; return; }
-      tmpV.set(c.position.x, id === 'patient' ? 3.7 : 4.0, c.position.z); tmpV.project(camera);
+      tmpV.set(c.position.x, id === 'patient' ? 3.2 : 3.25, c.position.z); tmpV.project(camera);
       if (tmpV.z > 1) { b.el.style.visibility = 'hidden'; return; }
       var bw = b.el.offsetWidth, bh = b.el.offsetHeight;
       var x = (tmpV.x * 0.5 + 0.5) * W, y = (-tmpV.y * 0.5 + 0.5) * H;
@@ -704,7 +589,7 @@
   function beam(fromId, toId, color, ms) {
     var a = chars[fromId], b = chars[toId]; if (!a || !b) return;
     color = color || a.userData.color; ms = ms || 1000;
-    var p0 = new T.Vector3(a.position.x, 2.9, a.position.z), p2 = new T.Vector3(b.position.x, 2.9, b.position.z);
+    var p0 = new T.Vector3(a.position.x, 3.0, a.position.z), p2 = new T.Vector3(b.position.x, 3.0, b.position.z);
     var p1 = new T.Vector3().addVectors(p0, p2).multiplyScalar(0.5); p1.y += 1.8;
     var curve = new T.QuadraticBezierCurve3(p0, p1, p2);
     var g = new T.Group(); clinic.add(g);
@@ -725,11 +610,19 @@
   /* ---------- vòng lặp ---------- */
   function resize() {
     if (!stage) return; var r = stage.getBoundingClientRect(); W = Math.max(200, Math.round(r.width)); H = Math.max(200, Math.round(r.height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY[quality].ratio)); renderer.setSize(W, H, false);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; camera.aspect = W / H; camera.updateProjectionMatrix();
   }
 
-  var lastT = 0;
+  var lastT = 0, frameNo = 0;
+  // Tự chỉnh chất lượng theo tốc độ thật của máy: chậm hơn 30 khung hình/giây thì giảm độ nét và số lần vẽ lại bóng, mượt trở lại lâu thì tăng.
+  var QUALITY = [{ ratio: 2, shadowEvery: 3 }, { ratio: 1, shadowEvery: 6 }, { ratio: 0.9, shadowEvery: 12 }, { ratio: 0.85, shadowEvery: 30 }], quality = 0, tuneAt = 0, tuneFrames = 0, calm = 0;
+  function tuneQuality(now) {
+    tuneFrames++; if (!tuneAt || now - tuneAt > 4000) { tuneAt = now; tuneFrames = 0; return; } if (now - tuneAt < 1500) return;
+    var fps = tuneFrames * 1000 / (now - tuneAt), old = quality; tuneAt = now; tuneFrames = 0;
+    if (fps < 30 && quality < 3) { quality++; calm = 0; } else if (fps > 54 && quality > 0) { if (++calm > 6) { quality--; calm = 0; } } else calm = 0;
+    if (quality !== old) resize();
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { lastT = 0; return; }
@@ -741,6 +634,7 @@
     }
     controls.update();
     if (mode !== 'kg') {
+      applyDaylight(dt); updateHalo(t);
       Object.keys(chars).forEach(function (id) { updateChar(chars[id], t, dt); });
       updatePatient(t, dt); blinkEyes(patient.userData, t, patient.userData.closed);
       patient.userData.mouth.scale.y = patient.userData.speaking ? 0.4 + Math.abs(Math.sin(t * 12)) : 0.45;
@@ -753,10 +647,12 @@
       fxList = fxList.filter(function (f) { return f.update(dt); });
     } else {
       kgNodeMeshes.forEach(function (m) {
-        var s = m.userData.baseScale * (kgHighlight && kgHighlight[m.userData.id] ? 1 + Math.sin(t * 6) * 0.1 : 1) * (hoverId === m.userData.id ? 1.2 : 1);
-        m.scale.setScalar(lerp(m.scale.x, s, 0.2)); m.userData.halo.scale.setScalar(m.scale.x);
+        var u = m.userData, g = u.r * u.baseScale * (kgHighlight && kgHighlight[u.id] ? 1 + Math.sin(t * 5) * 0.07 : 1); m.scale.setScalar(lerp(m.scale.x, g, 0.2)); if (u.halo) u.halo.scale.setScalar(m.scale.x * 5.2);
       });
+      var nd = 0; kgLinks.forEach(function (l) { if (l.on && nd < kgDots.length) { kgDots[nd].visible = true; kgDots[nd++].position.lerpVectors(l.a, l.b, (t * 0.45 + l.phase) % 1); } }); while (nd < kgDots.length && kgDots[nd].visible) kgDots[nd++].visible = false;
+      if (kgTick++ % 5 === 0) placeKgLabels();
     }
+    frameNo++; tuneQuality(now); renderer.shadowMap.needsUpdate = mode !== 'kg' && frameNo % QUALITY[quality].shadowEvery === 0;
     renderer.render(scene, camera);
     updateBubbles();
   }
@@ -773,27 +669,27 @@
     init: function (stageEl, bubblesContainer) {
       stage = stageEl; bubblesEl = bubblesContainer;
       canvas = document.createElement('canvas'); canvas.className = 'gl'; stage.insertBefore(canvas, stage.firstChild);
-      renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
-      renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.setClearColor('#cfe8ff');
-      scene = new T.Scene(); scene.background = new T.Color('#cfe8ff');
+      renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true }); renderer.outputEncoding = T.sRGBEncoding;
+      renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.setClearColor('#cfe8ff');
+      scene = new T.Scene(); scene.background = raw('#e4edf6');
       camera = new T.PerspectiveCamera(42, 1.5, 0.1, 120);
       controls = new T.OrbitControls(camera, canvas); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08; controls.rotateSpeed = 0.6;
       controls.addEventListener('start', function () { tween = null; });
-      hemi = new T.HemisphereLight('#ffffff', '#ffe4c4', 0.55); scene.add(hemi);
-      scene.add(new T.AmbientLight('#ffffff', 0.2));
-      var sun = new T.DirectionalLight('#fff4e0', 0.6); sun.position.set(6, 13, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-      var sc = sun.shadow.camera; sc.left = -11; sc.right = 11; sc.top = 9; sc.bottom = -9; sc.near = 1; sc.far = 40; sun.shadow.bias = -0.0006; scene.add(sun);
-      var wl = new T.PointLight('#8fd8ff', 0.5, 14); wl.position.set(-5, 4, 1); scene.add(wl); var wr = new T.PointLight('#ffc9a0', 0.5, 14); wr.position.set(5, 4, -1); scene.add(wr);
+      scene.environment = studioLight();
+      hemi = new T.HemisphereLight('#ffffff', '#ffe4c4', 0.17); scene.add(hemi); lights.amb = new T.AmbientLight('#ffffff', 0.03); scene.add(lights.amb);
+      var sun = new T.DirectionalLight('#fff1dc', 0.72); sun.position.set(6, 13, 9); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 5;
+      var sh = sun.shadow.camera; sh.left = -11; sh.right = 11; sh.top = 10; sh.bottom = -9; sh.near = 1; sh.far = 40; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun); lights.sun = sun;
       buildRoom();
       Object.keys(DEFAULT_AGENTS).forEach(function (id) {
         var d = DEFAULT_AGENTS[id], c = buildRobot(id, d.color, d.kind); c.position.set(d.pos[0], 0, d.pos[1]);
         c.rotation.y = Math.atan2(FACE_POINT.x - d.pos[0], FACE_POINT.z - d.pos[1]); c.userData.displayName = d.name; c.userData.color = d.color; c.userData.id = id;
-        c.scale.setScalar(1.25); clinic.add(c); chars[id] = c;
+        c.scale.setScalar(1.12); clinic.add(c); chars[id] = c;
       });
       Object.keys(DEFAULT_AGENTS).forEach(function (id) { buildDesk(id, DEFAULT_AGENTS[id]); });
       // màn hình theo dõi: treo tường trái + đứng cạnh bệnh nhân
-      var wm = makeMonitor(3.4, 1.7, false); wm.position.set(-6.78, 3.3, 0.2); wm.rotation.y = Math.PI / 2; clinic.add(wm);
-      var sm = makeMonitor(1.7, 1.05, true); sm.position.set(-1.9, 2.55, 0.9); sm.rotation.y = 0.25; clinic.add(sm);
+      var wm = makeMonitor(3.0, 1.6, false); wm.position.set(-6.8, 3.7, 0.4); wm.rotation.y = Math.PI / 2; clinic.add(wm);
+      var sm = makeMonitor(1.5, 0.93, 1.75); sm.position.set(-1.15, 1.75, 1.1); sm.rotation.y = 0.18; sm.visible = false; clinic.add(sm); standMon = sm;
+      M.bake(clinic, Object.keys(chars).map(function (k) { return chars[k]; }), Object.keys(chars).map(function (k) { return chars[k]; }).concat([siren, sm]));
       patient = buildPatient(); clinic.add(patient); patient.userData.displayName = 'Bạn'; patient.userData.color = '#2589e0';
       Clinic.patientReset();
       resize(); var h = homeView(); camera.position.copy(h.pos); controls.target.copy(h.tgt); applyControlLimits(); controls.update();
@@ -804,13 +700,14 @@
         if (d < 5) { var id = pickNode(e); if (id) { Clinic.kgSelect(id); if (onPick) onPick(id); } }
       });
       canvas.addEventListener('pointermove', function (e) {
-        if (mode !== 'kg' || e.buttons) return; var id = pickNode(e); if (id !== hoverId) { hoverId = id; canvas.style.cursor = id ? 'pointer' : 'grab'; }
+        if (mode !== 'kg' || e.buttons) return; var id = pickNode(e); if (id !== hoverId) { hoverId = id; canvas.style.cursor = id ? 'pointer' : 'grab'; applyKgHighlight(); }
       });
       started = true; requestAnimationFrame(frame);
     },
     setMode: function (m) {
       if (m === mode) return; var wasKg = mode === 'kg'; mode = m; clinic.visible = (m !== 'kg'); if (kgGroup) kgGroup.visible = (m === 'kg');
-      scene.background.set(m === 'kg' ? '#eaf3ff' : '#cfe8ff'); hideAllBubbles(); applyControlLimits();
+      scene.background.copy(raw(m === 'kg' ? KG_BG : mix('#101c42', '#e4edf6', dayNow))); if (m !== 'life') Clinic.setHour(null); hideAllBubbles(); applyControlLimits();
+      if (standMon) standMon.visible = m === 'life';
       if (m === 'kg' || wasKg) { var h = homeView(); camera.position.copy(h.pos); controls.target.copy(h.tgt); tween = null; controls.update(); }
       if (m === 'life') flyLife(1000); else if (m === 'clinic' && !wasKg) flyHome(1000);
     },
@@ -845,8 +742,21 @@
       kgLayout2d = {}; data.nodes.forEach(function (n, i) { var p = lay.P[i]; kgLayout2d[n.id] = [(p[0] - minx) / (maxx - minx || 1), (p[1] - miny) / (maxy - miny || 1)]; });
       drawBoard(); buildKG(data);
     },
+    /** Lớp thuốc và gen trên bảng tường: mỗi chấm nằm quanh loại bệnh mà nó nối tới (gen thì qua thuốc tác động lên nó nếu không nối thẳng). */
+    setBoardExtra: function (full) {
+      var type = {}, home = {}, rnd = mulberry(17); full.nodes.forEach(function (n) { type[n.id] = n.type; });
+      function ext(id) { return type[id] === 'drug' || type[id] === 'gene'; }
+      full.edges.forEach(function (e) { if (ext(e.source) && !ext(e.target)) home[e.source] = home[e.source] || e.target; if (ext(e.target) && !ext(e.source)) home[e.target] = home[e.target] || e.source; });
+      full.edges.forEach(function (e) { if (type[e.target] === 'gene' && !home[e.target]) home[e.target] = home[e.source]; });
+      boardExtra = { total: full.nodes.length, dots: full.nodes.filter(function (n) { return ext(n.id) && home[n.id]; }).map(function (n) { var g = n.type === 'gene'; return { home: home[n.id], gene: g, a: rnd() * 6.283, r: g ? 95 + rnd() * 75 : 52 + rnd() * 34 }; }) };
+      drawBoard();
+    },
+    /** Chiếu nội dung khác lên bảng tường: draw(ctx, rộng, cao, font). null = trả lại đồ thị tri thức. */
+    showOnBoard: function (draw) { boardShow = draw; if (boardState.ctx) drawBoard(); },
+    /** Chỉ đổi đồ thị 3D (lõi, hoặc lõi + thuốc và gen). */
+    setKG3d: function (data) { kgHighlight = null; buildKG(data); if (mode === 'kg') { var h = homeView(); flyTo(h.pos, h.tgt, 900); } },
     highlightKg: function (ids) {
-      kgHighlight = null; if (ids && ids.length) { kgHighlight = {}; ids.forEach(function (i) { kgHighlight[i] = true; }); }
+      kgHighlight = null; kgSelected = null; if (ids && ids.length) { kgHighlight = {}; ids.forEach(function (i) { kgHighlight[i] = true; }); }
       drawBoard(); applyKgHighlight();
     },
     kgSelect: function (id) { kgSelected = id; applyKgHighlight(); if (id && controls) controls.autoRotate = false; },
@@ -855,9 +765,15 @@
       var dir = m.position.clone().normalize(); if (dir.length() < 0.1) dir.set(0, 0, 1);
       flyTo(m.position.clone().addScaledVector(dir, 7).add(new T.Vector3(0, 1.2, 0)), m.position.clone(), 1100);
     },
-    kgEdgeLabels: function (on) { kgEdgeLabels.forEach(function (l) { l.visible = on; }); },
+    kgEdgeLabels: function (on) { kgShowRel = !!on; },
     kgAutoRotate: function (on) { if (controls) controls.autoRotate = !!on; },
     onNodePick: function (cb) { onPick = cb; },
+    /* giờ trong ngày của phòng khám; null = ban ngày bình thường */
+    setHour: function (h) {
+      var x = h == null ? 12 : h; dayGoal = daylight(x); lights.set = null;
+      if (skyTex && x !== skyHour) { skyHour = x; drawSky(x); drawClock(h == null ? 10.2 : x % 12); }
+    },
+    confetti: confetti,
     /* màn hình đường huyết */
     setGlucose: function (g) { glucoseState = Object.assign({}, glucoseState, g); monitors.forEach(drawMonitor); },
     /* bệnh nhân */
@@ -868,7 +784,7 @@
       if (o.bmi != null) {
         var k = clamp((o.bmi - 18) / 17, 0, 1); var sx = lerp(0.82, 1.38, k); u.torso.scale.set(sx, 1, lerp(0.85, 1.3, k)); u.belly.scale.set(0.9 + k * 0.25, 0.7 + k * 0.2, 0.6 + k * 0.5);
         u.skirt.scale.set(lerp(0.88, 1.3, k), 1, lerp(0.88, 1.3, k)); u.legs.forEach(function (l) { l.scale.x = lerp(0.9, 1.25, k); l.scale.z = lerp(0.9, 1.25, k); });
-        u.arms.forEach(function (a, i) { a.position.x = (i ? 1 : -1) * 0.58 * sx; });
+        u.arms.forEach(function (a, i) { a.position.x = (i ? 1 : -1) * (0.274 * sx + (sx - 0.82) * 0.03); });
       }
     },
     patientReset: function () { patient.position.copy(PATIENT_DOOR); patient.rotation.y = -2.2; patient.userData.move = null; setPatientState('wave'); patient.visible = true; },
@@ -890,7 +806,7 @@
     },
     patientIdle: function () { setPatientState('idle'); },
     patientSpeaking: function (on) { patient.userData.speaking = !!on; },
-    debug: function () { return { pos: camera.position.toArray(), tgt: controls.target.toArray(), W: W, H: H, aspect: camera.aspect, fov: camera.fov }; },
+    debug: function () { return { quality: quality, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pos: camera.position.toArray(), tgt: controls.target.toArray(), W: W, H: H, aspect: camera.aspect, fov: camera.fov }; },
     resize: resize, isStarted: function () { return started; }, getMode: function () { return mode; }
   };
   global.Clinic = Clinic;

@@ -6,23 +6,28 @@
 <title>Phòng khám AI - Hệ đa agent cho bệnh tiểu đường</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232589e0'/%3E%3Crect x='26' y='12' width='12' height='40' rx='3' fill='white'/%3E%3Crect x='12' y='26' width='40' height='12' rx='3' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="extra.css">
 <link rel="stylesheet" href="explain.css">
 <link rel="stylesheet" href="ask.css">
 <link rel="stylesheet" href="trust.css">
 <link rel="stylesheet" href="queue.css">
 <link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body data-mode="consult">
 <header class="topbar">
   <div class="brand"><span class="brand-logo" aria-hidden="true"><i></i><i></i></span><div><b>Phòng khám AI</b><small>Hệ đa agent cho bệnh tiểu đường</small></div></div>
   <nav class="tabs" role="tablist" aria-label="Chế độ">
-    <button class="tab active" data-mode="consult" role="tab" style="--tc:#2589e0"><span class="ti">🩺</span>Khám bệnh<kbd>1</kbd></button>
-    <button class="tab" data-mode="life" role="tab" style="--tc:#f0603a"><span class="ti">🎮</span>Sống 24 giờ<kbd>2</kbd></button>
-    <button class="tab" data-mode="kg" role="tab" style="--tc:#0d9f8f"><span class="ti">🕸️</span>Bản đồ tri thức<kbd>3</kbd></button>
-    <button class="tab" data-mode="ask" role="tab" style="--tc:#7060d8"><span class="ti">💬</span>Hỏi bác sĩ<kbd>4</kbd></button>
-    <button class="tab" data-mode="trust" role="tab" style="--tc:#e8a317"><span class="ti">📊</span>Độ tin cậy<kbd>5</kbd></button>
-    <button class="tab" data-mode="queue" role="tab" style="--tc:#e8508a"><span class="ti">👥</span>Hàng đợi<kbd>6</kbd></button>
+    <button class="tab active" data-mode="consult" role="tab" style="--tc:#2589e0"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v5a4 4 0 0 0 8 0V3M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="10.5" r="2"/></svg></span>Khám bệnh<kbd>1</kbd></button>
+    <button class="tab" data-mode="life" role="tab" style="--tc:#f0603a"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Sống 24 giờ<kbd>2</kbd></button>
+    <button class="tab" data-mode="kg" role="tab" style="--tc:#0d9f8f"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M8.5 7l7-.7M7.3 9.3l3.6 6.4M16.8 8.3l-3.7 7.4"/></svg></span>Bản đồ tri thức<kbd>3</kbd></button>
+    <button class="tab" data-mode="ask" role="tab" style="--tc:#7060d8"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4.500 4v-4H4z"/><path d="M8.500 9h7M8.500 12h4.500"/></svg></span>Hỏi bác sĩ<kbd>4</kbd></button>
+    <button class="tab" data-mode="trust" role="tab" style="--tc:#e8a317"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg></span>Độ tin cậy<kbd>5</kbd></button>
+    <button class="tab" data-mode="queue" role="tab" style="--tc:#e8508a"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.300"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5.200a3.300 3.300 0 0 1 0 5.800M18 14.500c2 .8 3 2.800 3 5.500"/></svg></span>Hàng đợi<kbd>6</kbd></button>
+    <button class="tab" data-mode="lab" role="tab" style="--tc:#0e7fa8"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.200 9a2 2 0 0 0 1.800 3h10.800a2 2 0 0 0 1.800-3L14 9V3M7.500 15h9"/></svg></span>Xét nghiệm<kbd>7</kbd></button>
   </nav>
   <div class="top-right">
     <span id="mockBadge" class="badge-mock" hidden>Chế độ demo offline</span>
@@ -34,16 +39,17 @@
   <section class="stage" id="stage">
     <div id="bubbles" class="bubbles"></div>
     <div class="stage-chip" id="stageChip">Kéo chuột để xoay, cuộn để phóng to</div>
+    <button id="tourBtn" class="btn sm tour-btn" title="Tự chạy qua các phần chính (T)">Trình diễn</button>
     <div class="alert-vignette"></div>
     <div class="hud" id="hud" hidden>
       <div class="hud-caption" id="hudCaption"></div>
       <div class="hud-bar">
         <div class="hud-dots" id="hudDots"></div>
-        <button class="btn sm" id="btnPause" title="Tạm dừng / tiếp tục (Dấu cách)">⏸ Tạm dừng</button>
-        <button class="btn sm" id="btnVoice" title="Bật / tắt giọng nói (V)">🔊 Giọng nói</button>
-        <button class="btn sm" id="btnSkip" title="Bỏ qua (S)">⏭ Bỏ qua</button>
-        <button class="btn sm" id="btnFast" title="Tua nhanh (F)">⏩ Tua nhanh</button>
-        <button class="btn sm" id="btnReplay" title="Phát lại (R)">↺ Phát lại</button>
+        <button class="btn sm" id="btnPause" title="Tạm dừng / tiếp tục (Dấu cách)">Tạm dừng</button>
+        <button class="btn sm" id="btnVoice" title="Bật / tắt giọng nói (V)"><i class="ic ic-sound"></i>Giọng nói</button>
+        <button class="btn sm" id="btnSkip" title="Bỏ qua (S)">Bỏ qua</button>
+        <button class="btn sm" id="btnFast" title="Tua nhanh (F)">Tua nhanh</button>
+        <button class="btn sm" id="btnReplay" title="Phát lại (R)">Phát lại</button>
       </div>
     </div>
     <div class="stage-loading" id="stageLoading"><div class="spinner"></div><b>Đang dựng phòng khám 3D...</b></div>
@@ -58,12 +64,14 @@
       <div id="consultForm">
         <div class="card hero">
           <h2>Chào mừng đến Phòng khám AI</h2>
-          <p>Sáu nhân vật AI sẽ cùng hội chẩn hồ sơ của bạn. Chọn một vai có sẵn hoặc tự nhập thông tin rồi bấm <b>Vào khám</b>.</p>
+          <p>Bảy agent AI cùng hội chẩn một hồ sơ và giải thích kết luận.</p>
+          <ol class="steps"><li>Chọn vai</li><li>Xem lại hồ sơ</li><li>Bấm Vào khám</li></ol>
         </div>
         <div class="card">
           <h3>1. Chọn một vai</h3>
           <div class="personas" id="personas"></div>
         </div>
+        <div id="voiceSlot"></div>
         <div class="card" id="avatarCard">
           <h3>2. Nhân vật của bạn</h3>
           <div class="avatar-row">
@@ -77,7 +85,7 @@
           <h3>3. Hồ sơ sức khỏe</h3>
           <div id="formGroups"></div>
         </div>
-        <div class="sticky-cta"><button class="btn primary big" id="btnConsult">🚪 Vào khám</button></div>
+        <div class="sticky-cta"><button class="btn primary big" id="btnConsult">Vào khám</button></div>
       </div>
       <div id="consultRun" hidden>
         <div class="card"><h3>Diễn biến hội chẩn</h3><div class="chat" id="chatLog"></div></div>
@@ -102,10 +110,12 @@
           <div class="zone-scale"><span>40</span><span>70</span><span>180</span><span>250</span><span>300</span></div>
           <canvas id="lifeChart" width="560" height="190"></canvas>
           <div class="progress"><i id="lifeProg"></i></div>
+          <div class="duel" id="lifeDuel"></div>
         </div>
         <div class="card">
           <div class="row-between"><h3>Lời khuyên</h3>
             <label class="switch"><input type="checkbox" id="autoPlay"><span class="slider"></span><b>Nghe lời huấn luyện viên</b></label></div>
+            <label class="switch" style="margin-bottom:8px"><input type="checkbox" id="lifeFast"><span class="slider"></span><b>Tua nhanh</b></label>
           <div class="advice-cards" id="adviceCards"></div>
         </div>
         <div class="card"><h3>Chọn hành động cho giờ này</h3><div class="actions" id="actionGrid"></div><div class="life-events" id="lifeEvents"></div></div>
@@ -119,33 +129,37 @@
         <form class="search" id="kgForm"><input type="search" id="kgQ" placeholder="Tìm: triệu chứng tiểu đường, huyết áp..." aria-label="Tìm kiếm"><button class="btn primary" type="submit">Tìm</button></form>
         <div class="chips" id="kgSuggest"></div>
       </div>
-      <div class="card" id="kgLegend"><div class="row-between"><h3>Chú giải</h3><label class="switch"><input type="checkbox" id="kgEdgeToggle" checked><span class="slider"></span><b>Nhãn quan hệ</b></label></div><div class="legend" id="legendItems"></div></div>
+      <div class="card" id="kgLegend"><div class="row-between"><h3>Chú giải</h3><label class="switch"><input type="checkbox" id="kgEdgeToggle" checked><span class="slider"></span><b>Nhãn quan hệ của nút đang chọn</b></label></div><div class="legend" id="legendItems"></div><label class="switch kg-ext"><input type="checkbox" id="kgExtend"><span class="slider"></span><b>Thêm thuốc và gen</b></label><p class="muted" id="kgCount"></p></div>
       <div class="card" id="kgNodeInfo" hidden></div>
       <div id="kgSearchResult"></div>
     </div>
 
-    <!-- CÁC CHẾ ĐỘ MỞ RỘNG: mỗi chế độ do một tệp JS riêng dựng nội dung (ask.js, trust.js, queue.js) -->
+    <!-- CÁC CHẾ ĐỘ MỞ RỘNG: mỗi chế độ do một tệp JS riêng dựng nội dung (ask.js, trust.js, queue.js, lab.js) -->
     <div class="view" id="view-ask" hidden></div>
     <div class="view" id="view-trust" hidden></div>
     <div class="view" id="view-queue" hidden></div>
+    <div class="view" id="view-lab" hidden></div>
   </aside>
 </div>
 
-<footer class="foot"><span class="foot-ico">⚕️</span><b>Chỉ để học tập, không phải chẩn đoán y khoa.</b><span class="foot-sub" id="footModel"></span></footer>
+<footer class="foot"><span class="foot-ico"><i class="ic ic-shield"></i></span><b>Chỉ để học tập, không phải chẩn đoán y khoa.</b><span class="foot-sub" id="footModel"></span></footer>
 
 <div class="modal" id="helpModal" hidden><div class="modal-card"><h3>Phím tắt</h3>
-  <ul class="keys"><li><kbd>1</kbd>…<kbd>6</kbd> Chuyển chế độ</li><li><kbd>Enter</kbd> Vào khám / bắt đầu</li><li><kbd>S</kbd> Bỏ qua hội chẩn</li><li><kbd>F</kbd> Tua nhanh</li><li><kbd>R</kbd> Phát lại</li><li><kbd>H</kbd> Về góc nhìn toàn cảnh</li><li><kbd>?</kbd> Mở bảng này</li><li><kbd>Esc</kbd> Đóng cửa sổ</li></ul>
+  <ul class="keys"><li><kbd>1</kbd>…<kbd>7</kbd> Chuyển chế độ</li><li><kbd>Enter</kbd> Vào khám / bắt đầu</li><li><kbd>S</kbd> Bỏ qua hội chẩn</li><li><kbd>T</kbd> Bật / tắt trình diễn</li><li><kbd>F</kbd> Tua nhanh</li><li><kbd>R</kbd> Phát lại</li><li><kbd>H</kbd> Về góc nhìn toàn cảnh</li><li><kbd>?</kbd> Mở bảng này</li><li><kbd>Esc</kbd> Đóng cửa sổ</li></ul>
   <p class="muted">Thêm <code>?mock=1</code> vào địa chỉ để chạy bằng dữ liệu mẫu (offline).</p>
   <button class="btn primary" id="helpClose">Đã hiểu</button></div></div>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<script src="models.js"></script>
 <script src="scene.js"></script>
 <script src="app.js"></script>
 <script src="explain.js"></script>
 <script src="ask.js"></script>
 <script src="trust.js"></script>
 <script src="queue.js"></script>
+<script src="lab.js"></script>
 <script src="voice.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>

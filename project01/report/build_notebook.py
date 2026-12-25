@@ -67,7 +67,7 @@ md(r"""
 - `show_source(obj)` in mã nguồn của một hàm hoặc lớp bằng `inspect.getsource`, để đọc đúng đoạn mã đang chạy thay vì chép tay.
 """)
 code(r"""
-import os, sys, json, inspect, random, time, base64, textwrap, subprocess
+import os, sys, io, json, inspect, random, time, base64, textwrap, subprocess
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -273,7 +273,7 @@ plt.tight_layout(); plt.show()
 md(r"""
 # Phần 2. Agent tri thức: Knowledge Graph và RAG
 
-## 2.1. Knowledge Graph (Knowledge Graph)
+## 2.1. Knowledge Graph
 
 Mô hình học sâu ở Phần 1 không biết "vì sao" nguy cơ tăng. Agent tri thức cung cấp phần đó bằng một **Knowledge Graph**: nút là khái niệm y khoa (bệnh, triệu chứng, yếu tố nguy cơ,
 xét nghiệm, điều trị, lối sống, biến chứng), cạnh là quan hệ có hướng (`raises_risk`, `symptom_of`, `diagnosed_by`...). Đồ thị do nhóm biên soạn (41 nút trong `kg.json`) dựa trên kho tài liệu công khai (28 trang web NIDDK/CDC/MedlinePlus và 3 file PDF của NIDDK),
@@ -314,8 +314,8 @@ plt.show()
 md(r"""
 ## 2.2. RAG: BM25 và Graph-RAG
 
-**RAG (Retrieval-Augmented Generation)** trả lời bằng cách *tìm bằng chứng trước rồi mới nói*. Chế độ mặc định của project **trích nguyên văn** đoạn tài liệu kèm đường dẫn nguồn thay vì sinh văn bản tự do,
-nên không tạo ra nội dung y khoa không có trong nguồn.
+**RAG (Retrieval-Augmented Generation)** trả lời bằng cách *tìm bằng chứng trước rồi mới nói*. Chế độ mặc định của project **trích** các câu có trong tài liệu kèm đường dẫn nguồn thay vì sinh văn bản tự do,
+nên không tạo ra nội dung y khoa không có trong nguồn. Tài liệu bằng tiếng Anh; phần 5d cho thấy cách dịch sang tiếng Việt.
 
 - **BM25** là cách xếp hạng từ khóa kinh điển: điểm của một đoạn tăng khi chứa từ của câu hỏi (tần suất `tf`), giảm khi từ đó quá phổ biến (`idf`), có hiệu chỉnh theo độ dài đoạn (`k1`, `b`).
 - **Graph-RAG** thêm đồ thị: (1) tìm các **nút khớp** câu hỏi (theo tên và từ đồng nghĩa), (2) mở rộng **một bước** sang nút láng giềng, (3) chạy BM25 như thường nhưng **cộng điểm**
@@ -384,6 +384,25 @@ if kbn.neo:
     kbn.neo.close()
 else:
     print("Máy này không có kết nối Neo4j: dùng kg.json.")
+""")
+
+md(r"""
+## 2.4. Lớp mở rộng: thuốc và gen từ PrimeKG
+
+Phần lõi 41 khái niệm trả lời tốt "tiểu đường là gì", nhưng không biết thuốc nào chống chỉ định. `mas/drugs.py` thêm **thuốc, gen và quan hệ giữa chúng** từ PrimeKG (Harvard, 2023), nên bản đồ trên web có 547 nút.
+Với câu hỏi dạng *liệt kê*, agent **đi theo cạnh của đồ thị** thay vì đoán từ đoạn văn, và in kèm câu Cypher tương đương. Buổi hội chẩn không dùng lớp này, chỉ dùng phần lõi có trích dẫn.
+
+Ô dưới đếm nút, cạnh sau khi ghép và hỏi ba câu liệt kê.
+""")
+code(r"""
+from project01.mas.drugs import DrugKB
+drug_kb = DrugKB()
+full = drug_kb.merged(kb.graph())
+print("Lõi:", len(kb.nodes), "nút,", len(kb.edges), "cạnh | sau khi thêm thuốc và gen:", len(full["nodes"]), "nút,", len(full["edges"]), "cạnh")
+display(pd.Series([n["type"] for n in full["nodes"]]).value_counts().rename("Số nút").to_frame().T)
+for q in ["Metformin tác động lên gen nào?", "Thuốc nào chống chỉ định với tiểu đường típ 2?", "Metformin có tác dụng phụ gì?"]:
+    a = drug_kb.answer(q)
+    print(f"\nHỏi: {q}\n  {a['text'][:260]}\n  Cypher: {a['cypher'].splitlines()[0]}")
 """)
 
 # =====================================================================================================================
@@ -549,7 +568,8 @@ Mức nguy cơ do `Clinic.level` quyết định: chỉ số nguy cơ dưới 10
 """)
 code(r"""
 from project01.mas.orchestrator import Clinic
-clinic = Clinic()
+%matplotlib inline
+clinic = Clinic()          # dòng trên: thư ký báo cáo vẽ hình ở chế độ không cửa sổ, notebook phải bật lại chế độ hiện hình
 show_source(Clinic.level)
 """)
 md(r"""
@@ -664,7 +684,8 @@ md(r"""
 # Phần 5d. Hỏi bác sĩ bằng câu hỏi tự do (RAG có trích dẫn)
 
 Tab "Hỏi bác sĩ" (`mas/ask.py`, `POST /api/ask`) trả lời câu hỏi tiếng Việt hoặc tiếng Anh dựa trên **kho 720 đoạn** (492 đoạn NIDDK/CDC/MedlinePlus từ `data/chapter04/diabetes_corpus.jsonl` và 228 đoạn từ 3 file PDF của NIDDK).
-Quy trình: (1) dịch từ khóa y khoa Việt→Anh bằng bảng thuật ngữ; (2) truy hồi lai BM25 + Knowledge Graph + vector MiniLM; (3) soạn câu trả lời **kèm trích dẫn [1], [2]** ánh xạ tới đoạn và URL.
+Quy trình: (1) dịch câu hỏi Việt→Anh bằng mô hình **envit5** (máy chưa có mô hình thì dùng bảng thuật ngữ); (2) truy hồi lai BM25 + Knowledge Graph + vector MiniLM; (3) lấy 8 đoạn rồi **xếp lại** theo câu gần nghĩa nhất với câu hỏi, giữ 3 đoạn;
+(4) dịch sang tiếng Việt và ghi **trích dẫn [1], [2]** ánh xạ tới đoạn và URL. Câu hỏi tiếng Việt được trả lời hoàn toàn bằng tiếng Việt, câu hỏi tiếng Anh bằng tiếng Anh.
 Có thể nhờ Qwen2.5-1.5B-Instruct viết lại, nhưng mô hình chạy chậm trên CPU (từ nửa phút đến vài phút) và bộ kiểm tra bám tài liệu có thể loại câu sinh ra; vì vậy chế độ mặc định là **câu trả lời trích đoạn**, và khi Qwen không dùng được, hệ thống ghi rõ đang dùng chế độ trích đoạn.
 Hệ thống **từ chối** khi cần chẩn đoán/liều thuốc cá nhân, khi có dấu hiệu cấp cứu, hoặc khi không có đoạn đủ liên quan.
 """)
@@ -677,8 +698,32 @@ for q in ["Triệu chứng của bệnh tiểu đường là gì?", "What is the
     t0 = time.time(); r = engine.ask(q, None, "retrieval")
     print(f"Q: {q}\n  chế độ: {r['mode']} | {time.time() - t0:.1f}s | trích dẫn: {[c['id'] for c in r['citations']]}\n  A: {r['answer'][:260]}\n")
 ev = json.load(open(ART / "ask_eval.json", encoding="utf-8"))
-display(pd.DataFrame([{"tập": k, "số câu": ev[k]["questions"], "hit@1": ev[k]["hit_at_1"], "hit@3": ev[k]["hit_at_3"]} for k in ("english", "vietnamese", "combined")]))
+table = [("tiếng Anh", "truy hồi lai", ev["english"]), ("tiếng Việt", "truy hồi lai, bảng thuật ngữ", ev["vietnamese"])]
+if ev.get("reranked"):
+    table += [("tiếng Anh", "truy hồi lai + xếp lại (đang dùng)", ev["reranked"]["english"]), ("tiếng Việt", "envit5 + truy hồi lai + xếp lại (đang dùng)", ev["reranked"]["vietnamese"])]
+display(pd.DataFrame([{"câu hỏi": a, "cách tìm": b, "số câu": x["questions"], "hit@1": x["hit_at_1"], "hit@3": x["hit_at_3"]} for a, b, x in table]))
 print(ev["note"])
+""")
+md(r"""
+### Dịch y khoa: vì sao phải kiểm tra máy dịch
+
+Toàn bộ kho tài liệu được dịch sẵn bằng **envit5** (T5 của nhóm VietAI) và lưu ở `artifacts/translations_vi.json`. Máy dịch y khoa có thể sai nguy hiểm: khi làm project, mô hình từng dịch *Bradycardia* (nhịp tim **chậm**)
+thành "nhịp tim **nhanh**", *Vitrectomy* (mổ dịch kính ở mắt) thành "cắt bỏ tử cung", *take insulin* thành "**uống** insulin". Vì vậy mỗi câu phải qua ba phép kiểm tra trong `mas/translate.py`:
+
+- `numbers_ok`: mọi con số của bản gốc phải còn nguyên;
+- `terms_ok`: thuật ngữ, câu phủ định và chiều tăng/giảm phải khớp;
+- `plausible`: không rỗng, không lặp, không còn nguyên cụm tiếng Anh.
+
+Câu không đạt được dịch tay (`translations_manual.json`), cùng với toàn bộ tên triệu chứng ngắn. Đây vẫn là bản dịch máy chưa được bác sĩ duyệt, nên giao diện luôn cho mở bản gốc.
+""")
+code(r"""
+from project01.mas import translate as tl
+mem = json.load(open(tl.MEMORY, encoding="utf-8")); manual = json.load(open(ART / "translations_manual.json", encoding="utf-8"))
+print(f"Mô hình {mem['model']} | {len(mem['vi'])} mảnh đã dịch, trong đó khoảng {len(manual)} mảnh dịch tay | chưa đạt: {len(mem['failed'])}\n")
+for en, vi in [("Bradycardia", "Nhịp tim nhanh"), ("Do not take this medicine.", "Hãy dùng thuốc này."), ("Blood glucose below 70 mg/dL is low.", "Đường huyết dưới 700 mg/dL là thấp."),
+               ("Blood glucose below 70 mg/dL is low.", "Đường huyết dưới 70 mg/dL là thấp.")]:
+    print(f"{'ĐẠT ' if tl.numbers_ok(en, vi) and tl.terms_ok(en, vi) else 'LOẠI'} | {en} -> {vi}")
+print("\n", tl.VI.text(engine.retriever.search("What are the symptoms of diabetes?", 1)["hits"][0]["quote"])[:300])
 """)
 
 # =====================================================================================================================
@@ -734,10 +779,52 @@ for s in ["Tôi năm mươi lăm tuổi, nam, cao một mét sáu lăm, nặng 7
 
 # =====================================================================================================================
 md(r"""
+# Phần 5g. Phòng xét nghiệm: LSTM dự báo đường huyết và CNN xem ảnh đáy mắt
+
+Hai mô hình học sâu của tiểu luận được dùng lại nguyên vẹn trong project (`mas/lab.py`, tab **Xét nghiệm**):
+
+- **LSTM 6 lớp** (Chương 4, tự viết bằng NumPy): nhìn 8 số đo cách nhau 15 phút, đoán đường huyết sau 30 phút. Mốc so sánh là cách đoán "30 phút nữa vẫn như bây giờ".
+- **CNN ResNet-18** (Chương 3, học chuyển giao): nhìn ảnh đáy mắt 64×64, đoán mức bệnh võng mạc 0–4. Mức 2 trở lên là nhóm cần khám mắt sớm. Grad-CAM tô vùng ảnh mà mạng dựa vào.
+
+Buổi hội chẩn không dùng hai mô hình này vì hồ sơ khám không có ảnh hay chuỗi đo liên tục. Ô dưới in chất lượng trên toàn bộ tập kiểm tra, rồi thử LSTM trên sáu đoạn đo thật chọn ngẫu nhiên.
+""")
+code(r"""
+from project01.mas import lab
+st = lab.status(); g, e = st["glucose"], st["eye"]
+print(f"LSTM: RMSE {g['rmse']:.1f} mg/dL, đoán giữ nguyên {g['naive']:.1f} ({g['n_test']} lần đo)")
+print(f"CNN: đúng cả 5 mức {e['accuracy']:.0%} trên {e['n_test']} ảnh | đúng câu 'có cần khám mắt sớm không' {e['referable_accuracy']:.0%} | phát hiện {e['referable_recall']:.0%} số ca cần khám")
+rows = [lab.glucose_sample({"seed": s}) for s in range(6)]
+fig, ax = plt.subplots(1, 6, figsize=(13, 2.5), sharey=True)
+for a, r in zip(ax, rows):
+    a.axhspan(70, 180, color="#d7f3df", alpha=.7); a.plot(np.arange(-105, 1, 15), r["values"], "o-", color="#0b7399", ms=3)
+    a.plot([0, 30], [r["last"], r["pred"]], "--", color="#e0662f"); a.plot(30, r["pred"], "o", color="#e0662f"); a.plot(30, r["truth"], "o", mfc="white", mec="black"); a.set_title(f"lệch {r['error']:.0f}", fontsize=9); a.set_xlabel("phút")
+ax[0].set_ylabel("mg/dL"); fig.suptitle("Cam: LSTM đoán, vòng trắng: giá trị thật", fontsize=10); plt.tight_layout(); plt.show()
+""")
+md(r"""
+Ô dưới cho CNN xem bốn ảnh của tập kiểm tra. Hàng trên là ảnh gốc, hàng dưới là Grad-CAM (vùng cam). Ô cũng đưa vào một ảnh **không phải đáy mắt**: mạng vẫn chọn một mức bệnh, nên hệ thống phải tự nhận ra và cảnh báo.
+""")
+code(r"""
+from PIL import Image as PILImage
+from tieuluan.demo import ch3
+%matplotlib inline
+def pic(url): return PILImage.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1])))
+picks = lab.eyes({"seed": 5})["images"][:4]
+fig, ax = plt.subplots(2, 4, figsize=(9, 4.9))
+for k, m in enumerate(picks):
+    r = lab.eye({"index": m["index"]})
+    ax[0, k].imshow(pic(r["src"])); ax[1, k].imshow(pic(r["cam"])); ax[0, k].set_title(f"thật: {r['truth']}\nđoán: {r['predicted']}", fontsize=8.5)
+for a in ax.ravel(): a.axis("off")
+plt.tight_layout(); plt.show()
+strange = lab.eye({"image": ch3.data_url(ch3.load("cifar")[0][3])})
+print("Ảnh lạ: mạng vẫn đoán", strange["predicted"], "| cảnh báo:", strange["warning"])
+""")
+
+# =====================================================================================================================
+md(r"""
 # Phần 6. Chạy như một dịch vụ và kiểm thử
 
 **Demo web:** `python project01/server.py --open` mở phòng khám 3D tại http://localhost:8200. Máy chủ chỉ dùng thư viện chuẩn của Python (`http.server`) và các API:
-`POST /api/consult` (hội chẩn, trả về đúng cấu trúc `result` ở Phần 5), `GET /api/kg` và `POST /api/kg/search` (đồ thị và Graph-RAG), `POST /api/life/start|step|compare` (chế độ "Sống 24 giờ").
+`POST /api/consult` (hội chẩn, trả về đúng cấu trúc `result` ở Phần 5), `GET /api/kg` và `POST /api/kg/search` (đồ thị và Graph-RAG), `POST /api/life/start|step|compare` (chế độ "Sống 24 giờ"), `POST /api/ask` (hỏi đáp), `POST /api/lab/glucose` và `/api/lab/eye` (xét nghiệm).
 Giọng nói là tùy chọn (Azure Speech qua `.env`); nếu không có khóa thì demo vẫn chạy bằng chữ.
 
 **Kiểm thử tự động:** ô dưới chạy các kiểm thử của Project 01: lược đồ hồ sơ khớp 17 chỉ số; xác suất cộng bằng 1; luật R1 kích hoạt với đường huyết nguy hiểm; đồ thị nhất quán và RAG trích đúng nguồn;
@@ -757,7 +844,9 @@ md(r"""
 **Giới hạn**
 - MLP có AUC khoảng 0,77 và phát hiện tiền tiểu đường còn yếu: dữ liệu khảo sát không có xét nghiệm máu.
 - BRFSS là khảo sát tự khai của người trưởng thành Hoa Kỳ năm 2025, chỉ phản ánh tương quan và chưa được kiểm chứng trên người Việt Nam.
-- Knowledge Graph nhỏ (41 khái niệm) và chưa được chuyên gia thẩm định, tài liệu nguồn bằng tiếng Anh, bộ đánh giá truy hồi chỉ có 40 câu.
+- Phần lõi của Knowledge Graph nhỏ (41 khái niệm) và chưa được chuyên gia thẩm định; bộ đánh giá truy hồi chỉ có 52 câu.
+- Tài liệu nguồn bằng tiếng Anh, bản tiếng Việt là máy dịch có kiểm tra tự động, chưa được bác sĩ duyệt.
+- CNN đọc ảnh đáy mắt còn bỏ sót nhiều ca và LSTM có sai số khoảng 12 mg/dL: chỉ để minh họa, không dùng cho quyết định y khoa.
 - Mô phỏng 24 giờ là mô hình đơn giản hóa với tham số đặt theo trực giác; kết quả của huấn luyện viên RL chỉ có ý nghĩa trong môi trường này.
 """)
 

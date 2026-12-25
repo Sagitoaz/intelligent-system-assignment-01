@@ -44,6 +44,7 @@ VOICES = {
     "critic": ("vi-VN-NamMinhNeural", "-18%", "-4%"),
 }
 DEFAULT_VOICE = VOICES["doctor"]
+ENGLISH_VOICE = ("en-US-JennyNeural", "0%", "-4%")  # câu trả lời tiếng Anh phải đọc bằng giọng Anh
 
 
 def _load_env() -> dict:
@@ -92,7 +93,7 @@ class Speaker:
         text = re.sub(r"\s+", " ", text).strip()
         return text[:MAX_CHARS]
 
-    def synthesize(self, text: str, agent: str = "doctor") -> bytes:
+    def synthesize(self, text: str, agent: str = "doctor", lang: str = "vi") -> bytes:
         """Chuyển văn bản thành MP3 bằng giọng của `agent`.
 
         Đầu vào: text (văn bản), agent (khóa trong VOICES, sai thì dùng giọng bác sĩ trưởng).
@@ -104,14 +105,14 @@ class Speaker:
             raise ValueError("Không có nội dung để đọc")
         if not self.enabled:
             raise RuntimeError("Chưa cấu hình giọng nói")
-        voice, pitch, rate = VOICES.get(agent, DEFAULT_VOICE)
+        voice, pitch, rate = ENGLISH_VOICE if lang == "en" else VOICES.get(agent, DEFAULT_VOICE)
         cache_key = (voice, pitch, rate, text)
         with self._lock:
             if cache_key in self._cache:  # trúng cache: đưa lên cuối hàng (mới dùng gần nhất) rồi trả luôn
                 self._cache.move_to_end(cache_key)
                 return self._cache[cache_key]
         # SSML là ngôn ngữ đánh dấu giọng nói của Azure; escape() để ký tự đặc biệt (&, <) trong văn bản không phá XML
-        ssml = (f'<speak version="1.0" xml:lang="vi-VN"><voice name="{voice}"><prosody pitch="{pitch}" rate="{rate}">'
+        ssml = (f'<speak version="1.0" xml:lang="{'en-US' if lang == 'en' else 'vi-VN'}"><voice name="{voice}"><prosody pitch="{pitch}" rate="{rate}">'
                 f'{escape(text)}</prosody></voice></speak>')
         req = urllib.request.Request(self.url, data=ssml.encode("utf-8"), headers={
             "Ocp-Apim-Subscription-Key": self.key, "Content-Type": "application/ssml+xml",

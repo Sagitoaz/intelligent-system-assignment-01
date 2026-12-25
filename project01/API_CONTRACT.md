@@ -47,7 +47,18 @@ Trả kịch bản hội chẩn đã tính xong để giao diện diễn hoạt 
 
 ## GET /api/kg  → `{"nodes":[{"id":"high_bp","label":"High blood pressure","vi":"Huyết áp cao","type":"risk_factor","desc":"..."}],"edges":[{"source":"high_bp","target":"type2","rel":"raises_risk"}]}`
 `type` ∈ `condition | symptom | risk_factor | test | treatment | lifestyle | complication`.
+## GET /api/kg/full → như `/api/kg` cộng nút `drug`, `gene` và `pos:[x,y,z]` cho mỗi nút (547 nút, 887 quan hệ; nguồn PrimeKG 2023)
+`rel` thêm: `treats | contraindicated_for | off_label_for | targets | associated_with`. Câu hỏi về thuốc/gen gửi tới `/api/kg/search` trả thêm `cypher` và `extended: true`; gửi tới `/api/ask` thì `mode` là `graph` và có `facts: {text, rows:[{s,p,o}], nodes, cypher, source, total}`.
 ## POST /api/kg/search `{"q":"triệu chứng tiểu đường"}` → `{"nodes":["thirst",...],"passages":[{"id","quote","url","score"}],"answer":"..."}`
+
+Mọi trích dẫn có thêm `quote_vi` (bản dịch tiếng Việt) bên cạnh `quote` (nguyên văn tiếng Anh).
+## POST /api/ask `{"question":"...","profile":{...}?,"mode":"auto|qwen|retrieval","lang":"auto|vi|en"}` → `{"answer","lang":"vi|en","citations":[{"id","quote","quote_vi","title","title_vi","url","org","score"}],"mode":"retrieval|qwen|graph","refused"?,"notes":[...],"speak","seconds"}`
+`lang` = `auto` (mặc định): theo ngôn ngữ câu hỏi, không rõ thì `vi`. Mọi chữ trong `answer`, `notes`, `speak`, `facts` cùng một thứ tiếng. `POST /api/tts` nhận thêm `lang` để đọc bằng giọng Anh.
+
+## Xét nghiệm (mas/lab.py)
+`GET /api/lab/status` → `{"lstm":true,"cnn":true,"glucose":{"rmse","naive","n_test"},"eye":{"accuracy","referable_accuracy","referable_recall","n_test"}}`
+`POST /api/lab/glucose {"values":[8 số mg/dL, cách nhau 15 phút]}` → `{"pred","last","level":"ok|warn|danger","text","trend","jump","unusual"}`; `POST /api/lab/glucose/sample {"seed":1}` → thêm `values`, `truth`, `error`, `naive_error`
+`POST /api/lab/eyes {"seed":1}` → 12 ảnh của tập kiểm tra; `POST /api/lab/eye {"index":5}` hoặc `{"image":"data:image/png;base64,...","masked":false}` → `{"src","cam","grade":0-4,"proba":[...],"predicted","truth","see_doctor","advice","warning"}`
 
 ## Sống 24 giờ (bệnh nhân ảo; mô phỏng đồ chơi, không phải y khoa thật)
 `POST /api/life/start {"profile":{...},"seed":7}` →
@@ -56,6 +67,7 @@ Trả kịch bản hội chẩn đã tính xong để giao diện diễn hoạt 
   "advice":{"coach":{"action":"light_meal","why":"..."},"rule":{"action":"rest","why":"..."}}}`
 `POST /api/life/step {"state":{...},"action":"walk","seed":7}` →
 `{"state":{...},"glucose_before":120.0,"glucose_after":105.0,"reward":1.2,"zone":"ok","events":["..."],"advice":{...},"done":false,"score":{"time_in_range":0.75,"hypo_hours":0,"hyper_hours":2}}` (`zone` ∈ `low | ok | high | danger`; một ngày mô phỏng từ giờ 6 đến giờ 30 = 24 bước).
+`POST /api/life/ghost {"profile":{...},"seed":7}` → `{"coach":[{"hour":6,"glucose":112.0,"action":null,"score":0.0},{"hour":7,"glucose":120.0,"action":"walk","score":1.25},...],"rule":[...]}` (đối thủ AI sống đúng ngày của người chơi; `score` là tổng reward)
 `POST /api/life/compare {"profile":{...},"days":30,"seed":7}` →
 `{"coaches":[{"id":"rl","name":"Huấn luyện viên RL","time_in_range":0.82,"mean_glucose":131.0,"hypo_hours":0.1,"hyper_hours":2.4,"curve":[...24 giá trị...]},{"id":"rule",...},{"id":"none",...}],"table":{"columns":[...],"rows":[[...]]}}`
 

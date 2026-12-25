@@ -14,6 +14,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function pct(v) { return Math.round((v || 0) * 100); }
+  /** Trích dẫn: hiện bản tiếng Việt, rút gọn theo max; mở ra để đọc cả đoạn và bản gốc tiếng Anh. */
+  function quoteHtml(c, max) {
+    var full = c.quote_vi || c.quote || '', cut = max && full.length > max, other = c.quote_vi && c.quote_vi !== c.quote;
+    return '“' + esc(cut ? full.slice(0, max).replace(/\s+\S*$/, '') + '…' : full) + '”' + (cut || other ? '<details class="orig"><summary>' + (cut ? 'Đọc cả đoạn và bản gốc' : 'Xem bản gốc tiếng Anh') + '</summary>' + (cut ? '<p>' + esc(full) + '</p>' : '') + (other ? '<p lang="en"><b>Bản gốc:</b> ' + esc(c.quote) + '</p>' : '') + '</details>' : '');
+  }
+  function sourceLink(url) { var m = /^https?:\/\/(?:www\.)?([^/]+)/.exec(url || ''); return m ? '<a class="srclink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Mở trang nguồn ' + esc(m[1]) + ' ↗</a>' : ''; }
   function fmt1(v) { return (Math.round(v * 10) / 10).toString().replace('.', ','); }
 
   /* ---------- API ---------- */
@@ -73,12 +79,12 @@
 
   /* ---------- hồ sơ / biểu mẫu ---------- */
   var GROUPS = [
-    ['Thông tin cơ bản', '👤', ['age_years', 'height_cm', 'weight_kg']],
-    ['Bệnh lý và xét nghiệm', '🩺', ['high_bp', 'high_chol', 'chol_check', 'stroke', 'heart_disease', 'kidney_disease', 'diff_walking']],
-    ['Lối sống', '🏃', ['smoker', 'phys_activity', 'heavy_alcohol']],
-    ['Sức khỏe tổng quát', '💚', ['gen_health', 'mental_bad_days', 'physical_bad_days']],
-    ['Học vấn và thu nhập', '🏥', ['education', 'income']],
-    ['Triệu chứng và đường huyết', '🩸', ['fasting_glucose', 'symptoms']]
+    ['Thông tin cơ bản', '<i class="ic ic-user"></i>', ['age_years', 'height_cm', 'weight_kg']],
+    ['Bệnh lý và xét nghiệm', '<i class="ic ic-steth"></i>', ['high_bp', 'high_chol', 'chol_check', 'stroke', 'heart_disease', 'kidney_disease', 'diff_walking']],
+    ['Lối sống', '<i class="ic ic-run"></i>', ['smoker', 'phys_activity', 'heavy_alcohol']],
+    ['Sức khỏe tổng quát', '<i class="ic ic-heart"></i>', ['gen_health', 'mental_bad_days', 'physical_bad_days']],
+    ['Học vấn và thu nhập', '<i class="ic ic-home"></i>', ['education', 'income']],
+    ['Triệu chứng và đường huyết', '<i class="ic ic-drop"></i>', ['fasting_glucose', 'symptoms']]
   ];
   var SYMPTOM_FIELD = { key: 'symptoms', label: 'Triệu chứng gần đây', type: 'multi', default: [], options: [['thirst', 'Khát nhiều'], ['frequent_urination', 'Tiểu nhiều'], ['fatigue', 'Mệt mỏi'], ['blurred_vision', 'Nhìn mờ'], ['slow_healing', 'Vết thương lâu lành']] };
   var SEX_FIELD = { key: 'sex', label: 'Giới tính', type: 'select', options: [['female', 'Nữ'], ['male', 'Nam']], default: 'female' };
@@ -106,7 +112,7 @@
     if (!fields.some(function (f) { return f.key === 'sex'; })) fields.push(SEX_FIELD);
     meta.fields = fields; S.values = fieldDefaults();
     // vai
-    var ph = '<button class="persona custom active" data-id=""><b>✍️ Tự nhập hồ sơ</b><span>Điền biểu mẫu bên dưới</span></button>';
+    var ph = '<button class="persona custom active" data-id=""><b><i class="ic ic-write"></i>Tự nhập hồ sơ</b><span>Điền biểu mẫu bên dưới</span></button>';
     meta.personas.forEach(function (p) { ph += '<button class="persona" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(p.story) + '</span></button>'; });
     $('#personas').innerHTML = ph;
     $$('#personas .persona').forEach(function (b) { b.onclick = function () { choosePersona(b.dataset.id); }; });
@@ -121,12 +127,12 @@
     used.name = true;
     var groups;
     if (fields.some(function (f) { return f.group; })) {
-      var order = [], map = {}, icons = ['👤', '📏', '🩺', '🏃', '💚', '🏥', '🩸', '➕'];
+      var order = [], map = {}, icons = ['<i class="ic ic-user"></i>', '<i class="ic ic-ruler"></i>', '<i class="ic ic-steth"></i>', '<i class="ic ic-run"></i>', '<i class="ic ic-heart"></i>', '<i class="ic ic-home"></i>', '<i class="ic ic-drop"></i>', '<i class="ic ic-plus"></i>'];
       fields.forEach(function (f) { if (used[f.key]) return; var g = f.group || 'Khác'; if (!map[g]) { map[g] = []; order.push(g); } map[g].push(f.key); });
       groups = order.map(function (g, i) { return [g, icons[i % icons.length], map[g]]; });
     } else groups = GROUPS.map(function (g) { return [g[0], g[1], g[2].filter(function (k) { return byKey[k]; })]; });
     var rest = fields.filter(function (f) { return !used[f.key] && !groups.some(function (g) { return g[2].indexOf(f.key) >= 0; }); }).map(function (f) { return f.key; });
-    if (rest.length) groups.push(['Khác', '➕', rest]);
+    if (rest.length) groups.push(['Khác', '<i class="ic ic-plus"></i>', rest]);
     groups.forEach(function (g, gi) {
       if (!g[2].length) return;
       html += '<details class="group"' + (gi < 2 ? ' open' : '') + '><summary><span>' + g[1] + '</span>' + esc(g[0]) + '</summary><div class="gbody">' + g[2].map(function (k) { return fieldHtml(byKey[k]); }).join('') + '</div></details>';
@@ -192,14 +198,15 @@
   function switchMode(m) {
     if (S.mode === m) return;
     if (S.playing) { skipConsult(true); }
-    S.mode = m; hideBanner();
+    (EXT[S.mode] && EXT[S.mode].onLeave) && EXT[S.mode].onLeave();
+    S.mode = m; document.body.dataset.mode = m; hideBanner(); Clinic.hideAllBubbles();
     $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.mode === m); t.setAttribute('aria-selected', t.dataset.mode === m); });
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + m; });
     $('#panel').scrollTop = 0;
     $('#hud').hidden = !(m === 'consult' && S.consult && $('#consultRun').hidden === false);
     Clinic.setMode(m === 'kg' ? 'kg' : m === 'life' ? 'life' : 'clinic');
     if (m === 'consult') { Clinic.hideAllBubbles(); if (S.consult) { var d = S.consult.events[S.consult.events.length - 1]; if (d && !S.playing) Clinic.say('doctor', d.text, { compact: true }); } Clinic.flyHome(900); }
-    if (m === 'life') { restoreLifeBubbles(); }
+    if (m === 'life') { if (S.life && !S.life.done) Clinic.setHour(S.life.state.hour); restoreLifeBubbles(); }
     if (m === 'kg') { Clinic.highlightKg(null); Clinic.kgAutoRotate(true); ensureKg(); }
     else if (S.consult && m === 'consult') { var kn = (S.consult.summary && S.consult.summary.kg_nodes) || []; Clinic.highlightKg(kn); }
     (EXT[m] && EXT[m].onEnter) && EXT[m].onEnter();
@@ -217,15 +224,15 @@
 
   function startConsult() {
     var btn = $('#btnConsult'); hideBanner();
-    btn.disabled = true; btn.textContent = '⏳ Đang gọi bác sĩ...';
+    btn.disabled = true; btn.textContent = 'Đang gọi bác sĩ...';
     Clinic.hideAllBubbles(); Clinic.stopAll(); Clinic.patientReset(); Clinic.flyHome(800);
     var profile = buildProfile(); S.lastProfile = profile;
     var enter = Clinic.patientEnter(), req = api('/api/consult', { profile: profile });
     req.then(function (data) { return enter.then(function () { return data; }); }).then(function (data) {
-      btn.disabled = false; btn.textContent = '🚪 Vào khám';
+      btn.disabled = false; btn.textContent = 'Vào khám';
       S.consult = data; playConsult(data);
     }, function (err) {
-      btn.disabled = false; btn.textContent = '🚪 Vào khám';
+      btn.disabled = false; btn.textContent = 'Vào khám';
       banner('Không hội chẩn được. ' + err.message, { retry: startConsult, mock: true });
     });
   }
@@ -236,7 +243,7 @@
     var tag = { handoff: 'chuyển giao', tool: 'công cụ', cite: 'trích dẫn', alert: 'cảnh báo', final: 'kết luận', debate: ev.round ? 'tranh luận · vòng ' + ev.round : 'tranh luận', verdict: 'phản biện' }[ev.type];
     var extra = '';
     if (ev.type === 'tool' && ev.payload && ev.payload.risk) { var r = ev.payload.risk; extra = '<span class="quote">Không ' + pct(r.none) + '% · Tiền tiểu đường ' + pct(r.pre) + '% · Tiểu đường ' + pct(r.diabetes) + '%</span>'; }
-    if (ev.type === 'cite' && ev.payload && ev.payload.passages) extra = ev.payload.passages.slice(0, 2).map(function (p) { return '<span class="quote">“' + esc(p.quote) + '”</span>'; }).join('');
+    if (ev.type === 'cite' && ev.payload && ev.payload.passages) extra = ev.payload.passages.slice(0, 2).map(function (p) { return '<span class="quote">' + quoteHtml(p, 190) + '</span>'; }).join('');
     d.innerHTML = '<b>' + esc(agentName(ev.agent)) + (tag ? '<em class="tag" style="font-style:normal">' + tag + '</em>' : '') + '</b><span>' + esc(ev.text) + '</span>' + extra;
     log.appendChild(d); log.scrollTop = log.scrollHeight; $('#panel').scrollTop = 0;
   }
@@ -246,7 +253,7 @@
   try { Voice.on = localStorage.getItem('clinic.voice') !== 'off'; } catch (e) {}
   function voiceFetch(ev) {
     var k = ev.agent + '|' + ev.text; if (Voice.cache[k]) return Voice.cache[k];
-    Voice.cache[k] = fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: ev.text, agent: ev.agent }) })
+    Voice.cache[k] = fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: ev.text, agent: ev.agent, lang: ev.lang }) })
       .then(function (r) { if (!r.ok) throw new Error('tts'); return r.blob(); })
       .then(function (b) { return URL.createObjectURL(b); })
       .catch(function () { return null; });
@@ -261,7 +268,7 @@
   }
   function stopVoice() { if (Voice.audio) { try { Voice.audio.pause(); } catch (e) {} Voice.audio = null; } }
   function syncVoiceButton() {
-    var b = $('#btnVoice'); b.hidden = !Voice.available; b.classList.toggle('voice-off', !Voice.on); b.textContent = Voice.on ? '🔊 Giọng nói' : '🔇 Đã tắt tiếng';
+    var b = $('#btnVoice'); b.hidden = !Voice.available; b.classList.toggle('voice-off', !Voice.on); b.textContent = Voice.on ? 'Giọng nói' : 'Đã tắt tiếng';
   }
   var capTimer = null;
   function showCaption(ev, typeMs) {
@@ -276,7 +283,7 @@
   function shortText(t) { return t.length > 64 ? t.slice(0, 61).replace(/\s+\S*$/, '') + '…' : t; }
   async function waitResume(token) { while (S.paused && token === S.playToken) await sleep(150); }
   function setPaused(p) {
-    S.paused = !!p; $('#btnPause').textContent = S.paused ? '▶ Tiếp tục' : '⏸ Tạm dừng'; $('#btnPause').style.background = S.paused ? '#ffe9a8' : '';
+    S.paused = !!p; $('#btnPause').textContent = S.paused ? '▶ Tiếp tục' : 'Tạm dừng'; $('#btnPause').style.background = S.paused ? '#ffe9a8' : '';
     if (Voice.audio) { if (S.paused) Voice.audio.pause(); else Voice.audio.play().catch(function () {}); }
   }
 
@@ -338,11 +345,11 @@
   function gaugeSVG(risk) {
     var v = clamp((risk.diabetes || 0) + 0.5 * (risk.pre || 0), 0, 1), cx = 150, cy = 140, r = 110;
     function pt(a, rr) { return [cx + rr * Math.cos(Math.PI * (1 - a)), cy - rr * Math.sin(Math.PI * (1 - a))]; }
-    function arc(a0, a1, col) { var p0 = pt(a0, r), p1 = pt(a1, r); return '<path d="M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + '" stroke="' + col + '" stroke-width="26" fill="none"/>'; }
-    var n = pt(v, 86), s = '<svg class="gauge" viewBox="0 0 300 170" role="img" aria-label="Đồng hồ nguy cơ">';
-    s += arc(0, 0.34, '#22b05a') + arc(0.34, 0.67, '#f5a623') + arc(0.67, 1, '#e5342d');
-    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0].toFixed(1) + '" y2="' + n[1].toFixed(1) + '" stroke="#14203d" stroke-width="7" stroke-linecap="round" style="transition:all 1s"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="#14203d"/>';
-    s += '<text x="20" y="165" font-size="14" font-weight="800" fill="#2b3a5e">Thấp</text><text x="236" y="165" font-size="14" font-weight="800" fill="#2b3a5e">Cao</text></svg>';
+    function arc(a0, a1, col) { var p0 = pt(a0, r), p1 = pt(a1, r); return '<path d="M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + '" stroke="' + col + '" stroke-width="17" stroke-linecap="round" fill="none"/>'; }
+    var n = pt(v, 78), s = '<svg class="gauge" viewBox="0 0 300 172" role="img" aria-label="Đồng hồ nguy cơ">';
+    s += arc(0.012, 0.325, '#2fb36a') + arc(0.355, 0.655, '#f2ab35') + arc(0.685, 0.988, '#e24a3f');
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0].toFixed(1) + '" y2="' + n[1].toFixed(1) + '" stroke="#152238" stroke-width="5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#152238"/><circle cx="' + cx + '" cy="' + cy + '" r="3.500" fill="#fff"/>';
+    s += '<text x="40" y="164" text-anchor="middle" font-size="13" font-weight="600" fill="#5d6d86">Thấp</text><text x="260" y="164" text-anchor="middle" font-size="13" font-weight="600" fill="#5d6d86">Cao</text></svg>';
     return s;
   }
 
@@ -352,17 +359,17 @@
     h += '<div class="stack"><i style="width:' + pct(risk.none) + '%;background:#22b05a"></i><i style="width:' + pct(risk.pre) + '%;background:#f5a623"></i><i style="width:' + pct(risk.diabetes) + '%;background:#e5342d"></i></div>';
     h += '<div class="risk-rows">' + [['none', 'Không tiểu đường', '#22b05a'], ['pre', 'Tiền tiểu đường', '#f5a623'], ['diabetes', 'Tiểu đường', '#e5342d']].map(function (r) { return '<div class="risk-row"><span>' + r[1] + '</span><div class="risk-track"><div class="risk-fill" style="width:0;background:' + r[2] + '" data-w="' + pct(risk[r[0]]) + '"></div></div><span class="risk-pct">' + pct(risk[r[0]]) + '%</span></div>'; }).join('') + '</div></div>';
     if (sm.critique) h += critiqueCard(sm.critique);
-    if (sm.red_flags && sm.red_flags.length) h += '<div class="card"><h3>🚩 Cờ đỏ</h3><ul class="clean flags">' + sm.red_flags.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : x.text) + '</li>'; }).join('') + '</ul></div>';
-    if (sm.advice && sm.advice.length) h += '<div class="card"><h3>💡 Lời khuyên</h3><ul class="clean">' + sm.advice.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
-    if (sm.citations && sm.citations.length) h += '<div class="card"><h3>📚 Trích dẫn tài liệu</h3>' + sm.citations.map(function (c) { return '<div class="cite"><span class="src">NIDDK</span><br>“' + esc(c.quote) + '”<br>' + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.url) + '</a>' : '') + '</div>'; }).join('') + '</div>';
+    if (sm.red_flags && sm.red_flags.length) h += '<div class="card"><h3><i class="ic ic-flag"></i>Cờ đỏ</h3><ul class="clean flags">' + sm.red_flags.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : x.text) + '</li>'; }).join('') + '</ul></div>';
+    if (sm.advice && sm.advice.length) h += '<div class="card"><h3><i class="ic ic-bulb"></i>Lời khuyên</h3><ul class="clean">' + sm.advice.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    if (sm.citations && sm.citations.length) h += '<div class="card"><h3><i class="ic ic-book"></i>Trích dẫn tài liệu</h3>' + sm.citations.map(function (c) { return '<div class="cite"><span class="src">NIDDK</span><br>' + quoteHtml(c, 260) + sourceLink(c.url) + '</div>'; }).join('') + '</div>';
     var rep = data.report || {};
     if ((rep.figures && rep.figures.length) || (rep.tables && rep.tables.length)) {
-      h += '<div class="card"><h3>📄 Báo cáo tự sinh</h3>';
+      h += '<div class="card"><h3><i class="ic ic-doc"></i>Báo cáo tự sinh</h3>';
       (rep.figures || []).forEach(function (f) { h += '<figure class="fig"><b>' + esc(f.title) + '</b><img alt="' + esc(f.title) + '" src="data:image/png;base64,' + f.png_base64 + '"><figcaption>' + esc(f.caption) + '</figcaption></figure>'; });
       (rep.tables || []).forEach(function (t) { h += '<div class="tbl-title">' + esc(t.title) + '</div>' + tableHtml(t.columns, t.rows); });
-      h += '<div class="btn-row"><button class="btn primary" id="btnDownload">⬇ Tải báo cáo (HTML)</button></div></div>';
+      h += '<div class="btn-row"><button class="btn primary" id="btnDownload"><i class="ic ic-down"></i>Tải báo cáo (HTML)</button></div></div>';
     }
-    h += '<div class="btn-row" style="margin-bottom:12px"><button class="btn" id="btnAgain">🔁 Khám lại</button><button class="btn accent" id="btnToLife">🎮 Thử sống 24 giờ</button></div>';
+    h += '<div class="btn-row" style="margin-bottom:12px"><button class="btn" id="btnAgain"><i class="ic ic-refresh"></i>Khám lại</button><button class="btn accent" id="btnToLife"><i class="ic ic-clock"></i>Thử sống 24 giờ</button></div>';
     $('#consultResult').innerHTML = h;
     setTimeout(function () { $$('.risk-fill').forEach(function (e) { e.style.width = e.dataset.w + '%'; }); }, 60);
     var d = $('#btnDownload'); if (d) d.onclick = function () { downloadReport(data); };
@@ -371,11 +378,11 @@
     $('#btnToLife').onclick = function () { switchMode('life'); };
   }
   function critiqueCard(c) {
-    var ico = { ok: '✅', conflict: '⚠️', soft: 'ℹ️', na: '➖' }, cls = { ok: 'ok', conflict: 'bad', soft: 'soft', na: 'na' };
-    var h = '<div class="card critique"><h3>⚖️ Bác sĩ phản biện kiểm tra chéo</h3>';
+    var ico = { ok: '<i class="ic ic-check"></i>', conflict: '<i class="ic ic-warn"></i>', soft: '<i class="ic ic-info"></i>', na: '<i class="ic ic-minus"></i>' }, cls = { ok: 'ok', conflict: 'bad', soft: 'soft', na: 'na' };
+    var h = '<div class="card critique"><h3><i class="ic ic-scale"></i>Bác sĩ phản biện kiểm tra chéo</h3>';
     h += '<p class="crit-head">' + (c.outcome === 'agree' ? 'Bốn phép thử đều thống nhất với Bác sĩ dữ liệu.' : c.escalated ? 'Có mâu thuẫn thật: mức nguy cơ được nâng từ <b>' + esc(c.base_level) + '</b> lên <b>' + esc(c.final_level) + '</b>.' : 'Có điểm cần lưu ý, mức nguy cơ giữ nguyên <b>' + esc(c.final_level) + '</b>.') + '</p>';
     h += '<ul class="crit-list">' + c.checks.map(function (k) { return '<li class="' + cls[k.status] + '"><span class="ci">' + ico[k.status] + '</span><div><b>' + esc(k.title) + '</b><span>' + esc(k.evidence) + '</span><em>Nguồn: ' + esc(k.source) + '</em></div></li>'; }).join('') + '</ul>';
-    if (c.quote) h += '<div class="cite"><span class="src">Nguồn tri thức</span><br>“' + esc(c.quote.quote.slice(0, 260)) + (c.quote.quote.length > 260 ? '…' : '') + '”<br><a href="' + esc(c.quote.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.quote.url) + '</a></div>';
+    if (c.quote) h += '<div class="cite"><span class="src">Nguồn tri thức</span><br>' + quoteHtml(c.quote, 260) + sourceLink(c.quote.url) + '</div>';
     return h + '<p class="muted small">Bộ phản biện chạy luật, số đo thật và đoạn trích có nguồn; nó không chỉ hỏi lại mô hình.</p></div>';
   }
   function tableHtml(cols, rows) {
@@ -394,7 +401,7 @@
     if (sm.advice && sm.advice.length) h += '<div class="card"><h2>Lời khuyên</h2><ul>' + sm.advice.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="card"><h2>Diễn biến hội chẩn</h2><ol>' + data.events.map(function (e) { return '<li><b style="color:' + agentColor(e.agent) + '">' + esc(agentName(e.agent)) + ':</b> ' + esc(e.text) + '</li>'; }).join('') + '</ol></div>';
     if ((rep.figures || []).length || (rep.tables || []).length) { h += '<div class="card"><h2>Hình và bảng</h2>'; (rep.figures || []).forEach(function (f) { h += '<h3>' + esc(f.title) + '</h3><img alt="' + esc(f.title) + '" src="data:image/png;base64,' + f.png_base64 + '"><p><i>' + esc(f.caption) + '</i></p>'; }); (rep.tables || []).forEach(function (t) { h += '<h3>' + esc(t.title) + '</h3>' + tableHtml(t.columns, t.rows); }); h += '</div>'; }
-    if (sm.citations && sm.citations.length) h += '<div class="card"><h2>Tài liệu tham khảo (NIDDK)</h2><ul>' + sm.citations.map(function (c) { return '<li>“' + esc(c.quote) + '”' + (c.url ? '<br><a href="' + esc(c.url) + '">' + esc(c.url) + '</a>' : '') + '</li>'; }).join('') + '</ul></div>';
+    if (sm.citations && sm.citations.length) h += '<div class="card"><h2>Tài liệu tham khảo (NIDDK)</h2><ul>' + sm.citations.map(function (c) { return '<li>“' + esc(c.quote_vi || c.quote) + '”' + (c.url ? '<br><a href="' + esc(c.url) + '">' + esc(c.url) + '</a>' : '') + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="disc">Chỉ để học tập, không phải chẩn đoán y khoa. Hãy gặp bác sĩ nếu bạn lo lắng về sức khỏe.</div></div></body></html>';
     var blob = new Blob([h], { type: 'text/html;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'bao-cao-hoi-chan.html'; document.body.appendChild(a); a.click();
@@ -404,15 +411,16 @@
   /* ---------- SỐNG 24 GIỜ ---------- */
   function hourLabel(h) { var x = Math.floor(h) % 24; return (x < 10 ? '0' : '') + x + ':00'; }
   function startLife() {
-    var btn = $('#btnLifeStart'); hideBanner(); btn.disabled = true; btn.textContent = '⏳ Đang chuẩn bị...';
+    var btn = $('#btnLifeStart'); hideBanner(); btn.disabled = true; btn.textContent = 'Đang chuẩn bị...';
     var seed = Number($('#lifeSeed').value) || 7, profile = buildProfile();
     S.lastProfile = profile;
     api('/api/life/start', { profile: profile, seed: seed }).then(function (d) {
       btn.disabled = false; btn.textContent = '▶ Bắt đầu ngày mới';
-      S.life = { seed: seed, profile: profile, state: d.state, actions: d.actions, advice: d.advice, patient: d.patient, series: [{ hour: d.state.hour, glucose: d.state.glucose }], busy: false, done: false, zone: zoneOf(d.state.glucose), last: null };
+      S.life = { seed: seed, profile: profile, state: d.state, actions: d.actions, advice: d.advice, patient: d.patient, series: [{ hour: d.state.hour, glucose: d.state.glucose }], ghost: null, total: 0, busy: false, done: false, zone: zoneOf(d.state.glucose), last: null };
       $('#lifeIntro').hidden = true; $('#lifeEnd').hidden = true; $('#lifePlay').hidden = false; $('#lifeEvents').innerHTML = '';
       Clinic.patientAtSpot(); Clinic.setPatient({ name: S.avName || (d.patient && d.patient.name) || 'Bạn' });
       renderLifeActions(); renderLife(); Clinic.flyLife(1000);
+      var L = S.life; api('/api/life/ghost', { profile: profile, seed: seed }).then(function (g) { if (S.life !== L) return; L.ghost = g; if (L.done) endLife(); else { drawLifeChart(); renderDuel(); } }, function () {});
     }, function (e) { btn.disabled = false; btn.textContent = '▶ Bắt đầu ngày mới'; banner('Không bắt đầu được ngày mới. ' + e.message, { retry: startLife, mock: true }); });
   }
   function actionById(id) { return (S.life.actions || []).filter(function (a) { return a.id === id; })[0] || { id: id, label: id, emoji: '❔' }; }
@@ -420,7 +428,7 @@
     var L = S.life, c = L.advice && L.advice.coach && L.advice.coach.action, r = L.advice && L.advice.rule && L.advice.rule.action;
     $('#actionGrid').innerHTML = L.actions.map(function (a) {
       var cls = 'act' + (a.id === c ? ' rec-coach' : '') + (a.id === r ? ' rec-rule' : '');
-      return '<button class="' + cls + '" data-id="' + esc(a.id) + '" title="' + esc(a.desc || '') + '"><span class="rec">' + (a.id === c ? '🏅' : '') + (a.id === r ? '🛡️' : '') + '</span><span class="em">' + a.emoji + '</span><span class="lb">' + esc(a.label) + '</span></button>';
+      return '<button class="' + cls + '" data-id="' + esc(a.id) + '" title="' + esc(a.desc || '') + '"><span class="rec">' + (a.id === c ? '<i class="ic ic-medal"></i>' : '') + (a.id === r ? '<i class="ic ic-shield"></i>' : '') + '</span><span class="em">' + a.emoji + '</span><span class="lb">' + esc(a.label) + '</span></button>';
     }).join('');
     $$('#actionGrid .act').forEach(function (b) { b.onclick = function () { lifeStep(b.dataset.id); }; b.disabled = L.busy || L.done; });
   }
@@ -431,11 +439,42 @@
     $('#zoneMarker').style.left = (clamp((st.glucose - 40) / 260, 0, 1) * 100) + '%';
     $('#lifeProg').style.width = clamp((st.hour - 6) / 24, 0, 1) * 100 + '%';
     var adv = L.advice || {}, cards = '';
-    if (adv.coach) { var a = actionById(adv.coach.action); cards += '<div class="advice" style="--c:#f0603a"><span class="em">' + a.emoji + '</span><div><b>🏅 Huấn luyện viên (RL): ' + esc(a.label) + '</b><span>' + esc(adv.coach.why) + '</span></div></div>'; }
-    if (adv.rule) { var b = actionById(adv.rule.action); cards += '<div class="advice" style="--c:#c98a0c"><span class="em">' + b.emoji + '</span><div><b>🛡️ Hộ lý (luật): ' + esc(b.label) + '</b><span>' + esc(adv.rule.why) + '</span></div></div>'; }
+    if (adv.coach) { var a = actionById(adv.coach.action); cards += '<div class="advice" style="--c:#f0603a"><span class="em">' + a.emoji + '</span><div><b><i class="ic ic-medal"></i>Huấn luyện viên (RL): ' + esc(a.label) + '</b><span>' + esc(adv.coach.why) + '</span></div></div>'; }
+    if (adv.rule) { var b = actionById(adv.rule.action); cards += '<div class="advice" style="--c:#c98a0c"><span class="em">' + b.emoji + '</span><div><b><i class="ic ic-shield"></i>Hộ lý (luật): ' + esc(b.label) + '</b><span>' + esc(adv.rule.why) + '</span></div></div>'; }
     $('#adviceCards').innerHTML = cards;
     Clinic.setGlucose({ value: st.glucose, zone: L.zone, hour: st.hour, series: L.series });
-    drawLifeChart(); restoreLifeBubbles();
+    Clinic.setHour(S.mode === 'life' ? st.hour : null); drawLifeChart(); renderDuel(); restoreLifeBubbles();
+  }
+  /* đấu với AI: huấn luyện viên RL và hộ lý (luật) sống cùng ngày, cùng bệnh nhân; điểm là tổng reward của mô phỏng */
+  var RIVALS = [['you', 'Bạn', '#2f5bd8'], ['coach', 'Huấn luyện viên RL', '#f0603a'], ['rule', 'Hộ lý theo luật', '#c98a0c']];
+  function pts(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', ',').replace('-', '−'); }
+  function duelScores() {
+    var L = S.life, n = L.series.length - 1; if (!L.ghost || n < 1) return null;
+    return RIVALS.map(function (r) { return { id: r[0], name: r[1], color: r[2], score: r[0] === 'you' ? L.total : L.ghost[r[0]][n].score }; });
+  }
+  function renderDuel() {
+    var sc = duelScores(), box = $('#lifeDuel'); if (!box) return;
+    if (!sc) { box.innerHTML = '<span class="muted"><i class="ic ic-race"></i>Hai đối thủ AI sẽ sống cùng ngày với bạn. Chọn hành động đầu tiên để bắt đầu.</span>'; return; }
+    box.innerHTML = '<div class="duel-title"><i class="ic ic-race"></i>Điểm đua với AI</div>' + sc.map(function (s) { return '<div class="duel-row"><span>' + s.name + '</span><div class="duel-bar"><i style="width:' + clamp(s.score / 24 * 100, 0, 100) + '%;background:' + s.color + '"></i></div><b>' + pts(s.score) + '</b></div>'; }).join('');
+  }
+  function drawGhosts(c, upto) {
+    var g = S.life.ghost, ctx = c.ctx; if (!g) return;
+    ctx.save(); ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    [['rule', '#c98a0c', [3, 5]], ['coach', '#f0603a', [9, 5]]].forEach(function (r) {
+      ctx.strokeStyle = r[1]; ctx.setLineDash(r[2]); ctx.beginPath();
+      g[r[0]].slice(0, upto).forEach(function (p, i) { if (i) ctx.lineTo(c.X(p.hour), c.Y(p.glucose)); else ctx.moveTo(c.X(p.hour), c.Y(p.glucose)); }); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  function podium() {
+    var sc = duelScores(); if (!sc) return '';
+    sc.sort(function (a, b) { return b.score - a.score; });
+    sc.forEach(function (s) { s.rank = 1 + sc.filter(function (o) { return o.score > s.score + 0.005; }).length; });
+    var me = sc.filter(function (s) { return s.id === 'you'; })[0], tie = sc.filter(function (s) { return s.rank === me.rank; }).length > 1;
+    var order = [sc[1], sc[0], sc[2]];
+    return '<div class="card"><h3><i class="ic ic-race"></i>' + (me.rank > 1 ? 'Lần này AI thắng. Thử lại nhé!' : tie ? 'Hòa! Bạn ngang điểm với AI.' : 'Bạn đã thắng cả hai AI!') + '</h3><div class="podium">' + order.map(function (s) {
+      return '<div class="pod r' + s.rank + '"><span class="medal">' + ['🥇', '🥈', '🥉'][s.rank - 1] + '</span><b>' + s.name + '</b><div class="step" style="background:' + s.color + '">' + pts(s.score) + '</div></div>'; }).join('')
+      + '</div><p class="muted">Cả ba sống cùng một ngày với cùng bệnh nhân. Điểm là tổng reward mà huấn luyện viên RL được học để tối đa hóa: cộng khi đường huyết ở vùng an toàn, trừ khi quá thấp, quá cao hoặc bỏ bữa, cộng nhẹ khi vận động.</p></div>';
   }
   function restoreLifeBubbles() {
     if (S.mode !== 'life' || !S.life || S.life.done) return; var adv = S.life.advice || {};
@@ -460,6 +499,7 @@
     var cv = $('#lifeChart'), c = chartBase(cv, 6, 30, 40, 300), ctx = c.ctx; ctx.fillStyle = '#2b3a5e';
     for (var h = 6; h <= 30; h += 4) ctx.fillText(hourLabel(h).slice(0, 2) + 'h', c.X(h), c.H - c.m.b + 5);
     var s = S.life.series; if (!s.length) return;
+    drawGhosts(c, s.length);
     ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2f5bd8'; ctx.beginPath(); s.forEach(function (p, i) { if (i) ctx.lineTo(c.X(p.hour), c.Y(p.glucose)); else ctx.moveTo(c.X(p.hour), c.Y(p.glucose)); }); ctx.stroke();
     s.forEach(function (p) { ctx.fillStyle = ZONES[zoneOf(p.glucose)].color; ctx.beginPath(); ctx.arc(c.X(p.hour), c.Y(p.glucose), 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); });
   }
@@ -468,16 +508,16 @@
     var L = S.life; if (!L || L.busy || L.done) return; L.busy = true; hideBanner(); renderLifeActions();
     Clinic.hideBubble('coach'); Clinic.hideBubble('guardian');
     var act = actionById(actionId); Clinic.say('patient', act.emoji + ' ' + act.label, { compact: true });
-    var anim = Clinic.patientAct(actionId, 1700), req = api('/api/life/step', { state: L.state, action: actionId, seed: L.seed });
+    var quick = $('#lifeFast').checked, anim = Clinic.patientAct(actionId, quick ? 420 : 1700), req = api('/api/life/step', { state: L.state, action: actionId, seed: L.seed });
     try {
       var res = await req; await anim; Clinic.hideBubble('patient');
-      L.state = res.state; L.zone = res.zone || zoneOf(res.glucose_after); L.advice = res.advice; L.done = !!res.done; L.last = res;
+      L.state = res.state; L.zone = res.zone || zoneOf(res.glucose_after); L.advice = res.advice; L.done = !!res.done; L.last = res; L.total += res.reward || 0;
       L.series.push({ hour: res.state.hour, glucose: res.glucose_after != null ? res.glucose_after : res.state.glucose });
       var ev = $('#lifeEvents'); ev.innerHTML = (res.events || []).map(function (e) { return '<div>' + esc(e) + '</div>'; }).join('') + '<div style="border-color:' + ZONES[L.zone].color + '">' + Math.round(res.glucose_before) + ' → <b>' + Math.round(res.glucose_after) + '</b> mg/dL</div>';
       L.busy = false; renderLife(); renderLifeActions();
       if (L.zone === 'danger') Clinic.alert('danger', 2200); else if (L.zone === 'low') Clinic.alert('info', 1800);
       if (L.done) return endLife();
-      if ($('#autoPlay').checked && L.advice && L.advice.coach) setTimeout(function () { if ($('#autoPlay').checked && S.life === L && !L.busy && !L.done && S.mode === 'life') lifeStep(L.advice.coach.action); }, 600);
+      if ($('#autoPlay').checked && L.advice && L.advice.coach) setTimeout(function () { if ($('#autoPlay').checked && S.life === L && !L.busy && !L.done && S.mode === 'life') lifeStep(L.advice.coach.action); }, quick ? 60 : 600);
     } catch (e) {
       await anim; L.busy = false; Clinic.hideBubble('patient'); renderLifeActions(); $('#autoPlay').checked = false;
       banner('Lượt chơi bị lỗi. ' + e.message, { mock: true });
@@ -489,23 +529,25 @@
     var L = S.life, sc = (L.last && L.last.score) || { time_in_range: 0, hypo_hours: 0, hyper_hours: 0 }, g = gradeOf(sc.time_in_range);
     Clinic.hideAllBubbles(); Clinic.say('coach', 'Hết ngày rồi! Bạn đạt xếp loại ' + g[0] + ' (' + g[1] + ').', { compact: true }); Clinic.speak('coach', true); setTimeout(function () { Clinic.speak(null, false); }, 2500);
     $('#lifePlay').hidden = true; var e = $('#lifeEnd'); e.hidden = false;
-    e.innerHTML = '<div class="card"><h3>🏁 Kết thúc ngày</h3><div class="score-row"><div class="grade" style="color:' + g[2] + '">' + g[0] + '</div><div><b style="font-size:18px">' + g[1] + '</b><br><span class="muted">Thời gian trong vùng an toàn (time-in-range)</span></div></div>'
+    if (sc.time_in_range >= 0.7 && !L.cheered) { L.cheered = true; Clinic.confetti(); }
+    e.innerHTML = podium() + '<div class="card"><h3><i class="ic ic-flag"></i>Kết thúc ngày</h3><div class="score-row"><div class="grade" style="color:' + g[2] + '">' + g[0] + '</div><div><b style="font-size:18px">' + g[1] + '</b><br><span class="muted">Thời gian trong vùng an toàn (time-in-range)</span></div></div>'
       + '<div class="score-row"><div class="score-box"><b style="color:' + g[2] + '">' + pct(sc.time_in_range) + '%</b><small>Trong vùng an toàn</small></div><div class="score-box"><b style="color:#2f7bf0">' + fmt1(sc.hypo_hours) + '</b><small>Giờ hạ đường</small></div><div class="score-box"><b style="color:#e5342d">' + fmt1(sc.hyper_hours) + '</b><small>Giờ đường cao</small></div></div>'
-      + '<canvas id="endChart" class="cmp-chart" width="560" height="200"></canvas>'
-      + '<div class="btn-row"><button class="btn primary" id="btnCompare">📊 So sánh huấn luyện viên</button><button class="btn accent" id="btnReplayLife">🔄 Chơi lại (seed khác)</button></div></div><div id="cmpBox"></div>';
+      + '<canvas id="endChart" class="cmp-chart" width="560" height="200"></canvas>' + (L.ghost ? '<div class="legend" style="margin-bottom:8px">' + RIVALS.map(function (r) { return '<span><i style="background:' + r[2] + '"></i>' + r[1] + '</span>'; }).join('') + '</div>' : '')
+      + '<div class="btn-row"><button class="btn primary" id="btnCompare"><i class="ic ic-chart"></i>So sánh huấn luyện viên</button><button class="btn accent" id="btnReplayLife"><i class="ic ic-refresh"></i>Chơi lại (seed khác)</button></div></div><div id="cmpBox"></div>';
     drawEndChart();
     $('#btnCompare').onclick = compareCoaches; $('#btnReplayLife').onclick = function () { var sd = $('#lifeSeed'); sd.value = (Number(sd.value) || 7) + 1 + Math.floor(Math.random() * 20); $('#lifeEnd').hidden = true; $('#lifeIntro').hidden = false; startLife(); };
   }
   function drawEndChart() {
     var cv = $('#endChart'), c = chartBase(cv, 6, 30, 40, 300), ctx = c.ctx, s = S.life.series; ctx.fillStyle = '#2b3a5e';
     for (var h = 6; h <= 30; h += 4) ctx.fillText(hourLabel(h).slice(0, 2) + 'h', c.X(h), c.H - c.m.b + 5);
+    drawGhosts(c, 99);
     ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2f5bd8'; ctx.beginPath(); s.forEach(function (p, i) { if (i) ctx.lineTo(c.X(p.hour), c.Y(p.glucose)); else ctx.moveTo(c.X(p.hour), c.Y(p.glucose)); }); ctx.stroke();
   }
   var COACH_COL = { rl: '#f0603a', rule: '#e8a317', none: '#64748b' };
   function compareCoaches() {
-    var btn = $('#btnCompare'); btn.disabled = true; btn.textContent = '⏳ Đang mô phỏng 30 ngày...';
+    var btn = $('#btnCompare'); btn.disabled = true; btn.textContent = 'Đang mô phỏng 30 ngày...';
     api('/api/life/compare', { profile: S.life.profile, days: 30, seed: S.life.seed }).then(function (d) {
-      btn.disabled = false; btn.textContent = '📊 So sánh huấn luyện viên';
+      btn.disabled = false; btn.textContent = 'So sánh huấn luyện viên';
       var h = '<div class="card"><h3>So sánh 3 người chơi (trung bình 30 ngày)</h3><canvas id="cmpChart" class="cmp-chart" width="560" height="260"></canvas><div class="legend" style="margin-bottom:10px">' + d.coaches.map(function (c) { return '<span><i style="background:' + (COACH_COL[c.id] || '#888') + '"></i>' + esc(c.name) + ' · ' + pct(c.time_in_range) + '%</span>'; }).join('') + '</div>';
       if (d.table) h += tableHtml(d.table.columns, d.table.rows);
       else h += tableHtml(['Người chơi', 'Trong vùng an toàn', 'Đường TB', 'Giờ hạ', 'Giờ cao'], d.coaches.map(function (c) { return [c.name, pct(c.time_in_range) + '%', Math.round(c.mean_glucose), fmt1(c.hypo_hours), fmt1(c.hyper_hours)]; }));
@@ -514,7 +556,7 @@
       for (var i = 0; i < 24; i += 4) ctx.fillText(hourLabel(6 + i).slice(0, 2) + 'h', c.X(i), c.H - c.m.b + 5);
       d.coaches.slice().reverse().forEach(function (co) { ctx.strokeStyle = COACH_COL[co.id] || '#888'; ctx.lineWidth = co.id === 'rl' ? 5 : 3.5; ctx.lineJoin = 'round'; ctx.beginPath(); co.curve.forEach(function (v, i) { if (i) ctx.lineTo(c.X(i), c.Y(v)); else ctx.moveTo(c.X(i), c.Y(v)); }); ctx.stroke(); });
       $('#cmpBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, function (e) { btn.disabled = false; btn.textContent = '📊 So sánh huấn luyện viên'; banner('Không so sánh được. ' + e.message, { retry: compareCoaches, mock: true }); });
+    }, function (e) { btn.disabled = false; btn.textContent = 'So sánh huấn luyện viên'; banner('Không so sánh được. ' + e.message, { retry: compareCoaches, mock: true }); });
   }
 
   /* ---------- BẢN ĐỒ TRI THỨC ---------- */
@@ -522,12 +564,25 @@
   function ensureKg() {
     if (S.kg) return Promise.resolve(S.kg);
     if (kgPromise) return kgPromise;
-    kgPromise = api('/api/kg').then(function (d) { S.kg = d; Clinic.setKG(d); Clinic.onNodePick(showNode); buildLegend(); return d; }, function (e) { kgPromise = null; banner('Không tải được đồ thị tri thức. ' + e.message, { retry: ensureKg, mock: true }); });
+    kgPromise = api('/api/kg').then(function (d) { S.kg = d; Clinic.setKG(d); Clinic.onNodePick(showNode); buildLegend(); if (!MOCK) extendKg(true); return d; }, function (e) { kgPromise = null; banner('Không tải được đồ thị tri thức. ' + e.message, { retry: ensureKg, mock: true }); });
     return kgPromise;
   }
+  /** Bật/tắt lớp mở rộng thuốc và gen (mas/drugs.py) trên bản đồ 3D. */
+  var kgCore = null, kgFull = null;
+  function extendKg(on) {
+    var box = $('#kgExtend'); kgCore = kgCore || S.kg;
+    if (!on) { S.kg = kgCore; box.checked = false; Clinic.setKG3d(kgCore); buildLegend(); return Promise.resolve(); }
+    if (S.kg === kgFull && kgFull) return Promise.resolve();
+    box.disabled = true; $('#kgCount').textContent = 'Đang dựng đồ thị mở rộng…';
+    return (kgFull ? Promise.resolve(kgFull) : api('/api/kg/full')).then(function (d) { kgFull = d; S.kg = d; Clinic.setBoardExtra(d); box.disabled = false; box.checked = true; Clinic.setKG3d(d); buildLegend(); },
+      function (e) { box.disabled = false; box.checked = false; buildLegend(); banner('Không tải được lớp thuốc và gen. ' + e.message); });
+  }
   function buildLegend() {
-    $('#legendItems').innerHTML = Object.keys(Clinic.TYPE_COLORS).map(function (k) { return '<span><i style="background:' + Clinic.TYPE_COLORS[k] + '"></i>' + Clinic.TYPE_LABELS[k] + '</span>'; }).join('');
-    var sug = ['triệu chứng tiểu đường', 'huyết áp cao', 'ăn uống và vận động', 'biến chứng', 'xét nghiệm A1C'];
+    var have = {}; S.kg.nodes.forEach(function (n) { have[n.type] = true; });
+    $('#kgCount').textContent = S.kg.nodes.length.toLocaleString('vi-VN') + ' nút, ' + S.kg.edges.length.toLocaleString('vi-VN') + ' quan hệ';
+    $('#kgExtend').onchange = function (e) { $('#kgNodeInfo').hidden = true; $('#kgSearchResult').innerHTML = ''; extendKg(e.target.checked); };
+    $('#legendItems').innerHTML = Object.keys(Clinic.TYPE_COLORS).filter(function (k) { return have[k]; }).map(function (k) { return '<span><i style="background:' + Clinic.TYPE_COLORS[k] + '"></i>' + Clinic.TYPE_LABELS[k] + '</span>'; }).join('');
+    var sug = ['triệu chứng tiểu đường', 'huyết áp cao', 'ăn uống và vận động', 'biến chứng', 'thuốc chống chỉ định với típ 2', 'Metformin tác động lên gen nào', 'gen liên quan tới tiền tiểu đường'];
     $('#kgSuggest').innerHTML = sug.map(function (s) { return '<button type="button" class="chip">' + esc(s) + '</button>'; }).join('');
     $$('#kgSuggest .chip').forEach(function (c) { c.onclick = function () { $('#kgQ').value = c.textContent; kgSearch(c.textContent); }; });
   }
@@ -537,7 +592,7 @@
     var byId = {}; S.kg.nodes.forEach(function (x) { byId[x.id] = x; });
     var el = $('#kgNodeInfo'); el.hidden = false;
     el.innerHTML = '<div class="node-title"><i style="background:' + col + '"></i><h3 style="margin:0">' + esc(n.vi || n.label) + '</h3></div><span class="node-type" style="background:' + col + '">' + (Clinic.TYPE_LABELS[n.type] || n.type) + '</span> <span class="muted">' + esc(n.label) + '</span><p style="margin-top:8px">' + esc(n.desc || '') + '</p>'
-      + (rel.length ? '<b>Quan hệ</b><ul class="rel-list">' + rel.map(function (e) { var out = e.source === id, o = byId[out ? e.target : e.source]; return o ? '<li data-id="' + esc(o.id) + '">' + (out ? '<b>' + esc(n.vi) + '</b> ' + Clinic.relVi(e.rel) + ' → ' + esc(o.vi) : esc(o.vi) + ' ' + Clinic.relVi(e.rel) + ' → <b>' + esc(n.vi) + '</b>') + '</li>' : ''; }).join('') + '</ul>' : '');
+      + (rel.length ? '<b>Quan hệ' + (rel.length > 16 ? ' (hiện 16 trong ' + rel.length + ')' : '') + '</b><ul class="rel-list">' + rel.slice(0, 16).map(function (e) { var out = e.source === id, o = byId[out ? e.target : e.source]; return o ? '<li data-id="' + esc(o.id) + '">' + (out ? '<b>' + esc(n.vi) + '</b> ' + Clinic.relVi(e.rel) + ' → ' + esc(o.vi) : esc(o.vi) + ' ' + Clinic.relVi(e.rel) + ' → <b>' + esc(n.vi) + '</b>') + '</li>' : ''; }).join('') + '</ul>' : '');
     $$('#kgNodeInfo li').forEach(function (li) { li.onclick = function () { Clinic.kgSelect(li.dataset.id); Clinic.kgFocus(li.dataset.id); showNode(li.dataset.id); }; });
     Clinic.kgSelect(id);
   }
@@ -545,13 +600,16 @@
     q = (q || '').trim(); if (!q) { Clinic.highlightKg(null); $('#kgSearchResult').innerHTML = ''; return; }
     var box = $('#kgSearchResult'); box.innerHTML = '<div class="card"><div class="spinner" style="width:26px;height:26px;border-width:4px"></div></div>';
     ensureKg().then(function () { return api('/api/kg/search', { q: q }); }).then(function (d) {
+      return (d.extended ? extendKg(true) : Promise.resolve()).then(function () { return d; });
+    }).then(function (d) {
       Clinic.highlightKg(d.nodes || []); Clinic.kgAutoRotate(false);
       var byId = {}; (S.kg ? S.kg.nodes : []).forEach(function (x) { byId[x.id] = x; });
       var h = '<div class="card"><h3>Kết quả cho “' + esc(q) + '”</h3>';
       if (d.answer) h += '<div class="answer">' + esc(d.answer) + '</div>';
-      if (d.nodes && d.nodes.length) h += '<div class="chips" style="margin:0 0 8px">' + d.nodes.map(function (id) { var n = byId[id]; return n ? '<button class="chip on" data-id="' + esc(id) + '" style="background:' + (Clinic.TYPE_COLORS[n.type] || '#667') + ';border-color:transparent">' + esc(n.vi) + '</button>' : ''; }).join('') + '</div>';
+      if (d.cypher) h += '<details class="cy"><summary>Câu Cypher tương đương trên Neo4j</summary><pre>' + esc(d.cypher) + '</pre></details>';
+      if (d.nodes && d.nodes.length) h += '<div class="chips" style="margin:0 0 8px">' + d.nodes.slice(0, 40).map(function (id) { var n = byId[id]; return n ? '<button class="chip on" data-id="' + esc(id) + '" style="background:' + (Clinic.TYPE_COLORS[n.type] || '#667') + '!important;border-color:transparent!important">' + esc(n.vi) + '</button>' : ''; }).join('') + '</div>';
       else h += '<p class="muted">Không có nút nào khớp.</p>';
-      (d.passages || []).forEach(function (p) { h += '<div class="cite"><span class="src">RAG · ' + (p.score != null ? Math.round(p.score * 100) + '%' : 'đoạn trích') + '</span><br>“' + esc(p.quote) + '”' + (p.url ? '<br><a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.url) + '</a>' : '') + '</div>'; });
+      (d.passages || []).forEach(function (p) { h += '<div class="cite"><span class="src">RAG · ' + (p.score != null && p.score <= 1 ? 'độ giống ' + Math.round(p.score * 100) + '%' : 'đoạn trích') + '</span><br>' + quoteHtml(p, 260) + sourceLink(p.url) + '</div>'; });
       box.innerHTML = h + '</div>';
       $$('#kgSearchResult .chip[data-id]').forEach(function (c) { c.onclick = function () { Clinic.kgFocus(c.dataset.id); showNode(c.dataset.id); }; });
     }, function (e) { box.innerHTML = ''; banner('Tìm kiếm thất bại. ' + e.message, { mock: true }); });
@@ -565,7 +623,7 @@
     $('#btnPause').onclick = function () { setPaused(!S.paused); };
     $('#btnVoice').onclick = function () { Voice.on = !Voice.on; try { localStorage.setItem('clinic.voice', Voice.on ? 'on' : 'off'); } catch (e) {} if (!Voice.on) stopVoice(); syncVoiceButton(); };
     fetch('/api/tts/status').then(function (r) { return r.json(); }).then(function (j) { Voice.available = !!j.enabled; syncVoiceButton(); }, function () { syncVoiceButton(); });
-    $('#btnFast').onclick = function () { S.fast = !S.fast; $('#btnFast').textContent = S.fast ? '⏩ Tốc độ x2,6' : '⏩ Tua nhanh'; $('#btnFast').style.background = S.fast ? '#ffe9a8' : ''; };
+    $('#btnFast').onclick = function () { S.fast = !S.fast; $('#btnFast').textContent = S.fast ? 'Tốc độ x2,6' : 'Tua nhanh'; $('#btnFast').style.background = S.fast ? '#ffe9a8' : ''; };
     $('#btnReplay').onclick = function () { if (S.consult) { S.playToken++; wakeAll(); stopVoice(); hideCaption(); Clinic.stopAll(); Clinic.hideAllBubbles(); playConsult(S.consult); } };
     $('#kgForm').onsubmit = function (e) { e.preventDefault(); kgSearch($('#kgQ').value); };
     $('#kgEdgeToggle').onchange = function (e) { Clinic.kgEdgeLabels(e.target.checked); };
@@ -574,10 +632,11 @@
     document.addEventListener('keydown', function (e) {
       var tg = e.target.tagName; if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
       var k = e.key.toLowerCase();
-      if (k === '1') switchMode('consult'); else if (k === '2') switchMode('life'); else if (k === '3') switchMode('kg'); else if (k === '4') switchMode('ask'); else if (k === '5') switchMode('trust'); else if (k === '6') switchMode('queue');
+      if (k === '1') switchMode('consult'); else if (k === '2') switchMode('life'); else if (k === '3') switchMode('kg'); else if (k === '4') switchMode('ask'); else if (k === '5') switchMode('trust'); else if (k === '6') switchMode('queue'); else if (k === '7') switchMode('lab');
       else if (k === '?' ) $('#helpModal').hidden = false; else if (k === 'escape') $('#helpModal').hidden = true;
       else if (k === ' ' && S.playing) { e.preventDefault(); setPaused(!S.paused); } else if (k === 'v' && Voice.available) $('#btnVoice').click();
       else if (k === 's') skipConsult(false); else if (k === 'f' && !$('#hud').hidden) $('#btnFast').click(); else if (k === 'r' && !$('#hud').hidden && !$('#btnReplay').disabled) $('#btnReplay').click();
+      else if (k === 't') window.ClinicTour && window.ClinicTour.toggle();
       else if (k === 'h') Clinic[S.mode === 'life' ? 'flyLife' : 'flyHome'](900);
       else if (k === 'enter') { if (S.mode === 'consult' && !$('#consultForm').hidden) startConsult(); else if (S.mode === 'life' && !$('#lifeIntro').hidden) startLife(); }
     });
@@ -614,13 +673,15 @@
     buildProfile: function () { return buildProfile(); },
     setProfile: function (values) { Object.keys(values || {}).forEach(function (k) { S.values[k] = values[k]; }); markCustom(); renderFormValues(false); },
     startConsultWith: function (profile) { S.values = Object.assign({}, S.values, profile); renderFormValues(false); switchMode('consult'); startConsult(); },
-    voice: Voice, speakText: function (text, agent) { return speakOnce(text, agent); },
+    voice: Voice, speakText: function (text, agent, lang) { return speakOnce(text, agent, lang); },
+    /** Mở tab Hỏi bác sĩ và hỏi luôn (dùng ở tab Xét nghiệm). */
+    askDoctor: function (question) { switchMode('ask'); if (window.ClinicAsk) window.ClinicAsk.ask(question); },
     say: function (agent, text, opt) { Clinic.say(agent, text, opt); }, agentName: agentName, agentColor: agentColor,
     meta: function () { return S.meta; }
   };
-  function speakOnce(text, agent) {
+  function speakOnce(text, agent, lang) {
     if (!Voice.available || !Voice.on) return Promise.resolve();
-    return voiceFetch({ agent: agent || 'doctor', text: text }).then(function (url) { return url ? loadAudio(url) : null; }).then(function (a) {
+    return voiceFetch({ agent: agent || 'doctor', text: text, lang: lang || 'vi' }).then(function (url) { return url ? loadAudio(url) : null; }).then(function (a) {
       if (!a) return; stopVoice(); Voice.audio = a; a.play().catch(function () {});
       return new Promise(function (res) { a.onended = res; setTimeout(res, 60000); });
     });

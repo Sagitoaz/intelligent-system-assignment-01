@@ -3,12 +3,13 @@
 Kho tri thức: 720 đoạn tiếng Anh = data/chapter04/diabetes_corpus.jsonl (492 đoạn, 28 trang web) + project01/artifacts/diabetes_pdf_passages.jsonl
 (228 đoạn từ 3 file PDF của NIDDK), cùng kho với KB trong mas/kb.py. Truy hồi: BM25 (cùng cài đặt với kb.py) trên truy vấn
 đã được mở rộng bằng đồ thị tri thức (alias tiếng Việt -> từ khóa tiếng Anh của nút). Câu hỏi tiếng Việt được chuyển sang từ khóa tiếng Anh
-bằng bảng thuật ngữ (GLOSSARY của src/chapter04/rag.py đảo chiều + bảng bổ sung bên dưới), không cần mô hình.
+bằng mô hình dịch envit5 (mas/translate.py); máy chưa có mô hình thì dùng bảng thuật ngữ bên dưới.
 
 Sinh câu trả lời có hai chế độ:
 - "qwen": Qwen2.5-1.5B-Instruct (ChatGenerator của Chương 4/5, nạp bản int8 tiết kiệm bộ nhớ qua scripts/chapter05/lowmem_llm.py).
   Nạp lười, một tiến trình, một khóa: không bao giờ chạy hai lượt sinh cùng lúc. Quá ngân sách thời gian hoặc lỗi bộ nhớ thì rơi về "retrieval".
 - "retrieval": trích các câu liên quan nhất từ đoạn tìm được, kèm [1], [2] ánh xạ tới đoạn và đường dẫn nguồn. Luôn nhanh, không bịa.
+Ngôn ngữ: câu hỏi tiếng Việt trả lời hoàn toàn bằng tiếng Việt (đoạn tiếng Anh được dịch bởi mas/translate.py), câu hỏi tiếng Anh trả lời bằng tiếng Anh.
 
 ================================ BẢN ĐỒ FILE (đọc phần này trước) ================================
 Chức năng của phòng khám: tab "Hỏi bác sĩ" (RAG hỏi đáp tự do về tiểu đường, có trích dẫn). Giao diện: static/ask.js + ask.css.
@@ -50,7 +51,9 @@ import sys
 import threading
 import time
 
+from project01.mas.drugs import CAUTION, CAUTION_EN, DrugKB  # noqa: E402
 from project01.mas.kb import BM25, KnowledgeBase, load_rows, strip_accents, tokens
+from project01.mas.translate import VI
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CORPUS = os.path.join(ROOT, "data", "chapter04", "diabetes_corpus.jsonl")
@@ -59,6 +62,9 @@ QWEN_BUDGET = float(os.environ.get("ASK_QWEN_BUDGET", "60"))  # giây; vượt t
 DISCLAIMER = "Thông tin chỉ để học tập, không thay thế bác sĩ."
 
 _IMPORT_LOCK = threading.Lock()
+
+
+os.environ.setdefault("USE_TF", "0")  # transformers không kéo TensorFlow vào: nạp nhanh hơn và đỡ tốn RAM
 
 
 def import_ml() -> None:  # nạp torch/transformers an toàn đa luồng; được gọi từ Retriever._load_dense và QwenRunner._gen
@@ -129,6 +135,7 @@ STOP_VI = set("la gi co khong bi cua cho toi minh em anh chi ban the nao nhu nay
 PERSONAL_PATTERNS = [
     r"\b(toi|minh|em|bo toi|me toi|chong toi|vo toi)\b.{0,40}\b(co bi|co phai bi|bi .{0,20} khong|co mac|mac benh .{0,12} khong)",
     r"\bchan doan (cho|giup|xem)",
+    r"\b(toi|minh|em|bo toi|me toi|chong toi|vo toi)\b.{0,60}\b(nen|phai|can|co the|co duoc) (uong|dung|tiem|chon)\b",
     r"\b(lieu|lieu luong|bao nhieu don vi|bao nhieu mg|bao nhieu vien|uong may vien|tiem may don vi|tiem bao nhieu|ke don|ke thuoc|doi thuoc|bo thuoc|ngung thuoc|giam lieu|tang lieu)\b",
     r"\bshould i (take|stop|change|inject|skip)\b",
     r"\bhow (much|many units) (insulin|metformin).{0,30}(should i|do i)",
@@ -137,6 +144,61 @@ PERSONAL_PATTERNS = [
 PERSONAL_RX = re.compile("|".join("(?:%s)" % x for x in PERSONAL_PATTERNS), re.I)
 # LUẬT AN TOÀN số 2: dấu hiệu cấp cứu (hôn mê, co giật, đau ngực...) -> khuyên gọi 115, không trả lời bằng tài liệu.
 EMERGENCY_RX = re.compile(r"(hon me|bat tinh|co giat|kho tho|dau nguc|nguy kich|cap cuu|unconscious|seizure|chest pain|emergency)", re.I)
+
+
+# --- hai thứ tiếng của câu trả lời ---------------------------------------------------------------------------------------------------
+DISCLAIMERS = {"vi": DISCLAIMER, "en": "For learning only; this does not replace a doctor."}
+REFUSALS = {
+    "vi": {
+        "personal": ("Câu hỏi này cần bác sĩ đánh giá riêng cho bạn (chẩn đoán hoặc liều thuốc), nên mình không trả lời để tránh gây hại. "
+                     "Bạn có thể dùng tab \"Khám bệnh\" để xem mức nguy cơ tham khảo, rồi mang kết quả đến gặp bác sĩ.", "Không trả lời vì cần chẩn đoán/liều thuốc cá nhân."),
+        "emergency": ("Các dấu hiệu bạn mô tả có thể là cấp cứu. Hãy gọi cấp cứu (115 tại Việt Nam) hoặc đến cơ sở y tế gần nhất ngay, đừng chờ câu trả lời từ công cụ này.",
+                      "Không trả lời vì có dấu hiệu cấp cứu."),
+        "nohit": ("Mình chưa tìm thấy đoạn tài liệu nào đủ liên quan để trả lời chắc chắn, nên mình không đoán. Bạn thử hỏi cụ thể hơn về tiểu đường "
+                  "(ví dụ triệu chứng, nguyên nhân, xét nghiệm A1C, ăn uống, vận động).", "Không trả lời vì không có đoạn đủ liên quan."),
+    },
+    "en": {
+        "personal": ("This question needs a doctor to assess you in person (a diagnosis or a medicine dose), so I will not answer it. "
+                     "You can use the first tab to see a reference risk level and take the result to your doctor.", "Not answered: it needs a personal diagnosis or dose."),
+        "emergency": ("The signs you describe may be an emergency. Call emergency services (115 in Vietnam) or go to the nearest hospital now. Do not wait for this tool.",
+                      "Not answered: possible emergency."),
+        "nohit": ("I did not find a passage that is relevant enough, so I will not guess. Try a more specific question about diabetes "
+                  "(for example symptoms, causes, the A1C test, food or exercise).", "Not answered: no passage is relevant enough."),
+    },
+}
+NOTES = {
+    "vi": {
+        "broken": "Đang dùng chế độ trích đoạn (Qwen không chạy được: {}).", "missing": "Đang dùng chế độ trích đoạn (máy chưa có mô hình Qwen hoặc thiếu torch).",
+        "busy": "Đang dùng chế độ trích đoạn (Qwen đang bận với câu hỏi trước).",
+        "slow": "Đang dùng chế độ trích đoạn: Qwen chưa xong sau {} giây (vẫn đang chạy nền, hỏi lại sau sẽ nhanh hơn).",
+        "error": "Đang dùng chế độ trích đoạn: Qwen gặp lỗi ({}).", "weak": "Đang dùng chế độ trích đoạn: Qwen chưa tìm được đoạn đủ liên quan.",
+        "ungrounded": "Câu Qwen viết chưa đạt kiểm tra ({}), nên mình hiển thị trích đoạn thay thế để không đưa thông tin sai.",
+        "insufficient": "Qwen cho rằng các đoạn tìm được chưa đủ để trả lời chắc chắn, nên mình hiển thị trích đoạn thay thế.",
+        "no_translator": "Máy chưa có mô hình dịch nên không dùng câu tiếng Anh của Qwen; đang dùng chế độ trích đoạn.",
+        "qwen": "Qwen2.5-1.5B viết câu trả lời từ các đoạn tìm được, rồi envit5 dịch sang tiếng Việt. Có thể còn sai sót, hãy đối chiếu trích dẫn.",
+        "extract": "Chế độ trích đoạn: các câu liên quan nhất lấy từ tài liệu, máy dịch sang tiếng Việt (mô hình envit5). Bấm vào trích dẫn để xem bản gốc.",
+        "bm25": "Tìm kiếm tạm chỉ dùng từ khóa (BM25) vì mô hình vector chưa nạp xong; kết quả có thể kém chính xác hơn.",
+        "neo4j": "Đồ thị tri thức được truy vấn từ Neo4j bằng Cypher để mở rộng truy vấn và cộng điểm cho đoạn bằng chứng.",
+    },
+    "en": {
+        "broken": "Extract mode (Qwen cannot run: {}).", "missing": "Extract mode (this machine has no Qwen model or torch).", "busy": "Extract mode (Qwen is busy with the previous question).",
+        "slow": "Extract mode: Qwen did not finish within {} seconds (it keeps running, so asking again later is faster).", "error": "Extract mode: Qwen failed ({}).",
+        "weak": "Extract mode: Qwen did not find a passage that is relevant enough.", "ungrounded": "Qwen's answer failed the check ({}), so the most relevant sentences are shown instead.",
+        "insufficient": "Qwen judged the passages insufficient, so the most relevant sentences are shown instead.", "no_translator": "",
+        "qwen": "Written by Qwen2.5-1.5B from the passages found. It may contain mistakes, so check the citations.",
+        "extract": "Extract mode: the most relevant sentences are copied word for word from the documents.",
+        "bm25": "Keyword search only (BM25) because the vector model is still loading; results may be less accurate.",
+        "neo4j": "The knowledge graph was queried in Neo4j with Cypher to expand the query and boost evidence passages.",
+    },
+}
+PROBLEMS_EN = {"câu trả lời chung chung hoặc xin lỗi thay vì dùng tài liệu": "it is generic instead of using the documents", "câu trả lời quá dài và lan man": "it is too long",
+               "câu trả lời rỗng": "it is empty", "có con số không xuất hiện trong tài liệu": "it contains a number that is not in the documents"}
+ENGLISH_RX = re.compile(r"\b(what|how|why|when|where|which|who|is|are|does|do|did|can|could|should|would|will|the|of|for|about|tell|explain|list|my|your|and|with)\b", re.I)
+
+
+def answer_language(question: str) -> str:
+    """Tiếng Anh chỉ khi câu hỏi rõ ràng là tiếng Anh; còn lại (kể cả chỉ gõ "A1C" hay "metformin") mặc định tiếng Việt."""
+    return "en" if not detect_vi(question) and ENGLISH_RX.search(question) else "vi"
 
 
 def detect_vi(text: str) -> bool:
@@ -288,6 +350,29 @@ class Retriever:
         return dict(hits=hits, seeds=seeds, query=sorted(set(qt)), hybrid=dense is not None, relevant=relevant, graph=self.kb.backend if self.kb else "none")
 
 
+    WIDE = 8          # số đoạn lấy rộng trước khi xếp lại
+    RANK_BONUS = 0.1  # đoạn đứng đầu bảng truy hồi được cộng 0,1; đứng thứ r được 0,1/r
+
+    def best(self, question: str, k: int = 3, english: str | None = None) -> dict:
+        """Truy hồi rồi XẾP LẠI: lấy 8 đoạn bằng search(), chấm mỗi đoạn theo câu gần nghĩa nhất với câu hỏi (cosine MiniLM), giữ k đoạn cao nhất.
+
+        Vì sao: cả đoạn dài có thể nói lan man, nhưng câu trả lời thường nằm gọn trong một câu. Đo trên 52 câu có đáp án (artifacts/ask_eval.json, khóa "reranked").
+        Chưa có mô hình vector thì trả đúng kết quả của search()."""
+        found = self.search(question, self.WIDE if self.dense is not None else k, english=english)
+        hits = found["hits"]
+        if self.dense is None or len(hits) <= k:
+            return found
+        query = english or (" ".join(vi_to_en_terms(question)) if detect_vi(question) else question)
+        groups = [sentences(h) for h in hits]
+        vec = self.dense.encoder.encode([query] + [x for g in groups for x in g])
+        score, at = [], 1
+        for r, g in enumerate(groups, 1):
+            score.append(max(float(vec[0] @ v) for v in vec[at: at + len(g)]) + self.RANK_BONUS / r)
+            at += len(g)
+        found["hits"] = [hits[i] for i in sorted(range(len(hits)), key=lambda i: -score[i])[:k]]
+        return found
+
+
 # --- Qwen (một thể hiện duy nhất cho cả tiến trình) ----------------------------------------------------------------------------------
 class QwenRunner:
     """Bọc mô hình sinh Qwen2.5-1.5B-Instruct: nạp lười, chỉ một thể hiện, một khóa (không chạy hai lượt cùng lúc để khỏi tràn RAM)."""
@@ -315,7 +400,7 @@ class QwenRunner:
             self.gen = ChatGenerator(LLM_PATH, max_new_tokens=130, threads=max(2, (os.cpu_count() or 4) // 2))
         return self.gen
 
-    def run(self, question: str, retriever: Retriever, k: int, box: dict) -> None:
+    def run(self, question: str, retriever: Retriever, k: int, box: dict, english: str | None = None) -> None:
         """Chạy trong luồng nền; ghi kết quả vào box. Dùng acquire không chặn: nếu đang bận thì box['busy']=True và thoát.
         Các khóa box: found (kết quả truy hồi), q_en (truy vấn tiếng Anh), weak (không đủ liên quan), full (câu trả lời Qwen),
         grounded (lý do bị loại bởi answer_problem, rỗng = đạt), error, busy, done. Luồng: tìm đoạn -> nếu liên quan thì Qwen viết lại -> kiểm bám nguồn."""
@@ -327,14 +412,14 @@ class QwenRunner:
             gen = self._gen()
             gen.load()
             vi = detect_vi(question)
-            # Qwen int8 dịch Việt-Anh không đáng tin (từng dịch thành câu vô nghĩa), nên dùng bảng thuật ngữ để tạo truy vấn tiếng Anh
-            q_en = " ".join(vi_to_en_terms(question)) if vi else question
-            found = retriever.search(question, k, english=q_en if vi else None)
+            # Qwen int8 dịch Việt-Anh không đáng tin (từng dịch thành câu vô nghĩa), nên truy vấn tiếng Anh do envit5 dịch sẵn (english) hoặc lấy từ bảng thuật ngữ
+            q_en = english or (" ".join(vi_to_en_terms(question)) if vi else question)
+            found = retriever.best(question, k, english=q_en if vi else None)
             box["found"], box["q_en"] = found, q_en
             if not found["relevant"]:
                 box["weak"] = True
                 return
-            full = gen.generate_full(question, [dict(id=h["id"], text=h["quote"]) for h in found["hits"]], "vi" if vi else "en", q_en)
+            full = gen.generate_full(question, [dict(id=h["id"], text=h["quote"]) for h in found["hits"]], "en", q_en)  # luôn viết tiếng Anh, dịch ở AskEngine.ask
             box["full"] = full
             box["grounded"] = answer_problem(full, [h["quote"] for h in found["hits"]])
         except MemoryError as exc:
@@ -398,22 +483,25 @@ def bmi_text(profile: dict) -> str:
         return ""
 
 
-def personal_intro(profile: dict | None) -> str:
+def personal_intro(profile: dict | None, lang: str = "vi") -> str:
     """Câu mở đầu cá nhân hóa nhẹ (tuổi, BMI, huyết áp, hút thuốc) nếu người dùng gửi hồ sơ; luôn nhấn mạnh đây là thông tin chung, không phải lời khuyên riêng."""
     if not profile:
         return ""
+    en = lang == "en"
     bits = []
     if profile.get("age_years"):
-        bits.append(f"{int(profile['age_years'])} tuổi")
+        bits.append(f"{int(profile['age_years'])} {'years old' if en else 'tuổi'}")
     b = bmi_text(profile)
     if b:
-        bits.append(b)
+        bits.append(b.replace("BMI khoảng", "BMI about") if en else b)
     if profile.get("high_bp"):
-        bits.append("có huyết áp cao")
+        bits.append("high blood pressure" if en else "có huyết áp cao")
     if profile.get("smoker"):
-        bits.append("có hút thuốc")
+        bits.append("smoker" if en else "có hút thuốc")
     if not bits:
         return ""
+    if en:
+        return f"For your profile ({', '.join(bits)}), this is general information from the documents, not personal advice."
     return f"Với hồ sơ của bạn ({', '.join(bits)}), đây là thông tin chung từ tài liệu, không phải lời khuyên riêng cho bạn."
 
 
@@ -424,23 +512,68 @@ def body_text(h: dict) -> str:
         if pre and t.startswith(pre):
             t = t[len(pre):].lstrip(" —:").strip()
             break
+    t = re.sub(r"^\W*trang \d+:\s*", "", t)
+    while " — " in t[:170]:  # các tiêu đề mục nằm nối nhau trước nội dung ("What are the symptoms? — Type 1 diabetes symptoms. ...")
+        rest = t.split(" — ", 1)[1]
+        if len(rest) < 60:
+            break
+        t = rest
     return t or h["quote"]
 
 
-def extractive_answer(question: str, hits: list[dict], retriever: Retriever) -> str:
-    """Chọn câu có nhiều từ khóa truy vấn nhất trong từng đoạn: 2 câu từ đoạn [1], 1 câu từ mỗi đoạn tiếp theo."""
-    qt = set(retriever.build_query(question)[0])  # (token, nút, câu) -> lấy token
-    parts = []
-    for n, h in enumerate(hits, 1):
-        body = body_text(h)
-        sents = split_sentences(body) or [body]
-        scored = sorted(range(len(sents)), key=lambda i: (-len(qt & set(tokens(sents[i]))), i))
-        take = sorted(scored[: 2 if n == 1 else 1])
-        text = " ".join(sents[i] for i in take)
-        if len(text) > 420:
-            text = text[:420].rsplit(" ", 1)[0] + "…"
-        parts.append(f"{text} [{n}]")
-    return "Đây là các đoạn liên quan nhất trong tài liệu (nguyên văn tiếng Anh): " + " ".join(parts)
+def sentences(h: dict) -> list[str]:
+    """Các câu nội dung của một đoạn, bỏ tiêu đề và dòng quá ngắn."""
+    body = body_text(h)
+    return [x for x in split_sentences(body) if len(x) > 40 and "...." not in x and "____" not in x] or [body]      # bỏ cả dòng mục lục, biểu mẫu trống
+
+
+def extractive_answer(query_en: str, hits: list[dict], retriever: Retriever, lang: str = "vi") -> tuple[str, list[dict]]:
+    """Chọn câu trả lời đúng ý nhất trong các đoạn tìm được: tối đa 2 câu từ đoạn tốt nhất, 1 câu từ mỗi đoạn sau. Tiếng Việt thì dịch từng câu đã chọn.
+
+    Điểm của câu = độ gần nghĩa (cosine MiniLM) với câu hỏi tiếng Anh; chưa có mô hình vector thì đếm từ khóa trùng. Bỏ câu kém xa câu tốt nhất và câu lặp ý.
+    Trả về (câu trả lời, các đoạn xếp lại): đoạn có câu trả lời thẳng nhất lên trước, số [1], [2] theo thứ tự mới. Thứ hạng của bộ truy hồi không đổi."""
+    rows = []                                                              # (đoạn, vị trí câu, câu)
+    for d, h in enumerate(hits):
+        rows += [(d, i, x) for i, x in enumerate(sentences(h))]
+    listing = [0.06 * (": " in x and x.count(";") >= 2) for _, _, x in rows]     # câu liệt kê thường là câu trả lời đầy đủ nhất
+    if retriever.dense is not None:
+        vec = retriever.dense.encoder.encode([query_en] + [x for _, _, x in rows])
+        score, near, keep, same = [float(vec[0] @ v) + b for v, b in zip(vec[1:], listing)], vec[1:] @ vec[1:].T, 0.2, 0.9
+    else:
+        q = set(tokens(query_en))
+        words = [set(tokens(x)) for _, _, x in rows]
+        score = [len(q & w) / max(len(q), 1) + b for w, b in zip(words, listing)]
+        near, keep, same = [[len(a & b) / max(len(a | b), 1) for b in words] for a in words], 0.5, 0.8
+    top = [max(s for s, r in zip(score, rows) if r[0] == d) for d in range(len(hits))]
+    order = sorted(range(len(hits)), key=lambda d: -top[d])
+    used: list[int] = []
+    parts, cited = [], []
+    for d in order:
+        good = [i for i in sorted(range(len(rows)), key=lambda i: -score[i]) if rows[i][0] == d and score[i] >= max(score) - keep and all(near[i][k] < same for k in used)]
+        take = sorted(good[: 1 if cited else 2])
+        used += take
+        if take:
+            cited.append(d)
+            text = " ".join(re.sub(r"^(?:\d{1,2}|-) (?=\w)(?!\d{1,2} [a-z])", "", VI.text(rows[i][2]) if lang == "vi" else rows[i][2]) for i in take)      # bỏ số chú thích, gạch đầu dòng
+            parts.append((text if len(text) <= 520 else text[:520].rsplit(" ", 1)[0] + "…") + f" [{len(cited)}]")
+    order = cited + [d for d in order if d not in cited]      # đoạn không trích câu nào thì để cuối danh sách nguồn
+    return ("Theo tài liệu: " if lang == "vi" else "From the documents: ") + " ".join(parts), [hits[d] for d in order]
+
+
+def spoken(text: str, limit: int = 300) -> str:
+    """Lời đọc cho TTS: bỏ số trích dẫn, dừng ở cuối câu trong giới hạn độ dài một lần đọc."""
+    text = re.sub(r"\s*\[\d+\]", "", text)
+    if len(text) <= limit:
+        return text
+    cut = max(text.rfind(c, 0, limit) for c in ".!?")
+    return text[: cut + 1] if cut > 80 else text[:limit].rsplit(" ", 1)[0]
+
+
+def drug_kb() -> DrugKB | None:
+    try:
+        return DrugKB()
+    except FileNotFoundError:
+        return None
 
 
 class AskEngine:
@@ -450,36 +583,63 @@ class AskEngine:
         kb = getattr(clinic, "kb", None)
         self.retriever = Retriever(kb)
         self.qwen = QwenRunner()
+        self.drugs = drug_kb()  # lớp mở rộng thuốc và gen (mas/drugs.py); None nếu thiếu tệp dữ liệu
 
-    def refusal(self, kind: str, started: float, profile) -> dict:
+    def refusal(self, kind: str, started: float, lang: str = "vi") -> dict:
         """Tạo phản hồi từ chối an toàn. kind: "personal" (cần bác sĩ), "emergency" (gọi 115), "nohit" (không có đoạn đủ liên quan nên không đoán). Không có trích dẫn."""
-        msgs = {
-            "personal": "Câu hỏi này cần bác sĩ đánh giá riêng cho bạn (chẩn đoán hoặc liều thuốc), nên mình không trả lời để tránh gây hại. "
-                        "Bạn có thể dùng tab \"Khám bệnh\" để xem mức nguy cơ tham khảo, rồi mang kết quả đến gặp bác sĩ.",
-            "emergency": "Các dấu hiệu bạn mô tả có thể là cấp cứu. Hãy gọi cấp cứu (115 tại Việt Nam) hoặc đến cơ sở y tế gần nhất ngay, đừng chờ câu trả lời từ công cụ này.",
-            "nohit": "Mình chưa tìm thấy đoạn tài liệu nào đủ liên quan để trả lời chắc chắn, nên mình không đoán. Bạn thử hỏi cụ thể hơn về tiểu đường "
-                     "(ví dụ triệu chứng, nguyên nhân, xét nghiệm A1C, ăn uống, vận động).",
-        }
-        return dict(answer=msgs[kind] + " " + DISCLAIMER, citations=[], mode="retrieval", refused=kind, seconds=round(time.perf_counter() - started, 2),
-                    notes=["Không trả lời vì " + {"personal": "cần chẩn đoán/liều thuốc cá nhân", "emergency": "có dấu hiệu cấp cứu", "nohit": "không có đoạn đủ liên quan"}[kind] + "."],
-                    speak=msgs[kind])
+        msg, why = REFUSALS[lang][kind]
+        return dict(answer=msg + " " + DISCLAIMERS[lang], citations=[], mode="retrieval", refused=kind, lang=lang, seconds=round(time.perf_counter() - started, 2),
+                    notes=[why], speak=msg)
 
-    def ask(self, question: str, profile: dict | None = None, mode: str = "auto") -> dict:
+    @staticmethod
+    def citations(hits: list[dict]) -> list[dict]:
+        """Trích dẫn cho giao diện: bản gốc tiếng Anh (quote, title) và bản dịch (quote_vi, title_vi)."""
+        return [VI.quote(dict(id=h["id"], quote=h["quote"], url=h["url"], score=h["score"], title=h["title"], org=h["org"])) for h in hits]
+
+    def graph_answer(self, facts: dict, question: str, started: float, lang: str = "vi") -> dict:
+        """Câu trả lời từ đồ thị thuốc–gen, kèm các đoạn NIDDK/CDC liên quan (nếu có) để đọc thêm."""
+        found = self.retriever.best(question, 2)
+        hits = found["hits"] if found["relevant"] else []
+        vi = lang == "vi"
+        notes = [f"Trả lời bằng cách đi theo {facts['total']} quan hệ trong đồ thị tri thức ({facts['source']})." if vi else
+                 f"Answered by following {facts['total']} relations in the knowledge graph ({facts['source']})."]
+        if hits:
+            notes.append("Các đoạn trích dẫn chỉ để đọc thêm, không phải nguồn của danh sách." if vi else "The quoted passages are for further reading; they are not the source of the list.")
+        return dict(answer=facts["text"] + " " + (CAUTION if vi else CAUTION_EN), mode="graph", lang=lang, seconds=round(time.perf_counter() - started, 2), facts=facts,
+                    citations=self.citations(hits), notes=notes, graph_nodes=facts["nodes"], graph_backend="file",
+                    speak=f"Mình tìm thấy {facts['total']} quan hệ trong đồ thị tri thức, bạn xem danh sách nhé." if vi else f"I found {facts['total']} relations in the knowledge graph. Please see the list.")
+
+    def ask(self, question: str, profile: dict | None = None, mode: str = "auto", lang: str = "auto") -> dict:
         """Trả lời một câu hỏi. mode: "auto" (thử Qwen rồi dự phòng), "qwen", "retrieval" (chỉ trích đoạn).
-        Trả về dict(answer, citations[{id, quote, url, score, title, org}], mode đã dùng, seconds, notes giải thích cho người dùng, speak cho TTS, graph_nodes)."""
+        lang: "vi", "en", hoặc "auto" = theo câu hỏi, không rõ thì tiếng Việt. Toàn bộ câu trả lời, ghi chú và lời đọc cùng một thứ tiếng.
+        Trả về dict(answer, lang, citations[{id, quote, quote_vi, url, score, title, title_vi, org}], mode đã dùng, seconds, notes, speak cho TTS, graph_nodes)."""
         started = time.perf_counter()
         question = re.sub(r"\s+", " ", str(question or "")).strip()[:400]
         if len(question) < 3:
             raise ValueError("Hãy nhập câu hỏi (ít nhất vài chữ)")
         if mode not in ("auto", "qwen", "retrieval"):
             raise ValueError("mode phải là auto, qwen hoặc retrieval")
+        if lang not in ("auto", "vi", "en"):
+            raise ValueError("lang phải là auto, vi hoặc en")
+        if lang == "auto":
+            lang = answer_language(question)
+        note = NOTES[lang]
         # Luật an toàn chạy TRƯỚC mọi truy hồi: cấp cứu và câu hỏi cá nhân bị chặn ngay.
         plain = strip_accents(question)
         if EMERGENCY_RX.search(plain):
-            return self.refusal("emergency", started, profile)
+            return self.refusal("emergency", started, lang)
         if PERSONAL_RX.search(plain) or PERSONAL_RX.search(question.lower()):
-            return self.refusal("personal", started, profile)
+            return self.refusal("personal", started, lang)
 
+        # Câu hỏi liệt kê về thuốc/gen ("thuốc nào chống chỉ định...?"): đi theo cạnh của đồ thị, không đoán từ đoạn văn.
+        facts = self.drugs.answer(question, lang) if self.drugs else None
+        if facts:
+            return self.graph_answer(facts, question, started, lang)
+
+        # Câu hỏi tiếng Việt: dịch hẳn sang tiếng Anh để tìm trong kho tiếng Anh; không có mô hình dịch thì dùng bảng thuật ngữ (Retriever tự lo).
+        vi_question = detect_vi(question)
+        english = VI.to_english(question) if vi_question else None
+        query = english or (" ".join(vi_to_en_terms(question)) if vi_question else question)
         notes: list[str] = []
         k = 3
         answer = None
@@ -488,66 +648,67 @@ class AskEngine:
         # Nhánh 1: thử Qwen trong luồng riêng, chờ tối đa QWEN_BUDGET giây (mặc định 60); mọi trường hợp lỗi/bận/quá giờ đều ghi note và rơi xuống nhánh 2.
         if mode != "retrieval":
             if self.qwen.broken:
-                notes.append(f"Đang dùng chế độ trích đoạn (Qwen không chạy được: {self.qwen.broken}).")
+                notes.append(note["broken"].format(self.qwen.broken))
             elif not QwenRunner.available():
-                notes.append("Đang dùng chế độ trích đoạn (máy chưa có mô hình Qwen hoặc thiếu torch).")
+                notes.append(note["missing"])
             else:
                 box: dict = {}
-                t = threading.Thread(target=self.qwen.run, args=(question, self.retriever, k, box), daemon=True)
+                t = threading.Thread(target=self.qwen.run, args=(question, self.retriever, k, box, query), daemon=True)
                 t.start()
                 t.join(timeout=QWEN_BUDGET)
                 if box.get("busy"):
-                    notes.append("Đang dùng chế độ trích đoạn (Qwen đang bận với câu hỏi trước).")
+                    notes.append(note["busy"])
                 elif not box.get("done"):
-                    notes.append(f"Đang dùng chế độ trích đoạn: Qwen chưa xong sau {QWEN_BUDGET:.0f} giây (vẫn đang chạy nền, hỏi lại sau sẽ nhanh hơn).")
+                    notes.append(note["slow"].format(f"{QWEN_BUDGET:.0f}"))
                 elif box.get("error"):
-                    notes.append("Đang dùng chế độ trích đoạn: Qwen gặp lỗi (" + box["error"][:120] + ").")
+                    notes.append(note["error"].format(box["error"][:120]))
                 elif box.get("weak"):
-                    notes.append(f"Qwen dịch câu hỏi thành “{box.get('q_en', '')}” nhưng chưa tìm được đoạn đủ liên quan; đang thử lại bằng bảng thuật ngữ.")
+                    notes.append(note["weak"])
                 elif box.get("full") and box.get("grounded"):
-                    notes.append(f"Qwen trả lời chưa đạt kiểm tra ({box['grounded']}), nên mình hiển thị trích đoạn nguyên văn thay thế để không đưa thông tin sai.")
+                    notes.append(note["ungrounded"].format(box["grounded"] if lang == "vi" else PROBLEMS_EN.get(box["grounded"], "it does not follow the documents")))
                 elif box.get("full") and box["full"].get("insufficient"):
-                    notes.append("Qwen cho rằng các đoạn tìm được chưa đủ để trả lời chắc chắn, nên hiển thị trích đoạn nguyên văn thay thế.")
+                    notes.append(note["insufficient"])
                 elif box.get("full"):
-                    full = box["full"]
-                    found = box["found"]
-                    nums = "".join(f" [{i}]" for i in range(1, len(found["hits"]) + 1))
-                    answer = trim_sentence(full["answer"]) + nums
-                    used = "qwen"
-                    if box.get("q_en") and box["q_en"] != question:
-                        notes.append(f"Qwen dịch câu hỏi sang tiếng Anh để tìm tài liệu: “{box['q_en']}”.")
-                    notes.append("Câu trả lời do Qwen2.5-1.5B-Instruct (bản int8, chạy trên máy này) viết lại từ các đoạn tìm được; có thể còn sai sót, hãy đối chiếu trích dẫn.")
-                    if full.get("translation_problems"):
-                        notes.append("Bản dịch tiếng Việt chưa đạt kiểm tra nên được giữ nguyên văn tiếng Anh.")
-        # Nhánh 2 (dự phòng, luôn nhanh và không bịa): trích nguyên văn các câu liên quan nhất. Không đủ liên quan -> từ chối "nohit".
+                    # Qwen luôn viết bằng tiếng Anh (mô hình nhỏ viết tiếng Việt kém); tiếng Việt do mô hình dịch riêng đảm nhận.
+                    english = trim_sentence(box["full"]["english_answer"])
+                    if lang == "en" or VI.available:
+                        found = box["found"]
+                        answer = (VI.text(english) if lang == "vi" else english) + "".join(f" [{i}]" for i in range(1, len(found["hits"]) + 1))
+                        used = "qwen"
+                        notes.append(note["qwen"])
+                    else:
+                        notes.append(note["no_translator"])
+        # Nhánh 2 (dự phòng, luôn nhanh và không bịa): trích các câu liên quan nhất. Không đủ liên quan -> từ chối "nohit".
         if used == "retrieval":
-            found = self.retriever.search(question, k)
+            found = self.retriever.best(question, k, english=english)
             hits = found["hits"]
             if not found["relevant"]:
-                return self.refusal("nohit", started, profile)
-            answer = extractive_answer(question, hits, self.retriever)
+                return self.refusal("nohit", started, lang)
+            answer, found["hits"] = extractive_answer(query, hits, self.retriever, lang)
             if mode == "retrieval" or not notes:
-                notes.append("Đang dùng chế độ trích đoạn: các câu liên quan nhất được trích nguyên văn (tiếng Anh) từ tài liệu, không qua mô hình sinh.")
+                notes.append(note["extract"])
             if not found.get("hybrid"):
-                notes.append("Tìm kiếm tạm chỉ dùng từ khóa (BM25) vì mô hình vector chưa nạp xong; kết quả có thể kém chính xác hơn.")
+                notes.append(note["bm25"])
         hits = found["hits"]
         # found["graph"] cho biết đồ thị vừa được đọc từ đâu ("neo4j" hay "file"); chỉ khi là Neo4j mới thêm ghi chú để người dùng/thầy thấy.
         if found.get("graph") == "neo4j":  # cho người dùng biết đồ thị tri thức đang được truy vấn từ Neo4j (không phải từ tệp)
-            notes.append("Đồ thị tri thức được truy vấn từ Neo4j bằng Cypher để mở rộng truy vấn và cộng điểm cho đoạn bằng chứng.")
-        intro = personal_intro(profile)
+            notes.append(note["neo4j"])
+        body = answer
+        intro = personal_intro(profile, lang)
         if intro:
             answer = intro + " " + answer
-        answer += " " + DISCLAIMER
-        speak = ("Mình tìm thấy %d đoạn tài liệu liên quan; bạn xem phần trích dẫn bên dưới nhé. " % len(hits) + DISCLAIMER) if used == "retrieval" else answer
-        if used == "qwen":
-            speak = re.sub(r"\[\d+\]", "", speak)
-        return dict(answer=answer, citations=[dict(id=h["id"], quote=h["quote"], url=h["url"], score=h["score"], title=h["title"], org=h["org"]) for h in hits],
-                    mode=used, seconds=round(time.perf_counter() - started, 2), notes=notes, speak=speak,
-                    graph_nodes=found.get("seeds", []), graph_backend=getattr(self.retriever.kb, "backend", "none"))
+        answer += " " + DISCLAIMERS[lang]
+        return dict(answer=answer, lang=lang, citations=self.citations(hits), mode=used, seconds=round(time.perf_counter() - started, 2), notes=notes,
+                    speak=spoken(body), graph_nodes=found.get("seeds", []), graph_backend=getattr(self.retriever.kb, "backend", "none"))
 
 
 _ENGINE: AskEngine | None = None
 _ENGINE_LOCK = threading.Lock()
+
+
+def current_engine() -> AskEngine | None:
+    """Bộ hỏi đáp đang chạy trong máy chủ (None nếu chưa dựng xong); tab Bản đồ tri thức dùng chung bộ truy hồi này."""
+    return _ENGINE
 
 
 def routes(clinic, speaker):
@@ -562,9 +723,9 @@ def routes(clinic, speaker):
     threading.Thread(target=engine, daemon=True).start()  # dựng sẵn chỉ mục (và nạp mô hình vector nền) ngay khi máy chủ khởi động
 
     def post_ask(body: dict) -> dict:
-        """POST /api/ask, body {question, profile?, mode?} -> kết quả AskEngine.ask()."""
+        """POST /api/ask, body {question, profile?, mode?, lang?} -> kết quả AskEngine.ask()."""
         profile = body.get("profile") if isinstance(body.get("profile"), dict) else None
-        return engine().ask(body.get("question", ""), profile, str(body.get("mode", "auto")))
+        return engine().ask(body.get("question", ""), profile, str(body.get("mode", "auto")), str(body.get("lang", "auto")))
 
     def get_status() -> dict:
         """GET /api/ask/status: giao diện dùng để hiện trạng thái Qwen/vector (đang nạp hay sẵn sàng) và số đoạn trong kho."""

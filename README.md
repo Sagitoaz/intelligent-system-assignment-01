@@ -27,7 +27,7 @@ Câu hỏi và câu trả lời nằm trong chương tương ứng của hai bá
 common/        đường dẫn dùng chung
 data_sources/  tải và làm sạch dữ liệu bảng (BRFSS, NHANES) -> data/processed
 neo4j_db/      Knowledge Graph tiểu đường trên Neo4j (Docker), truy vấn Cypher mẫu
-tieuluan/      mã từng chương của tiểu luận (ch1..ch7) và bộ dựng báo cáo
+tieuluan/      mã từng chương của tiểu luận (ch1..ch7), web demo (demo/) và bộ dựng báo cáo
 project01/     hệ đa agent tiểu đường: agent, máy chủ, giao diện 3D, huấn luyện, đo đánh giá, dựng báo cáo
 reporting/     bộ dựng Word dùng chung (bìa, mục lục, câu hỏi – trả lời)
 notebooks/     notebook theo chương/bài (tieuluan, project01, assignment03..06)

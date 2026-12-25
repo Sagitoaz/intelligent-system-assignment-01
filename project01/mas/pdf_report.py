@@ -270,7 +270,7 @@ def build_pdf(body: dict) -> bytes:
     for k, c in enumerate(cites):
         url = str(c.get("url", ""))
         link = f" <font color='#0b7f72'>{escape(url)}</font>" if url else ""
-        el.append(KeepTogether(([Paragraph("Nguồn trích dẫn", st["h2"])] if k == 0 else []) + [Paragraph(f"<b>{escape(str(c.get('id', '')))}</b>{link}", st["body"]), _p("“" + str(c.get("quote", "")).strip() + "”", st["quote"]), Spacer(1, 4)]))
+        el.append(KeepTogether(([Paragraph("Nguồn trích dẫn", st["h2"])] if k == 0 else []) + [Paragraph(f"<b>{escape(str(c.get('id', '')))}</b>{link}", st["body"]), _p("“" + str(c.get("quote_vi") or c.get("quote", "")).strip() + "”", st["quote"]), Spacer(1, 4)]))
 
     warn = Table([[_p(DISCLAIMER + ". Báo cáo do chương trình học tập tự sinh; hãy gặp bác sĩ để được tư vấn và xét nghiệm xác nhận.", st["body"])]], colWidths=[cw])
     warn.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fff8dc")), ("BOX", (0, 0), (-1, -1), 0.8, colors.HexColor("#f2d77a")),

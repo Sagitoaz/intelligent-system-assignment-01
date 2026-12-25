@@ -21,6 +21,7 @@ Các hàm/lớp chính trong file này:
 BẢNG ENDPOINT  ->  HÀM XỬ LÝ  ->  NƠI CÀI ĐẶT THẬT SỰ
   GET  /api/meta            Clinic.meta()                       mas/orchestrator.py  (danh sách agent, triệu chứng, thông số mô hình)
   GET  /api/kg              Clinic.kb.graph()                   mas/kb.py            (toàn bộ nút/cạnh của đồ thị tri thức)
+  GET  /api/kg/full         kg_full (file này)                  mas/drugs.py         (lõi + thuốc và gen từ PrimeKG, kèm tọa độ 3D)
   GET  /api/tts/status      SPEAKER.enabled                     mas/tts.py           (có khóa Azure Speech hay không)
   GET  /api/stt/status      (lambda trong stt.routes)           mas/stt.py           (có khóa nhận dạng giọng nói hay không)
   GET  /api/trust           trust._trust                        mas/trust.py         (số liệu độ tin cậy/hiệu chuẩn của mô hình DL)
@@ -30,6 +31,7 @@ BẢNG ENDPOINT  ->  HÀM XỬ LÝ  ->  NƠI CÀI ĐẶT THẬT SỰ
   POST /api/life/start      life_start (file này)               mas/rl.py            (bắt đầu một ngày mô phỏng)
   POST /api/life/step       life_step (file này)                mas/rl.py            (một giờ mô phỏng theo hành động đã chọn)
   POST /api/life/compare    life_compare (file này)             mas/rl.py            (so sánh RL / luật / không huấn luyện viên)
+  POST /api/life/ghost      life_ghost (file này)               mas/rl.py            (đối thủ AI chơi cùng ngày với người chơi)
   POST /api/tts             Handler._tts                        mas/tts.py           (đọc văn bản thành giọng nói, trả MP3)
   POST /api/ask             ask.routes                          mas/ask.py           ("Hỏi bác sĩ": RAG trên kho 720 đoạn)
   POST /api/queue           followup.routes                     mas/followup.py      (hàng đợi bệnh nhân, phân loại ưu tiên)
@@ -39,6 +41,8 @@ BẢNG ENDPOINT  ->  HÀM XỬ LÝ  ->  NƠI CÀI ĐẶT THẬT SỰ
   POST /api/whatif/curve    whatif.routes                       mas/whatif.py        (đường cong nguy cơ theo BMI)
   POST /api/stt             stt.routes                          mas/stt.py           (nhận dạng giọng nói bằng Azure STT)
   POST /api/stt/parse       stt.routes                          mas/stt.py           (chỉ phân tích câu chữ bằng luật, không cần mạng)
+  POST /api/lab/glucose     lab.routes                          mas/lab.py           (LSTM: đường huyết sau 30 phút; /sample = đoạn đo thật)
+  POST /api/lab/eye         lab.routes                          mas/lab.py           (CNN: mức bệnh võng mạc + Grad-CAM; /eyes = 12 ảnh mẫu)
   GET  /<bất kỳ>            Handler.do_GET                      static/              (index.html, app.js, *.css, fixtures/)
 Ghi chú: tên route của các module mở rộng (ask, trust, followup, pdf_report, stt, whatif) lấy từ hàm routes() ở cuối mỗi file đó.
 Nếu thầy hỏi "chức năng X gọi API nào", tìm đường dẫn /api/... trong static/app.js (và ask.js, queue.js, explain.js) rồi tra bảng trên.
@@ -62,11 +66,18 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # thêm thư mục gốc repo vào sys.path để import được package "project01"
 from project01.mas import rl  # noqa: E402
+from project01.mas.ask import current_engine, detect_vi, drug_kb, extractive_answer  # noqa: E402
+from project01.mas.kb import strip_accents  # noqa: E402
+from project01.mas.critic import short_quote  # noqa: E402
+from project01.mas.translate import VI  # noqa: E402
 from project01.mas.tts import Speaker  # noqa: E402
 from project01.mas.orchestrator import Clinic  # noqa: E402
 
 STATIC = os.path.join(HERE, "static")  # thư mục giao diện web (HTML/JS/CSS)
 CLINIC: Clinic | None = None  # đối tượng "Bác sĩ trưởng": giữ MLP + KG + Q-table, được tạo một lần trong main()
+DRUGS = drug_kb()  # lớp mở rộng thuốc và gen cho bản đồ tri thức
+KG_FULL: dict | None = None
+KG_LOCK = threading.Lock()
 SPEAKER = Speaker()  # đối tượng đọc giọng nói (Azure TTS, tùy chọn)
 
 
@@ -116,6 +127,24 @@ def life_step(body: dict) -> dict:
                            total_reward=None))
 
 
+def life_ghost(body: dict) -> dict:
+    """API /api/life/ghost: cho huấn luyện viên RL và hộ lý (luật) sống ĐÚNG ngày mà người chơi đang chơi (cùng bệnh nhân, cùng seed).
+
+    Đầu vào: body = {profile, seed} giống /api/life/start. Đầu ra: mỗi đối thủ một danh sách 25 mốc giờ
+    {hour, glucose, action, score}; score là tổng reward tới lúc đó, đúng đại lượng mà Q-learning học cách tối đa hóa.
+    """
+    rivals = {}
+    for who in ("coach", "rule"):
+        now = life_start(body)
+        path = [dict(hour=now["state"]["hour"], glucose=now["state"]["glucose"], action=None, score=0.0)]
+        while now["advice"]:
+            action = now["advice"][who]["action"]
+            now = life_step(dict(state=now["state"], action=action, seed=body.get("seed", 7)))
+            path.append(dict(hour=now["state"]["hour"], glucose=now["glucose_after"], action=action, score=round(path[-1]["score"] + now["reward"], 2)))
+        rivals[who] = path
+    return rivals
+
+
 def life_compare(body: dict) -> dict:
     """API /api/life/compare: chạy nhiều ngày mô phỏng và so sánh 3 phương án (RL, luật, không huấn luyện viên).
 
@@ -130,7 +159,7 @@ def life_compare(body: dict) -> dict:
 
 # Các mô-đun mở rộng (project01/mas/<tên>.py): mỗi mô-đun có thể định nghĩa routes(clinic, speaker) -> (get, post).
 # Handler POST nhận dict JSON; trả dict (JSON) hoặc tuple (content_type, bytes) cho nội dung nhị phân (PDF...).
-EXTENSIONS = ["ask", "trust", "followup", "pdf_report", "stt", "whatif"]
+EXTENSIONS = ["ask", "trust", "followup", "pdf_report", "stt", "whatif", "lab"]
 ROUTES_GET: dict = {}  # bảng route GET do các module mở rộng đăng ký (đường dẫn -> hàm không tham số)
 
 
@@ -161,7 +190,26 @@ ROUTES_POST = {
     "/api/life/start": life_start,
     "/api/life/step": life_step,
     "/api/life/compare": life_compare,
+    "/api/life/ghost": life_ghost,
 }
+
+
+def kg_full() -> dict:
+    """API GET /api/kg/full: lõi 41 khái niệm + lớp mở rộng thuốc và gen (mas/drugs.py), kèm tọa độ 3 chiều. Tính một lần rồi giữ lại."""
+    global KG_FULL
+    if DRUGS is None:
+        raise RuntimeError("Thiếu tệp data/processed/primekg_diabetes_subgraph.csv nên chưa có lớp thuốc và gen.")
+    with KG_LOCK:
+        if KG_FULL is None:
+            KG_FULL = DRUGS.merged(CLINIC.kb.graph())
+    return KG_FULL
+
+
+ROUTES_GET["/api/kg/full"] = kg_full
+
+
+KIND_WORDS = [("trieu chung", "symptom"), ("dau hieu", "symptom"), ("bien chung", "complication"), ("nguy co", "risk_factor"), ("xet nghiem", "test"), ("dieu tri", "treatment"),
+              ("loi song", "lifestyle"), ("symptom", "symptom"), ("complication", "complication"), ("risk factor", "risk_factor")]
 
 
 def kg_search(body: dict) -> dict:
@@ -169,14 +217,32 @@ def kg_search(body: dict) -> dict:
 
     Đầu vào: body = {q: câu hỏi} (cắt tối đa 300 ký tự).
     Đầu ra: nodes/seeds (nút liên quan trong đồ thị), passages (đoạn trích NIDDK có nguồn), facts (quan hệ),
-    answer (câu trả lời ngắn = trích đoạn đầu tiên, tối đa 320 ký tự).
+    answer (câu trả lời ngắn bằng tiếng Việt = trích đoạn đầu tiên, tối đa 320 ký tự).
     """
     q = str(body.get("q", ""))[:300]
     r = CLINIC.kb.search(q, 3)
-    answer = ""
-    if r["passages"]:
-        answer = r["passages"][0]["quote"][:320]
-    return dict(nodes=r["nodes"], seeds=r["seeds"], passages=r["passages"], facts=r["facts"], answer=answer)
+    drug = DRUGS.answer(q) if DRUGS else None
+    if drug:  # câu hỏi về thuốc/gen: làm sáng các nút của lớp mở rộng và trả lời bằng quan hệ trong đồ thị
+        return dict(nodes=drug["nodes"], seeds=drug["nodes"][:1], passages=[], facts=[f"{x['s']} — {x['p']} — {x['o']}" for x in drug["rows"][:40]],
+                    answer=drug["text"], cypher=drug["cypher"], extended=True)
+    engine, answer = current_engine(), ""
+    if engine and engine.retriever.dense is not None:  # cùng bộ truy hồi có xếp lại với tab Hỏi bác sĩ; chưa sẵn sàng thì dùng Graph-RAG của kb.py
+        english = None
+        if detect_vi(q):  # ô tìm kiếm thường chỉ có một cụm từ ("biến chứng"): viết thành câu hỏi trọn vẹn thì dịch và tìm đúng ý hơn
+            about = "" if "tieu duong" in strip_accents(q) else " của bệnh tiểu đường"
+            english = VI.to_english(q if "?" in q else f"{q}{about} là gì?")
+        found = engine.retriever.best(q, 3, english=english)
+        hits = found["hits"] if found["relevant"] else []
+        if hits:
+            answer, hits = extractive_answer(english or q, hits, engine.retriever)
+        r["passages"] = [dict(id=h["id"], quote=h["quote"], url=h["url"], score=h["score"]) for h in hits]
+    kind = next((t for word, t in KIND_WORDS if word in strip_accents(q)), None)
+    if kind:  # hỏi theo nhóm ("triệu chứng", "biến chứng"...): làm sáng đủ mọi khái niệm của nhóm đó
+        group = [i for i, n in CLINIC.kb.nodes.items() if n["type"] == kind]
+        r["nodes"] = group + [i for i in r["seeds"] if i not in group and CLINIC.kb.nodes[i]["type"] == "condition"]
+    passages = [VI.quote(p) for p in r["passages"]]
+    answer = answer or (short_quote(passages[0]["quote"], 320) if passages else "")
+    return dict(nodes=r["nodes"], seeds=r["seeds"], passages=passages, facts=r["facts"], answer=answer)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -241,7 +307,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(length) or b"{}")
-            audio = SPEAKER.synthesize(str(body.get("text", "")), str(body.get("agent", "doctor")))
+            audio = SPEAKER.synthesize(str(body.get("text", "")), str(body.get("agent", "doctor")), "en" if body.get("lang") == "en" else "vi")
         except ValueError as exc:
             return self._json(400, dict(error=str(exc)))
         except RuntimeError as exc:
@@ -281,6 +347,10 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64  # mặc định 5: trình duyệt tải nhiều tệp cùng lúc thì Windows từ chối bớt kết nối và trang thiếu thư viện
+
+
 def main():
     """Điểm vào: đọc tham số, nạp mô hình (Clinic), đăng ký route mở rộng, mở server trên 127.0.0.1 và ::1 (IPv6)."""
     global CLINIC
@@ -296,9 +366,11 @@ def main():
     print("Đang nạp mô hình Deep Learning, đồ thị tri thức và Q-table ...", flush=True)
     CLINIC = Clinic()  # nạp dl_model.npz, kg.json + corpus, rl_qtable.json (xem mas/orchestrator.py)
     load_extensions()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    if DRUGS:  # tính sẵn tọa độ của bản đồ mở rộng (vài giây) để lúc bật công tắc là có ngay
+        threading.Thread(target=kg_full, daemon=True).start()
+    server = Server(("127.0.0.1", args.port), Handler)
     if socket.has_ipv6:  # "localhost" thường phân giải sang ::1 trước; không nghe thì trình duyệt chờ rất lâu
-        class V6Server(ThreadingHTTPServer):
+        class V6Server(Server):
             address_family = socket.AF_INET6
         try:
             threading.Thread(target=V6Server(("::1", args.port), Handler).serve_forever, daemon=True).start()

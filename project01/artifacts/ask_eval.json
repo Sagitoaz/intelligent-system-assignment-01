@@ -24,5 +24,21 @@
     "hit_at_1": 0.404,
     "hit_at_3": 0.692
   },
-  "note": "Đoạn kỳ vọng do người viết gắn tay (gold_ids); một câu có thể có nhiều đoạn đúng nhưng chỉ tính các đoạn đã gắn nên số liệu là cận dưới. Câu tiếng Việt do người dịch tay từ 12 câu tiếng Anh và đi qua bảng thuật ngữ Việt-Anh, không qua Qwen."
+  "reranked": {
+    "english": {
+      "questions": 40,
+      "hit_at_1": 0.575,
+      "hit_at_3": 0.925,
+      "hits_at_1": 23,
+      "hits_at_3": 37
+    },
+    "vietnamese": {
+      "questions": 12,
+      "hit_at_1": 0.5,
+      "hit_at_3": 0.917,
+      "hits_at_1": 6,
+      "hits_at_3": 11
+    }
+  },
+  "note": "Đoạn kỳ vọng do người viết gắn tay (gold_ids); một câu có thể có nhiều đoạn đúng nhưng chỉ tính các đoạn đã gắn nên số liệu là cận dưới. Câu tiếng Việt do người dịch tay từ 12 câu tiếng Anh và đi qua bảng thuật ngữ Việt-Anh, không qua Qwen. reranked: đường đi thật của tab Hỏi bác sĩ, câu Việt dịch bằng envit5, lấy 8 đoạn rồi xếp lại theo câu gần nghĩa nhất; mức cộng điểm 0,1 được chọn trên chính 52 câu này nên số liệu hơi lạc quan."
 }

@@ -37,6 +37,7 @@ from __future__ import annotations
 import re
 
 from .data import SYMPTOMS, normalize
+from .translate import VI
 
 SYM = dict(SYMPTOMS)
 LEVEL_ORDER = {"thấp": 0, "trung bình": 1, "cao": 2}  # để so sánh/chọn "mức cao nhất" giữa các mức bằng chữ
@@ -90,6 +91,16 @@ def _quote(query: str, must: tuple[str, ...]) -> dict | None:
         return None
     body = pick["quote"].rsplit(" — ", 1)[-1]
     return dict(id=pick["id"], quote=body, url=pick["url"])
+
+
+def short_quote(text: str, n: int = 200) -> str:
+    """Lời trích để agent NÓI: bản tiếng Việt, bỏ phần tiêu đề "Trang — Mục —" và câu hỏi tiêu đề, dừng ở cuối câu nếu được."""
+    body = VI.text(text.rsplit(" — ", 1)[-1])
+    body = re.sub(r"^[^.!?]{5,120}\?\s+", "", body)
+    if len(body) <= n:
+        return body
+    cut = max(body.rfind(". ", 0, n), body.rfind("; ", 0, n))
+    return body[: cut + 1] if cut > 60 else body[:n].rsplit(" ", 1)[0] + "…"
 
 
 def _trim(text: str, n: int = 150) -> str:
@@ -174,7 +185,7 @@ def review(clinic, prof: dict, dl: dict, rule_list: list[dict], base_level: str)
 
     out = dict(checks=checks, conflicts=[c["id"] for c in conflicts], hard=[c["id"] for c in hard], mlp_level=mlp_level, base_level=base_level,
                final_level=floor, escalated=LEVEL_ORDER[floor] > LEVEL_ORDER[base_level], stability=stab,
-               quote=dict(id=quote["id"], quote=quote["quote"], url=quote["url"]) if quote else None)
+               quote=VI.quote(dict(id=quote["id"], quote=quote["quote"], url=quote["url"])) if quote else None)
     out["events"], out["rounds"], out["outcome"] = _debate(prof, dl, rule_list, out, quote)
     return out
 
@@ -219,7 +230,7 @@ def _debate(prof, dl, rule_list, rv, quote):
     if top_rule:
         say("guardian", f"Luật {top_rule['id']} đã kích hoạt: {_trim(top_rule['text'], 170)} Căn cứ: {_trim(top_rule['basis'], 80)}.", round=2, stance="evidence", reply_to="critic")
     if quote:
-        say("knowledge", f"Tài liệu {_trim(quote['id'], 30)} nói: “{_trim(quote['quote'], 150)}”", "cite", round=2, stance="evidence", reply_to="critic")
+        say("knowledge", f"Tài liệu tham khảo nói: “{short_quote(quote['quote'], 190)}”", "cite", round=2, stance="evidence", reply_to="critic")
     final = rv["final_level"]
     verdict = (f"Kết luận phản biện: khi mô hình và số đo trực tiếp mâu thuẫn, mình ưu tiên số đo. Nâng mức nguy cơ từ {rv['base_level']} lên {final} "
                "và đề nghị xét nghiệm xác nhận (A1C hoặc đường huyết đói lặp lại).") if rv["escalated"] else \

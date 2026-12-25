@@ -67,3 +67,27 @@ def test_tts_text_cleaning_and_voice_map():
     assert Speaker.clean("Chào 😀 bạn!  Xem https://x.org/a ok") == "Chào bạn! Xem ok"
     assert len(Speaker.clean("a" * 1000)) <= 320
     assert set(VOICES) == {"doctor", "predictor", "knowledge", "coach", "guardian", "reporter", "critic"}
+
+
+def test_life_ghosts_play_the_same_day_as_the_player(clinic):
+    """Đối thủ AI phải sống đúng ngày của người chơi: làm theo mọi lời khuyên của huấn luyện viên thì ra đúng đường của nó."""
+    from project01 import server
+    server.CLINIC = clinic
+    body = {"profile": PERSONAS[0]["profile"], "seed": 11}
+    ghost = server.life_ghost(body)
+    assert [len(ghost[k]) for k in ("coach", "rule")] == [25, 25]
+    now, total = server.life_start(body), 0.0
+    for point in ghost["coach"][1:]:
+        now = server.life_step({"state": now["state"], "action": now["advice"]["coach"]["action"], "seed": 11})
+        total += now["reward"]
+        assert now["glucose_after"] == point["glucose"] and total == pytest.approx(point["score"], abs=1e-6)
+    assert now["done"]
+
+
+def test_map_search_lights_the_whole_group_and_answers_in_vietnamese(clinic, monkeypatch):
+    """Tìm "triệu chứng tiểu đường" ở Bản đồ tri thức phải làm sáng đủ sáu triệu chứng, trích dẫn có bản tiếng Việt."""
+    from project01 import server
+    monkeypatch.setattr(server, "CLINIC", clinic)
+    r = server.kg_search({"q": "triệu chứng tiểu đường"})
+    assert {n for n, x in clinic.kb.nodes.items() if x["type"] == "symptom"} <= set(r["nodes"])
+    assert r["passages"] and all(p["quote_vi"] != p["quote"] for p in r["passages"]) and " the " not in r["answer"]

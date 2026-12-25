@@ -34,6 +34,7 @@ from .data import SYMPTOMS, bmi, normalize
 from .dl_agent import DLAgent
 from .kb import REL_VI, KnowledgeBase
 from .report import build_report
+from .translate import VI
 
 # Danh sách 7 agent hiển thị trên giao diện (id dùng làm khóa ở events; color là màu bong bóng thoại; role cho biết kỹ thuật AI).
 AGENTS = [
@@ -166,8 +167,8 @@ class Clinic:
         add("predictor", "tool", sentence, focus="predictor", payload=dict(risk=risk, drivers=dl["drivers"], what_if=dl["what_if"], label=dl["label"]))
         add("doctor", "handoff", "Cảm ơn! Thủ thư tri thức hãy tra cứu giúp tài liệu liên quan.", 1500, to="knowledge")
         top_p = passages[0] if passages else None
-        know = f"Mình đối chiếu {len(nodes)} khái niệm trong đồ thị tri thức." + (f" Tài liệu NIDDK nói: “{top_p['quote'][:170].rstrip()}…”" if top_p else "")
-        add("knowledge", "cite", know, 3600, focus="knowledge", payload=dict(kg_nodes=nodes, facts=facts[:6], passages=[dict(id=p["id"], quote=p["quote"], url=p["url"]) for p in passages]))
+        know = f"Mình đối chiếu {len(nodes)} khái niệm trong đồ thị tri thức." + (f" Tài liệu NIDDK nói: “{critic_mod.short_quote(top_p['quote'])}”" if top_p else "")
+        add("knowledge", "cite", know, 3600, focus="knowledge", payload=dict(kg_nodes=nodes, facts=facts[:6], passages=[VI.quote(dict(id=p["id"], quote=p["quote"], url=p["url"])) for p in passages]))
         add("doctor", "handoff", "Hộ lý an toàn hãy kiểm tra các dấu hiệu nguy hiểm.", 1500, to="guardian")
         if rule_list:
             for r in rule_list:
@@ -208,7 +209,7 @@ class Clinic:
         add("doctor", "final", f"Tóm tắt cho {name}: {headline} Mình đã ghi lại lời khuyên và báo cáo bên dưới. Đây chỉ là công cụ học tập, không thay bác sĩ.", 3600, focus="doctor")
 
         lap("doctor")
-        citations = [dict(id=p["id"], quote=p["quote"], url=p["url"]) for p in passages]
+        citations = [VI.quote(dict(id=p["id"], quote=p["quote"], url=p["url"])) for p in passages]
         critique = dict(checks=review["checks"], outcome=review["outcome"], rounds=review["rounds"], mlp_level=review["mlp_level"], base_level=base_level,
                         final_level=level, escalated=review["escalated"], quote=review["quote"])
         summary = dict(risk=risk, level=level, critique=critique, level_color=LEVELS[level], headline=headline, advice=advice, red_flags=[dict(r) for r in rule_list if r["level"] != "info"],

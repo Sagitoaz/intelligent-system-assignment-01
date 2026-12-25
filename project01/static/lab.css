@@ -1,0 +1,24 @@
+/* Tab "Xét nghiệm" (lab.js): LSTM dự báo đường huyết và CNN xem ảnh đáy mắt */
+.lb-seg{display:flex;gap:4px;background:#e6edf5;border-radius:13px;padding:4px;margin-top:12px}
+.lb-seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer}
+.lb-seg button[aria-pressed=true]{background:#fff;color:var(--ac-deep);box-shadow:0 1px 4px rgba(21,34,56,.16)}
+.lb-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.lb-pad{width:100%;display:block;touch-action:none;user-select:none}
+.lb-pad text{font-size:15px;fill:var(--muted)}.lb-pad text.v{font-weight:700;fill:var(--ink)}.lb-pad text.p{font-weight:750;fill:#b3401a;font-size:20px}
+.lb-knob{cursor:ns-resize}.lb-knob:focus-visible{outline:none;stroke:var(--ink);stroke-width:4}
+.lb-big{display:flex;align-items:center;gap:14px;border-radius:15px;padding:12px 15px;background:#eaf7ef;border:1px solid #bfe3cc;margin-top:10px}
+.lb-big b{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1}.lb-big small{display:block;font-size:12.5px;color:var(--ink2)}
+.lb-big.warn{background:#fff6e2;border-color:#f0d692}.lb-big.danger{background:#fdeeec;border-color:#f3beb8}
+.lb-note{font-size:13.5px;color:var(--muted);margin:9px 0 0}
+.lb-warn{background:#fdeeec;border:1px solid #f3beb8;border-radius:12px;padding:9px 12px;margin-top:9px;font-size:14px;color:#7d1d14}
+.lb-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.lb-kpi div{border:1px solid var(--line);border-radius:13px;padding:9px;text-align:center}
+.lb-kpi b{display:block;font-size:20px;font-weight:750}.lb-kpi span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block}
+.lb-thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:10px}
+.lb-thumbs button{border:2px solid transparent;border-radius:12px;padding:0;background:#0c1220;cursor:pointer;overflow:hidden;aspect-ratio:1}
+.lb-thumbs img{width:100%;height:100%;display:block}.lb-thumbs button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
+.lb-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lb-pair figure{margin:0}.lb-pair img,.lb-pair canvas{width:100%;aspect-ratio:1;border-radius:14px;display:block;background:#0c1220}
+.lb-pair figcaption{font-size:13px;color:var(--muted);margin-top:5px;text-align:center}.lb-pair canvas{cursor:crosshair;touch-action:none}
+.lb-bar{display:grid;grid-template-columns:118px 1fr 46px;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+.lb-bar i{display:block;height:10px;border-radius:99px;background:#e9eef6;overflow:hidden}.lb-bar i u{display:block;height:100%;border-radius:99px;background:#a9bcd3}
+.lb-bar.on{font-weight:650}.lb-bar.on u{background:var(--ac)}.lb-bar span:last-child{text-align:right}
+@media (max-width:1080px){.lb-thumbs{grid-template-columns:repeat(4,1fr)}}

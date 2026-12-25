@@ -39,9 +39,9 @@
     var up = drivers.filter(function (d) { return d.effect > 0.005; }), dn = drivers.filter(function (d) { return d.effect < -0.005; });
     var say = 'Yếu tố đẩy nguy cơ lên: ' + (up.length ? up.slice(0, 3).map(function (d) { return d.vi + ', khoảng ' + comma(d.effect * 100, 0) + ' điểm phần trăm'; }).join('; ') : 'không có yếu tố nổi bật') + '. Yếu tố kéo nguy cơ xuống: ' + (dn.length ? dn.slice(0, 2).map(function (d) { return d.vi; }).join(', ') : 'không có yếu tố nổi bật') + '.';
     if (whatIf.length) say += ' Nếu ' + whatIf[0].action + ', nguy cơ giảm khoảng ' + comma(whatIf[0].gain * 100, 0) + ' điểm phần trăm.';
-    var html = '<h3>🔍 Vì sao ra kết quả này?</h3><p class="muted small">Mỗi thanh cho biết nguy cơ của bạn sẽ đổi bao nhiêu <b>điểm phần trăm</b> nếu yếu tố đó bằng mức trung bình của dân số. Đỏ là yếu tố đang đẩy nguy cơ lên, xanh là yếu tố đang kéo xuống.</p>' + driversHtml(drivers);
-    html += '<div class="btn-row"><button class="btn sm" id="exSpeak">🔊 Nghe giải thích</button></div>';
-    html += '<h3 class="ex-h">🎚️ Thử đổi một chỉ số</h3><p class="muted small">Kéo thanh hoặc bật/tắt thói quen, mô hình sẽ chạy lại ngay. Đường huyết không nằm trong mô hình nên không đổi ở đây.</p>';
+    var html = '<h3><i class="ic ic-search"></i>Vì sao ra kết quả này?</h3><p class="muted small">Mỗi thanh cho biết nguy cơ của bạn sẽ đổi bao nhiêu <b>điểm phần trăm</b> nếu yếu tố đó bằng mức trung bình của dân số. Đỏ là yếu tố đang đẩy nguy cơ lên, xanh là yếu tố đang kéo xuống.</p>' + driversHtml(drivers);
+    html += '<div class="btn-row"><button class="btn sm" id="exSpeak"><i class="ic ic-sound"></i>Nghe giải thích</button></div>';
+    html += '<h3 class="ex-h"><i class="ic ic-sliders"></i>Thử đổi một chỉ số</h3><p class="muted small">Kéo thanh hoặc bật/tắt thói quen, mô hình sẽ chạy lại ngay. Đường huyết không nằm trong mô hình nên không đổi ở đây.</p>';
     html += '<div class="ex-ctl"><label class="ex-sl"><span>Cân nặng <b id="exW">' + comma(wNow, 0) + ' kg</b> (BMI <b id="exB"></b>)</span><input type="range" id="exWeight" min="35" max="150" step="1" value="' + Math.round(wNow) + '"></label>';
     html += KNOBS.map(function (k) { return '<label class="ex-tg"><input type="checkbox" data-k="' + k[0] + '"' + (profile[k[0]] ? ' checked' : '') + '><span>' + k[1] + '</span></label>'; }).join('') + '</div>';
     html += '<div class="ex-out" id="exOut"><div class="ex-delta" id="exDelta">Chưa đổi gì: nguy cơ giữ nguyên.</div><div class="ex-cmp" id="exCmp"></div></div><div id="exCurve"></div>';
