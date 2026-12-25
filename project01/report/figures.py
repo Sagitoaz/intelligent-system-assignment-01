@@ -9,6 +9,7 @@ import json
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patheffects import withStroke
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
 
 from common.paths import FIGURES, RESULTS
@@ -245,6 +246,69 @@ def importance() -> None:
     save(fig, "dl_importance")
 
 
+HALO = [withStroke(linewidth=3, foreground="white")]   # viền trắng để đường lưới không cắt qua con số
+
+
+def _vi(x: float, digits: int = 3) -> str:
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
+def compare_risk() -> None:
+    """Hình 2.5: vẽ lại Bảng 2.3 thành cột, mỗi nhóm cột là một thước đo, mỗi màu là một mô hình."""
+    d = load("model_comparison")["risk"]
+    models = [("always_none", "Luôn đoán «không tiểu đường»", MUTED), ("logistic", "Hồi quy logistic", SERIES[1]),
+              ("mlp_argmax", "MLP, argmax thuần", SERIES[2]), ("mlp", "MLP + hệ số ngưỡng (đang dùng)", SERIES[0])]
+    metrics = [("Accuracy", lambda m: m["accuracy"], False), ("Macro-F1", lambda m: m["macro_f1"], False), ("AUC", lambda m: m["auc"], False),
+               ("Recall\ntiền tiểu đường", lambda m: m["recall_per_class"][1], True), ("Recall\ntiểu đường", lambda m: m["recall_per_class"][2], True)]
+    fig, ax = plt.subplots(figsize=(10.5, 4.5))
+    w = 0.2
+    for i, (key, name, color) in enumerate(models):
+        xs = np.arange(len(metrics)) + (i - 1.5) * w
+        values = [get(d[key]) for _, get, _ in metrics]
+        ax.bar(xs, values, width=w - 0.025, color=color, label=name)
+        for x, v, (_, _, percent) in zip(xs, values, metrics):
+            ax.text(x, v + 0.012, _vi(100 * v, 1) + "%" if percent else _vi(v), ha="center", va="bottom", fontsize=7.4, color=INK,
+                    path_effects=HALO)
+    ax.set_xticks(range(len(metrics)), [m[0] for m in metrics])
+    ax.tick_params(axis="x", length=0, labelcolor=INK)
+    ax.set_yticks(np.arange(0, 1.01, 0.2), [_vi(t, 1) for t in np.arange(0, 1.01, 0.2)])
+    ax.set(ylim=(0, 0.95), ylabel="Điểm (càng cao càng tốt)")
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, fontsize=8.3, handlelength=1.1, columnspacing=1.4)
+    save(fig, "compare_risk")
+
+
+def compare_tasks() -> None:
+    """Hình 2.6: ba mô hình học sâu của project, mỗi mô hình so với mốc của chính bài toán đó (ba thang đo riêng)."""
+    d = load("model_comparison")
+    r, g, e = d["risk"], d["glucose_rmse"], d["retina"]
+    panels = [
+        ("MLP: đoán nguy cơ", "AUC (cao hơn là tốt hơn)", 3, 1.0,
+         [("Luôn đoán\n«không»", r["always_none"]["auc"], None), ("Hồi quy\nlogistic", r["logistic"]["auc"], None), ("MLP", r["mlp"]["auc"], None)]),
+        ("LSTM: đường huyết sau 30 phút", "RMSE, mg/dL (thấp hơn là tốt hơn)", 1, 20,
+         [("Giữ nguyên\nsố đo cuối", g["keep_last"], None), ("Hồi quy\nRidge", g["ridge"], None), ("LSTM\n6 lớp", g["lstm"], None)]),
+        ("ResNet-18: ảnh đáy mắt", "AUC (cao hơn là tốt hơn)", 3, 1.0,
+         [("CNN nhỏ,\nhọc từ đầu", e["cnn"]["auc"]["mean"], e["cnn"]["auc"]["std"]),
+          ("ResNet-18,\nhọc từ đầu", e["resnet_scratch"]["auc"]["mean"], None),
+          ("ResNet-18,\nhọc chuyển giao", e["resnet_transfer"]["auc"]["mean"], e["resnet_transfer"]["auc"]["std"])])]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.9))
+    for ax, (title, unit, digits, top, bars) in zip(axes, panels):
+        for i, (_, v, std) in enumerate(bars):
+            ax.bar(i, v, width=0.6, color=SERIES[0] if i == len(bars) - 1 else "#b9c0ca", yerr=std,
+                   error_kw=dict(ecolor=INK2, elinewidth=1.2, capsize=4))
+            ax.text(i, v + (std or 0) + top * 0.015, _vi(v, digits), ha="center", va="bottom", fontsize=9.5, color=INK,
+                    fontweight="bold" if i == len(bars) - 1 else "normal", path_effects=HALO)
+        ax.set_xticks(range(len(bars)), [b[0] for b in bars], fontsize=8.3)
+        ax.tick_params(axis="x", length=0, labelcolor=INK)
+        ticks = np.linspace(0, top, 5 if top > 1 else 6)
+        ax.set_yticks(ticks, [_vi(t, 0 if top > 1 else 1) for t in ticks])
+        ax.set(ylim=(0, top), ylabel=unit)
+        ax.set_title(title, fontsize=10.5)
+        ax.grid(axis="x", visible=False)
+    fig.tight_layout(w_pad=2)
+    save(fig, "compare_tasks")
+
+
 def latency() -> None:
     lat = load("coordination")["latency_ms"]
     order = ["predictor", "guardian", "critic", "knowledge", "coach", "doctor", "reporter"]
@@ -269,6 +333,8 @@ def main() -> None:
     learning_curve()
     confusion()
     importance()
+    compare_risk()
+    compare_tasks()
     if (RES / "coordination.json").exists():
         latency()
 

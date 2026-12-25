@@ -75,6 +75,14 @@ Ba nhận xét chính. (1) MLP có AUC {{v:p.dl.auc}}, cao hơn hồi quy logist
 
 ![Hình 2.4. Độ quan trọng hoán vị của 17 đặc trưng (mức giảm AUC khi xáo trộn cột trên 6.000 hồ sơ kiểm tra).](../../../figures/project01/dl_importance.png){w=12}
 
+**So sánh bằng biểu đồ.** Hình 2.5 vẽ lại Bảng 2.3 thành cột. MLP đang dùng đứng đầu về AUC ({{v:p.dl.auc}}) và macro-F1 ({{v:p.dl.f1}}), nhưng không đứng đầu ở mọi cột. Hồi quy logistic tìm ra nhiều người bệnh hơn (recall tiểu đường {{v:p.cmp.lr_recall_dia}}, tiền tiểu đường {{v:p.cmp.lr_recall_pre}}), đổi lại nó báo nhầm nhiều hơn nên accuracy chỉ còn {{v:p.dl.lr_acc}}. Accuracy và recall thay đổi theo cách đặt ngưỡng, còn AUC thì không, nên AUC là thước đo chính để chọn mô hình.
+
+![Hình 2.5. So sánh các mô hình đoán nguy cơ trên cùng tập kiểm tra BRFSS 2025 (số liệu của Bảng 2.3).](../../../figures/project01/compare_risk.png){w=15.5}
+
+**Ba mô hình học sâu của project.** Ngoài MLP dùng trong buổi hội chẩn, tab Xét nghiệm dùng lại hai mô hình của tiểu luận: LSTM sáu lớp dự báo đường huyết sau 30 phút (dữ liệu CGMacros, 45 người) và ResNet-18 chấm mức bệnh võng mạc từ ảnh đáy mắt (RetinaMNIST, 1.600 ảnh). Ba mô hình giải ba bài toán khác nhau, dùng thước đo khác nhau, nên không so trực tiếp với nhau; Hình 2.6 so mỗi mô hình với mốc của chính bài toán đó. MLP hơn hồi quy logistic {{v:p.cmp.mlp_gain}} AUC. LSTM có sai số thấp hơn hồi quy Ridge {{v:p.cmp.lstm_vs_ridge}} và thấp hơn cách giữ nguyên số đo cuối {{v:p.cmp.lstm_vs_last}}. ResNet-18 học chuyển giao có AUC trung bình cao nhất, nhưng mức hơn CNN nhỏ ({{v:p.cmp.eye_gain}}) chỉ xấp xỉ độ lệch chuẩn giữa các lần chạy ({{v:p.cmp.eye_std}}), và accuracy trung bình không cao hơn ({{v:p.cmp.eye_acc}} so với {{v:p.cmp.eye_acc_cnn}}).
+
+![Hình 2.6. Mỗi mô hình học sâu (cột xanh) so với các mốc của cùng bài toán (cột xám). Ở ô ảnh đáy mắt, cột là trung bình ba lần chạy và vạch là độ lệch chuẩn; riêng ResNet-18 học từ đầu chỉ chạy một lần.](../../../figures/project01/compare_tasks.png){w=15.5}
+
 **Kiểm định theo thời gian.** BRFSS 2024 không hỏi huyết áp cao và cholesterol cao (hai câu chỉ hỏi vào năm lẻ), nên kiểm định dùng một biến thể 15 đặc trưng học trên cùng tập huấn luyện 2025. Bảng 2.5 cho thấy AUC trên toàn bộ {{v:p.dl.t_rows24}} hồ sơ đầy đủ của năm 2024 không giảm so với tập kiểm tra 2025: quan hệ mô hình học được ổn định giữa hai năm khảo sát liền nhau.
 
 Bảng 2.5. Kiểm định theo thời gian: học trên BRFSS 2025, đánh giá trên BRFSS 2024.

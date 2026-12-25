@@ -147,6 +147,7 @@ python -m tieuluan.ch4_rnn.exp_deep cgm         # hoặc pm25, stocks
 python -m tieuluan.ch6_gnn.exp_deep primekg     # hoặc pubmed (cần Neo4j)
 python -m tieuluan.ch5_kg_rag.kb_link --generate   # cơ sở tri thức nối RAG (cần Neo4j, khoảng 20 phút)
 python -m project01.report.cases                # vết chạy ba ca của Project 01
+python -m project01.report.compare_models       # số liệu so sánh mô hình (Hình 2.5, 2.6), khoảng 20 giây; sau đó chạy project01.report.figures
 ```
 
 Khi chèn thêm hình hoặc bảng vào chương, chạy `python -m reporting.renumber tieuluan` để đánh lại số.

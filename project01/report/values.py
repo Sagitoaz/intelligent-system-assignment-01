@@ -91,12 +91,22 @@ def dl_values(v: dict, t: dict) -> None:
     v["p.dl.old_acc"], v["p.dl.old_auc"], v["p.dl.old_rows"] = vn(old["accuracy"]), vn(old["auc_ovr"]), vn_int(old["rows"])
     v["p.dl.old_f1"] = vn(old["macro_f1"])
 
+    cmp = load(RES / "model_comparison.json")           # do project01/report/compare_models.py ghi
+    none, lr, eye, g = cmp["risk"]["always_none"], cmp["risk"]["logistic"], cmp["retina"], cmp["glucose_rmse"]
+    v["p.cmp.lr_recall_pre"], v["p.cmp.lr_recall_dia"] = vn_pct(lr["recall_per_class"][1]), vn_pct(lr["recall_per_class"][2])
+    v["p.cmp.mlp_gain"] = vn(d["auc_ovr"] - lr["auc"])
+    v["p.cmp.lstm_vs_ridge"], v["p.cmp.lstm_vs_last"] = vn_pct(1 - g["lstm"] / g["ridge"]), vn_pct(1 - g["lstm"] / g["keep_last"])
+    v["p.cmp.eye_gain"] = vn(eye["resnet_transfer"]["auc"]["mean"] - eye["cnn"]["auc"]["mean"])
+    v["p.cmp.eye_std"] = vn(eye["resnet_transfer"]["auc"]["std"])
+    v["p.cmp.eye_acc"], v["p.cmp.eye_acc_cnn"] = vn(eye["resnet_transfer"]["acc"]["mean"]), vn(eye["cnn"]["acc"]["mean"])
+
     t["p.features"] = md_table(["#", "Đặc trưng", "Cột BRFSS 2025", "Ý nghĩa và cách mã hóa"],
                                [[str(i + 1), f"`{f}`", f"`{FEATURE_SOURCE[f][0]}`", FEATURE_SOURCE[f][1]] for i, f in enumerate(d["features"])])
     t["p.dl_results"] = md_table(
         ["Mô hình (tập kiểm tra BRFSS 2025)", "Accuracy", "Macro-F1", "AUC (OvR)", "Recall tiền TĐ", "Recall tiểu đường"],
-        [["Luôn đoán «không tiểu đường»", vn(tr["baseline_always_none"]["accuracy"]), "–", "–", vn_pct(0), vn_pct(0)],
-         ["Hồi quy logistic cân bằng lớp", vn(b["accuracy"]), vn(b["macro_f1"]), vn(b["auc_ovr"]), "–", "–"],
+        [["Luôn đoán «không tiểu đường»", vn(tr["baseline_always_none"]["accuracy"]), vn(none["macro_f1"]), vn(none["auc"]), vn_pct(0), vn_pct(0)],
+         ["Hồi quy logistic cân bằng lớp", vn(b["accuracy"]), vn(b["macro_f1"]), vn(b["auc_ovr"]), v["p.cmp.lr_recall_pre"],
+          v["p.cmp.lr_recall_dia"]],
          ["MLP, argmax thuần", vn(raw["accuracy"]), vn(raw["macro_f1"]), vn(d["auc_ovr"]), vn_pct(raw["recall_per_class"][1]),
           vn_pct(raw["recall_per_class"][2])],
          ["**MLP + hệ số ngưỡng (đang triển khai)**", f"**{vn(d['accuracy'])}**", f"**{vn(d['macro_f1'])}**", f"**{vn(d['auc_ovr'])}**",
