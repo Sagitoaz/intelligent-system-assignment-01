@@ -174,3 +174,27 @@ Compare your diabetes prediction application with your stock price prediction an
 
 **Kết luận.** Hai bài toán bảng cho dự đoán tốt hơn baseline nhưng sai số còn đáng kể (MAPE giá nhà {{v:p.cmp.house_mape}}; recall tiền tiểu đường {{v:p.dl.recall_pre}}); bài toán cổ phiếu gần như không vượt baseline, phù hợp giả thuyết thị trường hiệu quả. Riêng ứng dụng tiểu đường là quyết định liên quan sức khỏe nên phải có luật an toàn và lời khuyên gặp bác sĩ đi kèm.
 :::
+
+## 2.7. So sánh các mô hình học sâu của project
+
+Project dùng sáu mô hình học sâu: ba mô hình tự huấn luyện (MLP, LSTM, ResNet-18) và ba mô hình Transformer có sẵn (MiniLM, envit5, Qwen2.5-1.5B). Bảng 2.9 đặt chúng cạnh nhau. Số lớp chỉ đếm lớp có tham số. Với Transformer, con số là số khối; mỗi khối lại gồm nhiều lớp nhỏ, nên không so ngang với ba mạng đầu.
+
+Bảng 2.9. Sáu mô hình học sâu của project: số lớp, số tham số, nhiệm vụ và kết quả.
+{{t:p.models}}
+
+![Hình 2.7. Số lớp và số tham số của sáu mô hình học sâu. Trục số tham số theo thang log.](../../../figures/project01/compare_size.png){w=15.5}
+
+Số lớp và số tham số không đi cùng nhau: LSTM có 6 lớp, MiniLM có 6 khối, nhưng MiniLM nhiều tham số gấp khoảng {{v:p.depth.times}} lần (Hình 2.7). Các mô hình làm việc khác nhau, nên cột kết quả chỉ so mỗi mô hình với mốc của chính nó, không xếp hạng sáu mô hình với nhau.
+
+**Thêm lớp có giúp không?** MLP và LSTM được huấn luyện lại với số lớp khác nhau, giữ nguyên dữ liệu, số epoch và cách huấn luyện, mỗi cấu hình ba lần (Bảng 2.10, Hình 2.8). Số trong Bảng 2.10 là trung bình ba lần chạy nên lệch nhẹ so với mô hình đang triển khai ở Bảng 2.9, vốn là một lần chạy.
+
+Bảng 2.10. Kết quả khi thay đổi số lớp (trung bình ± độ lệch chuẩn của ba lần chạy; AUC cao hơn là tốt hơn, RMSE thấp hơn là tốt hơn, đơn vị mg/dL).
+{{t:p.depth}}
+
+![Hình 2.8. Kết quả theo số lớp; vạch đứng là độ lệch chuẩn qua ba lần chạy. Trục tung được phóng to nên khoảng cách trông lớn hơn thực tế. ResNet-18 học từ đầu chỉ chạy một lần.](../../../figures/project01/compare_depth.png){w=15.5}
+
+- **MLP.** Từ 1 lên 3 lớp, AUC tăng từ {{v:p.depth.mlp1}} lên {{v:p.depth.mlp3}}. Từ 3 đến 6 lớp, kết quả gần như bằng nhau. Với 9 lớp, AUC trung bình giảm còn {{v:p.depth.mlp9}} và dao động mạnh hơn giữa các lần chạy.
+- **LSTM.** Mạng 4, 5 và 6 lớp có sai số gần như nhau ({{v:p.depth.lstm4}}; {{v:p.depth.lstm5}}; {{v:p.depth.lstm6}} mg/dL). Mạng 7 lớp kém hơn ({{v:p.depth.lstm7}} mg/dL).
+- **Mạng xem ảnh.** Khi cùng học từ đầu, 18 lớp ({{v:p.depth.eye18}}) hầu như không hơn 7 lớp ({{v:p.depth.eye7}}). Mức tăng lên {{v:p.depth.eye18t}} đến từ học chuyển giao, và còn dao động nhiều (độ lệch chuẩn {{v:p.depth.eye18t_std}}).
+
+Như vậy số lớp đang dùng (MLP 4 lớp, LSTM 6 lớp) nằm trong vùng cho kết quả tốt, nhưng không phải lựa chọn tốt nhất duy nhất: mạng ít lớp hơn cho kết quả tương đương. Giới hạn của phép đo là số epoch được giữ cố định, trong khi mạng sâu hơn có thể cần huấn luyện lâu hơn.

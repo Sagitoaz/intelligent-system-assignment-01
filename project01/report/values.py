@@ -100,6 +100,8 @@ def dl_values(v: dict, t: dict) -> None:
     v["p.cmp.eye_std"] = vn(eye["resnet_transfer"]["auc"]["std"])
     v["p.cmp.eye_acc"], v["p.cmp.eye_acc_cnn"] = vn(eye["resnet_transfer"]["acc"]["mean"]), vn(eye["cnn"]["acc"]["mean"])
 
+    model_tables(v, t, d, cmp)
+
     t["p.features"] = md_table(["#", "Đặc trưng", "Cột BRFSS 2025", "Ý nghĩa và cách mã hóa"],
                                [[str(i + 1), f"`{f}`", f"`{FEATURE_SOURCE[f][0]}`", FEATURE_SOURCE[f][1]] for i, f in enumerate(d["features"])])
     t["p.dl_results"] = md_table(
@@ -124,6 +126,42 @@ def dl_values(v: dict, t: dict) -> None:
                                ["Accuracy / macro-F1", f"{vn(old['accuracy'])} / {vn(old['macro_f1'])}", f"{vn(d['accuracy'])} / {vn(d['macro_f1'])}"],
                                ["AUC (OvR)", vn(old["auc_ovr"]), vn(d["auc_ovr"])],
                                ["Kiểm định năm khác", "Không có", f"BRFSS 2024: AUC {vn(tm['auc_ovr_2024'])}"]])
+
+
+def model_tables(v: dict, t: dict, d: dict, cmp: dict) -> None:
+    """Mục 2.7: bảng sáu mô hình học sâu (Bảng 2.9) và bảng kết quả theo số lớp (Bảng 2.10)."""
+    m, g, eye, depth = cmp["models"], cmp["glucose_rmse"], cmp["retina"], load(RES / "depth.json")
+
+    def size(n: int) -> str:
+        return vn_int(n) if n < 1e6 else f"{vn(n / 1e6, 1)} triệu" if n < 1e9 else f"{vn(n / 1e9, 2)} tỷ"
+
+    t["p.models"] = md_table(
+        ["Mô hình", "Loại mạng", "Số lớp", "Số tham số", "Dữ liệu đã học", "Việc làm trong project", "Kết quả (mốc so sánh)"],
+        [["**MLP**", "Kết nối đầy đủ", str(m["mlp"]["layers"]), size(m["mlp"]["n_params"]), f"BRFSS 2025, {vn_int(d['train_rows'])} người",
+          "Đoán nguy cơ, dùng trong hội chẩn", f"AUC {vn(d['auc_ovr'])} (logistic {vn(cmp['risk']['logistic']['auc'])})"],
+         ["**LSTM**", "Mạng hồi tiếp (RNN)", str(m["lstm"]["layers"]), size(m["lstm"]["n_params"]), f"CGMacros, {vn_int(g['n_train'])} đoạn đo",
+          "Dự báo đường huyết sau 30 phút", f"RMSE {vn(g['lstm'], 1)} mg/dL (Ridge {vn(g['ridge'], 1)})"],
+         ["**ResNet-18**", "Tích chập, có đường tắt", str(m["resnet"]["layers"]), size(m["resnet"]["n_params"]), f"ImageNet, rồi RetinaMNIST {vn_int(eye['n_train'])} ảnh",
+          "Chấm mức bệnh từ ảnh đáy mắt", f"AUC {vn(eye['resnet_transfer']['auc']['mean'])} (CNN 7 lớp {vn(eye['cnn']['auc']['mean'])})"],
+         ["MiniLM", "Transformer", f"{m['minilm']['layers']} khối", size(m["minilm"]["n_params"]), "có sẵn", "Tìm đoạn tài liệu gần nghĩa", "Bảng 4.6"],
+         ["envit5", "Transformer", f"{m['envit5']['layers']} khối", size(m["envit5"]["n_params"]), "có sẵn", "Dịch Anh – Việt", "chưa chấm điểm"],
+         ["Qwen2.5-1.5B", "Transformer", f"{m['qwen']['layers']} khối", size(m["qwen"]["n_params"]), "có sẵn", "Viết câu trả lời, khi bật", "Mục 6.3"]])
+    mlp, lstm = ({r["layers"]: r for r in depth[k]} for k in ("mlp", "lstm"))
+    for k in (1, 3, 4, 6, 9):
+        v[f"p.depth.mlp{k}"] = vn(mlp[k]["mean"], 4)
+    v["p.depth.mlp9_std"] = vn(mlp[9]["std"], 4)
+    for k in (4, 5, 6, 7):
+        v[f"p.depth.lstm{k}"] = vn(lstm[k]["mean"], 2)
+    v["p.depth.eye7"], v["p.depth.eye18"] = vn(eye["cnn"]["auc"]["mean"]), vn(eye["resnet_scratch"]["auc"]["mean"])
+    v["p.depth.eye18t"], v["p.depth.eye18t_std"] = vn(eye["resnet_transfer"]["auc"]["mean"]), vn(eye["resnet_transfer"]["auc"]["std"])
+    v["p.depth.times"] = vn_int(round(m["minilm"]["n_params"] / m["lstm"]["n_params"], -1))
+    rows = []
+    for kind, name, score, digits in (("mlp", "MLP", "AUC", 4), ("lstm", "LSTM", "RMSE", 2)):
+        for r in depth[kind]:
+            inside = f"{len(r['hidden'])} lớp ẩn + lớp ra" if kind == "mlp" else f"{r['lstm']} lớp LSTM + 3 lớp thường"
+            rows.append([name, str(r["layers"]), inside + (" (đang dùng)" if r["layers"] == m[kind]["layers"] else ""), vn_int(r["n_params"]),
+                         f"{score} {vn(r['mean'], digits)} ± {vn(r['std'], digits)}"])
+    t["p.depth"] = md_table(["Mô hình", "Số lớp", "Cấu tạo", "Số tham số", "Kết quả trên tập kiểm tra"], rows)
 
 
 # ------------------------------------------------------------------------------------------------ KG, RAG, câu trả lời

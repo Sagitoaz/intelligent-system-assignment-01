@@ -45,9 +45,11 @@
   "keep_last": 17.059185516132224,
   "ridge": 12.538365083639949,
   "lstm": 11.538187885981877,
+  "n_train": 27266,
   "n_test": 9223
  },
  "retina": {
+  "n_train": 1080,
   "cnn": {
    "runs": 3,
    "auc": {
@@ -80,6 +82,38 @@
     "mean": 0.515,
     "std": 0.028831406486676994
    }
+  }
+ },
+ "models": {
+  "mlp": {
+   "layers": 4,
+   "n_params": 12739
+  },
+  "lstm": {
+   "layers": 6,
+   "n_params": 14473
+  },
+  "cnn": {
+   "layers": 7,
+   "n_params": 72629
+  },
+  "resnet": {
+   "layers": 18,
+   "n_params": 11179077
+  },
+  "minilm": {
+   "layers": 6,
+   "n_params": 22713728
+  },
+  "qwen": {
+   "layers": 28,
+   "n_params": 1543714304
+  },
+  "envit5": {
+   "layers": 24,
+   "encoder": 12,
+   "decoder": 12,
+   "n_params": 275102976
   }
  }
 }

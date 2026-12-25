@@ -309,6 +309,70 @@ def compare_tasks() -> None:
     save(fig, "compare_tasks")
 
 
+def compare_size() -> None:
+    """Hình 2.7: số lớp (cột) và số tham số (chấm, thang log) của sáu mô hình học sâu."""
+    m = load("model_comparison")["models"]
+    rows = [("mlp", "MLP"), ("lstm", "LSTM"), ("resnet", "ResNet-18"), ("minilm", "MiniLM"), ("envit5", "envit5"), ("qwen", "Qwen2.5-1.5B")]
+    y = np.arange(len(rows))
+    colors = [SERIES[0]] * 3 + [SERIES[1]] * 3
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.7), sharey=True)
+    layers, params = [m[k]["layers"] for k, _ in rows], [m[k]["n_params"] for k, _ in rows]
+    a.barh(y, layers, height=0.6, color=colors)
+    b.hlines(y, 1e3, params, color=GRID, lw=2)
+    b.scatter(params, y, s=75, color=colors, zorder=3)
+    for i, (n, p) in enumerate(zip(layers, params)):
+        a.text(n + 0.4, i, str(n), va="center", fontsize=9.5, color=INK)
+        text = f"{p:,}".replace(",", ".") if p < 1e6 else _vi(p / 1e6, 1) + " triệu" if p < 1e9 else _vi(p / 1e9, 2) + " tỷ"
+        b.text(p * 1.7, i, text, va="center", fontsize=9.5, color=INK)
+    a.set_yticks(y, [n for _, n in rows])
+    a.tick_params(axis="y", length=0, labelcolor=INK)
+    a.invert_yaxis()
+    a.set(xlim=(0, 31), xlabel="Số lớp có tham số (Transformer: số khối)", title="Số lớp")
+    b.set(xscale="log", xlim=(1e3, 1e11), xlabel="Số tham số (thang log: mỗi vạch gấp 10 lần)", title="Số tham số")
+    b.set_xticks([10 ** k for k in range(3, 12)])
+    b.tick_params(axis="y", length=0)
+    for ax in (a, b):
+        ax.grid(axis="y", visible=False)
+    a.legend(handles=[Patch(fc=SERIES[0], label="tự huấn luyện"), Patch(fc=SERIES[1], label="có sẵn")], loc="upper right", fontsize=8.5)
+    fig.tight_layout(w_pad=2)
+    save(fig, "compare_size")
+
+
+def compare_depth() -> None:
+    """Hình 2.8: đổi số lớp thì kết quả thay đổi thế nào. Trục tung phóng to nên dùng chấm, không dùng cột."""
+    d, c = load("depth"), load("model_comparison")
+    e, m = c["retina"], c["models"]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.7))
+    for ax, rows, used, digits in ((axes[0], d["mlp"], m["mlp"]["layers"], 3), (axes[1], d["lstm"], m["lstm"]["layers"], 2)):
+        x, y, s = ([r[k] for r in rows] for k in ("layers", "mean", "std"))
+        ax.errorbar(x, y, yerr=s, color=MUTED, lw=1.5, marker="o", ms=6, mfc=MUTED, mec="white", ecolor=MUTED, capsize=3, zorder=2)
+        i = x.index(used)
+        ax.errorbar([x[i]], [y[i]], yerr=[s[i]], color=SERIES[0], marker="o", ms=9, capsize=3, zorder=3, label="số lớp đang dùng")
+        top = max(a + b for a, b in zip(y, s)) - min(a - b for a, b in zip(y, s))
+        for a, b, w in zip(x, y, s):
+            ax.text(a, b + w + 0.05 * top, _vi(b, digits), ha="center", va="bottom", fontsize=8.5, color=INK, path_effects=HALO)
+        ax.set_ylim(min(a - b for a, b in zip(y, s)) - 0.15 * top, max(a + b for a, b in zip(y, s)) + 0.45 * top)
+        ax.set_xticks(x)
+        ax.margins(x=0.13)
+        ax.grid(axis="x", visible=False)
+        ax.yaxis.set_major_formatter(lambda t, _, k=digits: _vi(t, k))
+        ax.legend(loc="upper right", fontsize=8.3)
+    axes[0].set(title="MLP: đoán nguy cơ", ylabel="AUC (cao hơn là tốt hơn)", xlabel="Số lớp")
+    axes[1].set(title="LSTM: đường huyết", ylabel="RMSE, mg/dL (thấp hơn là tốt hơn)", xlabel="Số lớp")
+    ax = axes[2]
+    for i, (key, layers) in enumerate((("cnn", m["cnn"]["layers"]), ("resnet_scratch", m["resnet"]["layers"]), ("resnet_transfer", m["resnet"]["layers"]))):
+        v, w, col = e[key]["auc"]["mean"], e[key]["auc"]["std"] or 0, SERIES[0] if i == 2 else MUTED
+        ax.errorbar([i], [v], yerr=[w] if w else None, color=col, marker="o", ms=9 if i == 2 else 7, capsize=3)
+        ax.text(i, v + w + 0.003, _vi(v), ha="center", va="bottom", fontsize=8.5, color=INK)
+        ax.text(i, 0.7065, f"{layers} lớp", ha="center", va="bottom", fontsize=8.5, color=INK2)
+    ax.set_xticks(range(3), ["CNN nhỏ,\nhọc từ đầu", "ResNet-18,\nhọc từ đầu", "ResNet-18,\nchuyển giao"], fontsize=8.3)
+    ax.grid(axis="x", visible=False)
+    ax.set(xlim=(-0.5, 2.5), ylim=(0.705, 0.80), title="Mạng xem ảnh đáy mắt", ylabel="AUC (cao hơn là tốt hơn)")
+    ax.yaxis.set_major_formatter(lambda t, _: _vi(t, 2))
+    fig.tight_layout(w_pad=2)
+    save(fig, "compare_depth")
+
+
 def latency() -> None:
     lat = load("coordination")["latency_ms"]
     order = ["predictor", "guardian", "critic", "knowledge", "coach", "doctor", "reporter"]
@@ -335,6 +399,9 @@ def main() -> None:
     importance()
     compare_risk()
     compare_tasks()
+    compare_size()
+    if (RES / "depth.json").exists():
+        compare_depth()
     if (RES / "coordination.json").exists():
         latency()
 
